@@ -403,7 +403,42 @@ export default function ImmobilienPage() {
       <div className="mx-auto max-w-7xl space-y-6">
        
         {/* Kopfbereich */}
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            {showForm ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setShowForm(false);
+                  setEditingId(null);
+                  setForm({ ...emptyForm });
+                  setError("");
+                }}
+                className="rounded-lg border border-gray-300 bg-gray-200 px-5 py-3 text-sm font-semibold text-gray-800 hover:bg-gray-300"
+              >
+                ← Zurück
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => router.push("/")}
+                className="rounded-lg border border-gray-300 bg-gray-200 px-5 py-3 text-sm font-semibold text-gray-800 hover:bg-gray-300"
+              >
+                ← Zurück
+              </button>
+            )}
+
+            {!showForm && (
+              <button
+                type="button"
+                onClick={openNewForm}
+                className="rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+              >
+                + Immobilie hinzufügen
+              </button>
+            )}
+          </div>
+
           <div>
             <p className="text-sm font-medium text-blue-600">
               ImmoFinaPro
@@ -418,40 +453,6 @@ export default function ImmobilienPage() {
               <p className="mt-2 text-xs text-gray-400">
                 Angemeldet als: {role}
               </p>
-            )}
-            {showForm ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setShowForm(false);
-                  setEditingId(null);
-                  setForm({ ...emptyForm });
-                  setError("");
-                }}
-                className="mt-4 rounded-lg border border-gray-300 bg-gray-200 px-5 py-3 text-sm font-semibold text-gray-800 hover:bg-gray-300"
-              >
-                ← Zurück
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => router.push("/")}
-                className="mt-4 rounded-lg border border-gray-300 bg-gray-200 px-5 py-3 text-sm font-semibold text-gray-800 hover:bg-gray-300"
-              >
-                ← Zurück
-              </button>
-            )}
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            {!showForm && (
-              <button
-                type="button"
-                onClick={openNewForm}
-                className="rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
-              >
-                + Immobilie hinzufügen
-              </button>
             )}
           </div>
         </div>
