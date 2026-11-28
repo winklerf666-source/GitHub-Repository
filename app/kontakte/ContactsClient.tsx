@@ -155,16 +155,18 @@ export default function ContactClient() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            setError("");
-            setShowForm(true);
-          }}
-          style={styles.primaryButton}
-        >
-          + Kontakt anlegen
-        </button>
+         {!showForm && (
+          <button
+            type="button"
+            onClick={() => {
+              setError("");
+              setShowForm(true);
+            }}
+            style={styles.primaryButton}
+          >
+            + Kontakt anlegen
+          </button>
+        )}
       </header>
 
       <section style={styles.stats}>
