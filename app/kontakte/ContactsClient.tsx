@@ -193,6 +193,14 @@ export default function ContactClient() {
             Neuen Kontakt anlegen
           </h2>
 
+          <button
+            type="button"
+            onClick={() => setShowForm(false)}
+            style={styles.secondaryButton}
+          >
+            ← Zurück
+          </button>
+
           <div style={styles.formGrid}>
             <Field label="Vorname">
               <input
