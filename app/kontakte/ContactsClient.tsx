@@ -148,7 +148,9 @@ export default function ContactClient() {
           >
             ← Zurück
           </button>
-          <p style={styles.eyebrow}>ImmoFinaPro / CRM</p>
+          <p style={{ ...styles.eyebrow, color: "#2563eb" }}>
+            ImmoFinaPro
+          </p>
           <h1 style={styles.heading}>Kontakte</h1>
           <p style={styles.subtitle}>
             Kunden, Interessenten und Geschäftspartner verwalten.
