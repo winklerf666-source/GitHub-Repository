@@ -544,8 +544,8 @@ const styles: Record<string, CSSProperties> = {
     fontWeight: 600,
   },
   secondaryButton: {
-    background: "white",
-    color: "#334155",
+    background: "#e5e7eb",
+    color: "#1f2937",
     border: "1px solid #cbd5e1",
     padding: "11px 16px",
     borderRadius: 7,
