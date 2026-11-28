@@ -172,7 +172,7 @@ export default function ExposePage() {
 
           <div>
             <p className="text-sm font-medium text-blue-600">
-              IMMO OFFICE
+              ImmoFinaPro
             </p>
             <h1 className="mt-1 text-3xl font-bold text-gray-900">
               Exposé erstellen
@@ -248,7 +248,7 @@ export default function ExposePage() {
             <div className="expose-cover mb-8">
               <div className="mb-5 flex items-center justify-between">
                 <p className="text-sm font-bold tracking-widest text-blue-900">
-                  IMMO OFFICE
+                  ImmoFinaPro
                 </p>
                 <p className="text-xs font-medium tracking-widest text-gray-400">
                   IMMOBILIENEXPOSÉ

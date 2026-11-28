@@ -34,14 +34,14 @@ export default async function Home() {
         color: "white",
         padding: "24px 40px"
       }}>
-        <h1 style={{ margin: 0 }}>IMMO OFFICE</h1>
+        <h1 style={{ margin: 0 }}>ImmoFinaPro</h1>
         <p style={{ marginBottom: 0 }}>
           Ihre Immobilien. Ihr Team. Ihre Übersicht.
         </p>
       </header>
 
       <section style={{ padding: 40 }}>
-        <h2>Willkommen bei IMMO OFFICE</h2>
+        <h2>Willkommen bei ImmoFinaPro</h2>
         <p>Die zentrale Plattform für Ihre Immobilienvermittlung.</p>
 
         <div style={{

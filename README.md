@@ -1,2 +1,2 @@
 # GitHub-Repository
-IMMO OFFICE – Projektstart
+ImmoFinaPro – Projektstart

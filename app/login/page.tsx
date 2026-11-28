@@ -49,7 +49,7 @@ export default function LoginPage() {
       >
         <div className="text-center">
           <h1 className="text-3xl font-bold text-gray-900">
-            IMMO OFFICE
+            ImmoFinaPro
           </h1>
           <p className="mt-2 text-gray-600">
             Bitte melde dich mit deinen Zugangsdaten an.

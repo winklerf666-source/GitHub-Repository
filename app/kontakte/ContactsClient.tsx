@@ -135,7 +135,7 @@ export default function ContactClient() {
     <main style={styles.page}>
       <header style={styles.header}>
         <div>
-          <p style={styles.eyebrow}>IMMO OFFICE / CRM</p>
+          <p style={styles.eyebrow}>ImmoFinaPro / CRM</p>
           <h1 style={styles.heading}>Kontakte</h1>
           <p style={styles.subtitle}>
             Kunden, Interessenten und Geschäftspartner verwalten.

@@ -407,7 +407,7 @@ export default function ImmobilienPage() {
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <p className="text-sm font-medium text-blue-600">
-              IMMO OFFICE
+              ImmoFinaPro
             </p>
             <h1 className="mt-1 text-3xl font-bold text-gray-900">
               Immobilien
