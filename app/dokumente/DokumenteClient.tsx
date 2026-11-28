@@ -197,13 +197,28 @@ export default function DokumenteClient({ role }: Props) {
 
   return (
     <div className="mx-auto max-w-6xl space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900">
-          Dokumentenverwaltung
-        </h1>
-        <p className="mt-2 text-gray-600">
-          Dokumente zentral hochladen, zuordnen und verwalten.
-        </p>
+      <div className="flex flex-col gap-4">
+        <div>
+          <button
+            type="button"
+            onClick={() => (window.location.href = "/")}
+            className="rounded-lg border border-gray-300 bg-gray-200 px-5 py-3 text-sm font-semibold text-gray-800 hover:bg-gray-300"
+          >
+            ← Zurück
+          </button>
+        </div>
+
+        <div>
+          <p className="text-sm font-medium text-blue-600">
+            ImmoFinaPro
+          </p>
+          <h1 className="mt-1 text-3xl font-bold text-gray-900">
+            Dokumente
+          </h1>
+          <p className="mt-1 text-sm text-gray-600">
+            Dokumente zentral hochladen, zuordnen und verwalten.
+          </p>
+        </div>
       </div>
 
       {error && (
