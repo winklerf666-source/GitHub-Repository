@@ -401,7 +401,6 @@ export default function ImmobilienPage() {
   return (
     <div className="min-h-screen bg-gray-50 p-4 md:p-8">
       <div className="mx-auto max-w-7xl space-y-6">
-
        
         {/* Kopfbereich */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -420,9 +419,6 @@ export default function ImmobilienPage() {
                 Angemeldet als: {role}
               </p>
             )}
-          </div>
-
-          <div className="flex flex-wrap gap-2">
             {showForm ? (
               <button
                 type="button"
@@ -432,28 +428,30 @@ export default function ImmobilienPage() {
                   setForm({ ...emptyForm });
                   setError("");
                 }}
-                className="rounded-lg border border-gray-300 bg-white px-5 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                className="mt-4 rounded-lg border border-gray-300 bg-gray-200 px-5 py-3 text-sm font-semibold text-gray-800 hover:bg-gray-300"
               >
                 ← Zurück
               </button>
             ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={() => router.push("/")}
-                  className="rounded-lg border border-gray-300 bg-white px-5 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50"
-                >
-                  ← Zurück
-                </button>
+              <button
+                type="button"
+                onClick={() => router.push("/")}
+                className="mt-4 rounded-lg border border-gray-300 bg-gray-200 px-5 py-3 text-sm font-semibold text-gray-800 hover:bg-gray-300"
+              >
+                ← Zurück
+              </button>
+            )}
+          </div>
 
-                <button
-                  type="button"
-                  onClick={openNewForm}
-                  className="rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
-                >
-                  + Immobilie hinzufügen
-                </button>
-              </>
+          <div className="flex flex-wrap gap-2">
+            {!showForm && (
+              <button
+                type="button"
+                onClick={openNewForm}
+                className="rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+              >
+                + Immobilie hinzufügen
+              </button>
             )}
           </div>
         </div>
