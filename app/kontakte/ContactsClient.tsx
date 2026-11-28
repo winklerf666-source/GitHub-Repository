@@ -137,7 +137,13 @@ export default function ContactClient() {
         <div>
           <button
             type="button"
-            onClick={() => (window.location.href = "/")}
+            onClick={() => {
+              if (showForm) {
+                setShowForm(false);
+              } else {
+                window.location.href = "/";
+              }
+            }}
             style={styles.secondaryButton}
           >
             ← Zurück
@@ -192,14 +198,6 @@ export default function ContactClient() {
           <h2 style={styles.sectionHeading}>
             Neuen Kontakt anlegen
           </h2>
-
-          <button
-            type="button"
-            onClick={() => setShowForm(false)}
-            style={styles.secondaryButton}
-          >
-            ← Zurück
-          </button>
 
           <div style={styles.formGrid}>
             <Field label="Vorname">
