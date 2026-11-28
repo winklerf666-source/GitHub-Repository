@@ -135,6 +135,13 @@ export default function ContactClient() {
     <main style={styles.page}>
       <header style={styles.header}>
         <div>
+          <button
+            type="button"
+            onClick={() => (window.location.href = "/")}
+            style={styles.secondaryButton}
+          >
+            ← Zurück zum Dashboard
+          </button>
           <p style={styles.eyebrow}>ImmoFinaPro / CRM</p>
           <h1 style={styles.heading}>Kontakte</h1>
           <p style={styles.subtitle}>
