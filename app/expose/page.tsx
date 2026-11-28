@@ -142,8 +142,8 @@ export default function ExposePage() {
       }
       
       .expose-print .gallery-image img {
-        height: 62mm !important;
-        max-height: 62mm !important;
+        height: 100mm !important;
+        max-height: 100mm !important;
         width: 100%;
         object-fit: contain !important;
       }
