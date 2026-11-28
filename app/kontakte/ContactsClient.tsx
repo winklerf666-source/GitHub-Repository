@@ -140,7 +140,7 @@ export default function ContactClient() {
             onClick={() => (window.location.href = "/")}
             style={styles.secondaryButton}
           >
-            ← Zurück zum Dashboard
+            ← Zurück
           </button>
           <p style={styles.eyebrow}>ImmoFinaPro / CRM</p>
           <h1 style={styles.heading}>Kontakte</h1>
