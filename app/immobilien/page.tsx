@@ -7,6 +7,7 @@ type Property = {
   id: string;
   title: string;
   propertyType: string;
+  propertySubType?: string | null;
   status: string;
   description?: string | null;
   street?: string | null;
@@ -32,6 +33,7 @@ type UserRole = "ADMIN" | "MANAGEMENT" | "EMPLOYEE";
 type PropertyForm = {
   title: string;
   propertyType: string;
+  propertySubType: string;
   status: string;
   street: string;
   postalCode: string;
@@ -43,12 +45,28 @@ type PropertyForm = {
   description: string;
 };
 
-const propertyTypes = [
-  "Wohnung",
-  "Haus",
-  "Gewerbe",
-  "Grundstück",
-  "Sonstige",
+const apartmentSubTypes = [
+  "Eigentumswohnung",
+  "Etagenwohnung",
+  "Dachgeschosswohnung",
+  "Erdgeschosswohnung",
+  "Maisonettewohnung",
+  "Penthousewohnung",
+  "Loftwohnung",
+  "Souterrainwohnung",
+  "Terrassenwohnung",
+  "Gartenwohnung",
+  "Einliegerwohnung",
+  "Apartment",
+  "Mikroapartment",
+  "Studentenwohnung",
+  "Seniorenwohnung",
+  "Ferienwohnung",
+  "Serviced Apartment",
+  "Luxuswohnung",
+  "Sozialwohnung",
+  "Wohngemeinschaft (WG)",
+  "Barrierefreie Wohnung",
 ];
 
 const statuses = [
@@ -62,7 +80,8 @@ const statuses = [
 
 const emptyForm: PropertyForm = {
   title: "",
-  propertyType: "Wohnung",
+  propertyType: "Wohnungen",
+  propertySubType: "",
   status: "Entwurf",
   street: "",
   postalCode: "",
@@ -171,7 +190,8 @@ export default function ImmobilienPage() {
 
     setForm({
       title: property.title || "",
-      propertyType: property.propertyType || "Wohnung",
+      propertyType: property.propertyType || "Wohnungen",
+      propertySubType: property.propertySubType || "",
       status: property.status || "Entwurf",
       street: property.street || "",
       postalCode: property.postalCode || "",
@@ -521,13 +541,17 @@ export default function ImmobilienPage() {
 
                 <div>
                   <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                    Immobilientyp
+                    Hauptkategorie
                   </label>
                   <select
                     className={inputClass}
                     value={form.propertyType}
                     onChange={(e) =>
-                      setForm({ ...form, propertyType: e.target.value })
+                      setForm({
+                        ...form,
+                        propertyType: e.target.value,
+                        propertySubType: "",
+                      })
                     }
                   >
                     {propertyTypes.map((type) => (
@@ -537,6 +561,28 @@ export default function ImmobilienPage() {
                     ))}
                   </select>
                 </div>
+
+                {form.propertyType === "Wohnungen" && (
+                  <div>
+                    <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                      Wohnungsart
+                    </label>
+                    <select
+                      className={inputClass}
+                      value={form.propertySubType}
+                      onChange={(e) =>
+                        setForm({ ...form, propertySubType: e.target.value })
+                      }
+                    >
+                      <option value="">Bitte auswählen</option>
+                      {apartmentSubTypes.map((type) => (
+                        <option key={type} value={type}>
+                          {type}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
 
                 <div>
                   <label className="mb-1.5 block text-sm font-medium text-gray-700">
@@ -718,6 +764,8 @@ export default function ImmobilienPage() {
                       </p>
                     )}
                     {properties
+
+
                       .find((property) => property.id === editingId)
                       ?.images?.length ? (
                       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">

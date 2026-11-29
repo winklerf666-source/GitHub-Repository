@@ -24,7 +24,9 @@ enum ContactType {
 enum PropertyType {
   APARTMENT
   HOUSE
+  MIXED_USE
   COMMERCIAL
+  AGRICULTURAL
   LAND
   OTHER
 }
@@ -82,6 +84,7 @@ model Contact {
 }
 
 model Property {
+  propertySubType String?
   id           String         @id @default(cuid())
   title        String
   propertyType PropertyType   @default(APARTMENT)

@@ -4,18 +4,26 @@ import { prisma } from "../../../lib/prisma";
 import { getCurrentUser } from "../../../lib/auth";
 
 const typeToDb: Record<string, PropertyType> = {
+  Wohnungen: "APARTMENT",
   Wohnung: "APARTMENT",
+  Häuser: "HOUSE",
   Haus: "HOUSE",
+  "Gemischt genutzte Immobilien": "MIXED_USE",
+  Gewerbeimmobilien: "COMMERCIAL",
   Gewerbe: "COMMERCIAL",
+  "Landwirtschaftliche Immobilien": "AGRICULTURAL",
+  Grundstücke: "LAND",
   Grundstück: "LAND",
   Sonstige: "OTHER",
 };
 
 const typeToLabel: Record<PropertyType, string> = {
-  APARTMENT: "Wohnung",
-  HOUSE: "Haus",
-  COMMERCIAL: "Gewerbe",
-  LAND: "Grundstück",
+  APARTMENT: "Wohnungen",
+  HOUSE: "Häuser",
+  MIXED_USE: "Gemischt genutzte Immobilien",
+  COMMERCIAL: "Gewerbeimmobilien",
+  AGRICULTURAL: "Landwirtschaftliche Immobilien",
+  LAND: "Grundstücke",
   OTHER: "Sonstige",
 };
 
@@ -44,6 +52,7 @@ function formatProperty(property: {
   id: string;
   title: string;
   propertyType: PropertyType;
+  propertySubType: string | null;
   status: PropertyStatus;
   description: string | null;
   street: string | null;
@@ -66,6 +75,7 @@ function formatProperty(property: {
     id: property.id,
     title: property.title,
     propertyType: typeToLabel[property.propertyType],
+    propertySubType: property.propertySubType,
     status: statusToLabel[property.status],
     description: property.description,
     street: property.street,
@@ -224,6 +234,7 @@ export async function POST(request: Request) {
       data: {
         title: body.title.trim(),
         propertyType,
+        propertySubType: body.propertySubType || null,
         status,
         description: body.description || null,
         street: body.street || null,
@@ -292,6 +303,7 @@ export async function PATCH(request: Request) {
     const data: {
       title?: string;
       propertyType?: PropertyType;
+      propertySubType?: string | null;
       status?: PropertyStatus;
       description?: string | null;
       street?: string | null;
@@ -326,8 +338,9 @@ export async function PATCH(request: Request) {
       data.propertyType = propertyType;
     }
 
-    if (body.status !== undefined) {
-      const status = statusToDb[body.status];
+    if (body.propertySubType !== undefined) {
+      data.propertySubType = body.propertySubType || null;
+    }
 
       if (!status) {
         return NextResponse.json(
