@@ -206,30 +206,37 @@ export default function MitarbeiterClient() {
   return (
     <main className="min-h-screen bg-gray-50 p-6 text-gray-900">
       <div className="mx-auto max-w-6xl">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div className="mb-6 flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <button
+              onClick={mode === "list" ? () => (window.location.href = "/") : closeForm}
+              disabled={saving}
+              className="rounded-lg border border-gray-300 bg-gray-200 px-5 py-3 font-semibold text-gray-800 hover:bg-gray-300 disabled:opacity-50"
+            >
+              ← Zurück
+            </button>
+
+            {mode === "list" && (
+              <button
+                onClick={openCreateForm}
+                className="rounded-lg bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800"
+              >
+                + Mitarbeiter hinzufügen
+              </button>
+            )}
+          </div>
+
           <div>
-            <h1 className="text-3xl font-bold">Mitarbeiterverwaltung</h1>
+            <p className="text-sm font-medium text-blue-600">
+              ImmoFinaPro
+            </p>
+            <h1 className="mt-1 text-3xl font-bold">
+              Mitarbeiterverwaltung
+            </h1>
             <p className="mt-2 text-gray-600">
               Mitarbeiter und Benutzerkonten verwalten
             </p>
           </div>
-
-          {mode === "list" ? (
-            <button
-              onClick={openCreateForm}
-              className="rounded-lg bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800"
-            >
-              + Mitarbeiter hinzufügen
-            </button>
-          ) : (
-            <button
-              onClick={closeForm}
-              disabled={saving}
-              className="rounded-lg bg-gray-200 px-5 py-3 font-semibold text-gray-800 hover:bg-gray-300 disabled:opacity-50"
-            >
-              ← Zurück
-            </button>
-          )}
         </div>
 
         {error && (
