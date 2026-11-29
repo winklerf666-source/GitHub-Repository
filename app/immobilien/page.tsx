@@ -45,6 +45,16 @@ type PropertyForm = {
   description: string;
 };
 
+const propertyTypes = [
+  "Wohnungen",
+  "Häuser",
+  "Gemischt genutzte Immobilien",
+  "Gewerbeimmobilien",
+  "Landwirtschaftliche Immobilien",
+  "Grundstücke",
+  "Sonstige",
+];
+
 const apartmentSubTypes = [
   "Eigentumswohnung",
   "Etagenwohnung",
