@@ -342,6 +342,9 @@ export async function PATCH(request: Request) {
       data.propertySubType = body.propertySubType || null;
     }
 
+    if (body.status !== undefined) {
+      const status = statusToDb[body.status];
+
       if (!status) {
         return NextResponse.json(
           { error: "Status ist ungültig." },
