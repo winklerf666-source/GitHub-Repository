@@ -790,6 +790,28 @@ export default function ImmobilienPage() {
                 {form.propertyType === "Grundstücke" && (
                   <div>
                     <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                      Grundstücksart
+                    </label>
+                    <select
+                      className={inputClass}
+                      value={form.propertySubType}
+                      onChange={(e) =>
+                        setForm({ ...form, propertySubType: e.target.value })
+                      }
+                    >
+                      <option value="">Bitte auswählen</option>
+                      {landSubTypes.map((type) => (
+                        <option key={type} value={type}>
+                          {type}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                {form.propertyType === "Grundstücke" && (
+                  <div>
+                    <label className="mb-1.5 block text-sm font-medium text-gray-700">
                       Erschließungszustand
                     </label>
                     <select
