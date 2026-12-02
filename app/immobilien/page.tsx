@@ -159,6 +159,20 @@ const agriculturalSubTypes = [
   "Scheune",
   "Sonstige landwirtschaftliche Immobilie",
 ];
+const landSubTypes = [
+  "Baugrundstück",
+  "Bauerwartungsland",
+  "Erbbaurechtsgrundstück",
+  "Gewerbegrundstück",
+  "Freizeitgrundstück",
+  "Gartengrundstück",
+  "Ackerland",
+  "Grünland",
+  "Wiese",
+  "Weidefläche",
+  "Landwirtschaftliche Nutzfläche",
+  "Forstwirtschaftliche Fläche",
+];
 
 const statuses = [
   "Entwurf",
