@@ -53,6 +53,7 @@ function formatProperty(property: {
   title: string;
   propertyType: PropertyType;
   propertySubType: string | null;
+  developmentStatus: string | null;
   status: PropertyStatus;
   description: string | null;
   street: string | null;
@@ -76,6 +77,7 @@ function formatProperty(property: {
     title: property.title,
     propertyType: typeToLabel[property.propertyType],
     propertySubType: property.propertySubType,
+    developmentStatus: property.developmentStatus,
     status: statusToLabel[property.status],
     description: property.description,
     street: property.street,
@@ -235,6 +237,7 @@ export async function POST(request: Request) {
         title: body.title.trim(),
         propertyType,
         propertySubType: body.propertySubType || null,
+        developmentStatus: body.developmentStatus || null,
         status,
         description: body.description || null,
         street: body.street || null,
@@ -304,6 +307,7 @@ export async function PATCH(request: Request) {
       title?: string;
       propertyType?: PropertyType;
       propertySubType?: string | null;
+      developmentStatus?: string | null;
       status?: PropertyStatus;
       description?: string | null;
       street?: string | null;
@@ -327,7 +331,7 @@ export async function PATCH(request: Request) {
 
     if (body.propertyType !== undefined) {
       const propertyType = typeToDb[body.propertyType];
-
+      
       if (!propertyType) {
         return NextResponse.json(
           { error: "Immobilientyp ist ungültig." },
@@ -340,6 +344,10 @@ export async function PATCH(request: Request) {
 
     if (body.propertySubType !== undefined) {
       data.propertySubType = body.propertySubType || null;
+    }
+
+    if (body.developmentStatus !== undefined) {
+      data.developmentStatus = body.developmentStatus || null;
     }
 
     if (body.status !== undefined) {

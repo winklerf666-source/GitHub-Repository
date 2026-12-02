@@ -85,6 +85,7 @@ model Contact {
 
 model Property {
   propertySubType String?
+  developmentStatus String?
   id           String         @id @default(cuid())
   title        String
   propertyType PropertyType   @default(APARTMENT)

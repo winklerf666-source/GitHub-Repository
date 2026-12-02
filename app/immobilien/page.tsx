@@ -8,6 +8,7 @@ type Property = {
   title: string;
   propertyType: string;
   propertySubType?: string | null;
+  developmentStatus?: string | null;
   status: string;
   description?: string | null;
   street?: string | null;
@@ -34,6 +35,7 @@ type PropertyForm = {
   title: string;
   propertyType: string;
   propertySubType: string;
+  developmentStatus: string;
   status: string;
   street: string;
   postalCode: string;
@@ -193,6 +195,7 @@ const emptyForm: PropertyForm = {
   title: "",
   propertyType: "Wohnungen",
   propertySubType: "",
+  developmentStatus: "",
   status: "Entwurf",
   street: "",
   postalCode: "",
@@ -303,6 +306,7 @@ export default function ImmobilienPage() {
       title: property.title || "",
       propertyType: property.propertyType || "Wohnungen",
       propertySubType: property.propertySubType || "",
+      developmentStatus: property.developmentStatus || "",
       status: property.status || "Entwurf",
       street: property.street || "",
       postalCode: property.postalCode || "",
@@ -777,6 +781,28 @@ export default function ImmobilienPage() {
                       {agriculturalSubTypes.map((type) => (
                         <option key={type} value={type}>
                           {type}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                {form.propertyType === "Grundstücke" && (
+                  <div>
+                    <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                      Erschließungszustand
+                    </label>
+                    <select
+                      className={inputClass}
+                      value={form.developmentStatus}
+                      onChange={(e) =>
+                        setForm({ ...form, developmentStatus: e.target.value })
+                      }
+                    >
+                      <option value="">Bitte auswählen</option>
+                      {developmentStatuses.map((status) => (
+                        <option key={status} value={status}>
+                          {status}
                         </option>
                       ))}
                     </select>
