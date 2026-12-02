@@ -103,6 +103,19 @@ const houseSubTypes = [
   "Schwedenhaus",
   "Tiny House",
 ];
+const mixedUseSubTypes = [
+  "Wohnen und Gewerbe",
+  "Wohnen und Büro",
+  "Wohnen und Einzelhandel",
+  "Wohnen und Gastronomie",
+  "Wohnen und Praxis",
+  "Wohnen und Werkstatt",
+  "Wohnen und Lager",
+  "Wohn- und Geschäftshaus",
+  "Wohn- und Geschäftshaus mit mehreren Gewerbeeinheiten",
+  "Landwirtschaftliches Wohnen mit Gewerbe",
+  "Sonstige gemischte Nutzung",
+];
 
 const statuses = [
   "Entwurf",
@@ -620,27 +633,27 @@ export default function ImmobilienPage() {
                 )}
 
                 {form.propertyType === "Häuser" && (
-                    <div>
-                      <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                        Hausart
-                      </label>
-                      <select
-                        className={inputClass}
-                        value={form.propertySubType}
-                        onChange={(e) =>
-                          setForm({ ...form, propertySubType: e.target.value })
-                        }
-                      >
-                        <option value="">Bitte auswählen</option>
-                        {houseSubTypes.map((type) => (
-                          <option key={type} value={type}>
-                            {type}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  )}
-
+                  <div>
+                    <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                      Hausart
+                    </label>
+                    <select
+                      className={inputClass}
+                      value={form.propertySubType}
+                      onChange={(e) =>
+                        setForm({ ...form, propertySubType: e.target.value })
+                      }
+                    >
+                      <option value="">Bitte auswählen</option>
+                      {houseSubTypes.map((type) => (
+                        <option key={type} value={type}>
+                          {type}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+                             
                 <div>
                   <label className="mb-1.5 block text-sm font-medium text-gray-700">
                     Status
