@@ -173,6 +173,12 @@ const landSubTypes = [
   "Landwirtschaftliche Nutzfläche",
   "Forstwirtschaftliche Fläche",
 ];
+const developmentStatuses = [
+  "Voll erschlossen",
+  "Teilerschlossen",
+  "Nicht erschlossen",
+  "Keine Angabe",
+];
 
 const statuses = [
   "Entwurf",
