@@ -116,6 +116,30 @@ const mixedUseSubTypes = [
   "Landwirtschaftliches Wohnen mit Gewerbe",
   "Sonstige gemischte Nutzung",
 ];
+const commercialSubTypes = [
+  "Bürogebäude",
+  "Büro",
+  "Einzelhandel",
+  "Ladenlokal",
+  "Einkaufszentrum",
+  "Fachmarktzentrum",
+  "Lagerhalle",
+  "Logistikhalle",
+  "Produktionshalle",
+  "Werkstatt",
+  "Industriegebäude",
+  "Gastronomie",
+  "Restaurant",
+  "Café",
+  "Hotel",
+  "Pension",
+  "Praxis",
+  "Kanzlei",
+  "Gewerbepark",
+  "Geschäftsgebäude",
+  "Selfstorage",
+  "Sonstige Gewerbeimmobilie",
+];
 
 const statuses = [
   "Entwurf",
