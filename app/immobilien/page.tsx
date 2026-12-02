@@ -140,6 +140,25 @@ const commercialSubTypes = [
   "Selfstorage",
   "Sonstige Gewerbeimmobilie",
 ];
+const agriculturalSubTypes = [
+  "Bauernhof",
+  "Resthof",
+  "Aussiedlerhof",
+  "Reiterhof",
+  "Pferdehof",
+  "Reitanlage",
+  "Gestüt",
+  "Weingut",
+  "Winzerhof",
+  "Obstbaubetrieb",
+  "Gemüsebaubetrieb",
+  "Gärtnerei",
+  "Baumschule",
+  "Landwirtschaftliche Halle",
+  "Stallgebäude",
+  "Scheune",
+  "Sonstige landwirtschaftliche Immobilie",
+];
 
 const statuses = [
   "Entwurf",
