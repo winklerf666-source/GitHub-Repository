@@ -740,6 +740,28 @@ export default function ImmobilienPage() {
                     </select>
                   </div>
                 )}
+
+                {form.propertyType === "Landwirtschaftliche Immobilien" && (
+                  <div>
+                    <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                      Art der landwirtschaftlichen Immobilie
+                    </label>
+                    <select
+                      className={inputClass}
+                      value={form.propertySubType}
+                      onChange={(e) =>
+                        setForm({ ...form, propertySubType: e.target.value })
+                      }
+                    >
+                      <option value="">Bitte auswählen</option>
+                      {agriculturalSubTypes.map((type) => (
+                        <option key={type} value={type}>
+                          {type}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
                              
                 <div>
                   <label className="mb-1.5 block text-sm font-medium text-gray-700">
