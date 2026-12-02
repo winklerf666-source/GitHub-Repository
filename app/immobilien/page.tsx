@@ -681,7 +681,7 @@ export default function ImmobilienPage() {
                 {form.propertyType === "Gemischt genutzte Immobilien" && (
                   <div>
                     <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                      Art der gemischten Nutzung
+                        Art der gemischten Nutzung
                     </label>
                     <select
                       className={inputClass}
@@ -692,6 +692,28 @@ export default function ImmobilienPage() {
                     >
                       <option value="">Bitte auswählen</option>
                       {mixedUseSubTypes.map((type) => (
+                        <option key={type} value={type}>
+                          {type}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                {form.propertyType === "Gewerbeimmobilien" && (
+                  <div>
+                    <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                      Art der Gewerbeimmobilie
+                    </label>
+                    <select
+                      className={inputClass}
+                      value={form.propertySubType}
+                      onChange={(e) =>
+                        setForm({ ...form, propertySubType: e.target.value })
+                      }
+                    >
+                      <option value="">Bitte auswählen</option>
+                      {commercialSubTypes.map((type) => (
                         <option key={type} value={type}>
                           {type}
                         </option>
