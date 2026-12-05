@@ -12,11 +12,20 @@ type ContactType =
 
 type Contact = {
   id: string;
+  kind: "PERSON" | "COMPANY";
   firstName: string;
   lastName: string;
+  companyName: string;
+  legalForm: string;
+  salutation: string;
+  title: string;
+  dateOfBirth: string | null;
   type: ContactType;
   email: string;
   phone: string;
+  street: string;
+  postalCode: string;
+  city: string;
   employee: string;
   notes: string;
 };
@@ -29,11 +38,20 @@ const employees = [
 ];
 
 const emptyForm = {
+  kind: "PERSON" as "PERSON" | "COMPANY",
   firstName: "",
   lastName: "",
+  companyName: "",
+  legalForm: "",
+  salutation: "",
+  title: "",
+  dateOfBirth: "",
   type: "Käufer" as ContactType,
   email: "",
   phone: "",
+  street: "",
+  postalCode: "",
+  city: "",
   employee: "Nicht zugewiesen",
   notes: "",
 };
@@ -79,11 +97,22 @@ export default function ContactClient() {
     "Mieter",
     "Sonstige",
   ];
-
+  
   const filteredContacts = useMemo(() => {
     return contacts.filter((contact) => {
-      const text =
-        `${contact.firstName} ${contact.lastName} ${contact.email} ${contact.phone}`.toLowerCase();
+      const text = [
+        contact.firstName,
+        contact.lastName,
+        contact.companyName,
+        contact.legalForm,
+        contact.email,
+        contact.phone,
+        contact.street,
+        contact.postalCode,
+        contact.city,
+      ]
+        .join(" ")
+        .toLowerCase();
 
       const matchesSearch = text.includes(search.toLowerCase());
       const matchesFilter =
@@ -196,14 +225,57 @@ export default function ContactClient() {
           {error}
         </div>
       )}
+      
+  {showForm && (
+    <form onSubmit={addContact} style={styles.form}>
+      <h2 style={styles.sectionHeading}>
+        Neuen Kontakt anlegen
+      </h2>
 
-      {showForm && (
-        <form onSubmit={addContact} style={styles.form}>
-          <h2 style={styles.sectionHeading}>
-            Neuen Kontakt anlegen
-          </h2>
+      <div style={styles.formGrid}>
+        <Field label="Datensatzart">
+          <select
+            value={form.kind}
+            onChange={(e) =>
+              setForm({
+                ...form,
+                kind: e.target.value as "PERSON" | "COMPANY",
+              })
+            }
+            style={styles.input}
+          >
+            <option value="PERSON">Privatperson</option>
+            <option value="COMPANY">Unternehmen</option>
+          </select>
+        </Field>
 
-          <div style={styles.formGrid}>
+        {form.kind === "PERSON" ? (
+          <>
+            <Field label="Anrede">
+              <select
+                value={form.salutation}
+                onChange={(e) =>
+                  setForm({ ...form, salutation: e.target.value })
+                }
+                style={styles.input}
+              >
+                <option value="">Bitte auswählen</option>
+                <option value="Herr">Herr</option>
+                <option value="Frau">Frau</option>
+                <option value="Divers">Divers</option>
+              </select>
+            </Field>
+
+            <Field label="Titel">
+              <input
+                value={form.title}
+                onChange={(e) =>
+                  setForm({ ...form, title: e.target.value })
+                }
+                style={styles.input}
+              />
+            </Field>
+
             <Field label="Vorname">
               <input
                 required
@@ -226,95 +298,162 @@ export default function ContactClient() {
               />
             </Field>
 
-            <Field label="Kontaktart">
-              <select
-                value={form.type}
+            <Field label="Geburtsdatum">
+              <input
+                type="date"
+                value={form.dateOfBirth}
                 onChange={(e) =>
-                  setForm({
-                    ...form,
-                    type: e.target.value as ContactType,
-                  })
+                  setForm({ ...form, dateOfBirth: e.target.value })
                 }
                 style={styles.input}
-              >
-                {types.map((type) => (
-                  <option key={type}>{type}</option>
-                ))}
-              </select>
+              />
             </Field>
-
-            <Field label="E-Mail">
+          </>
+        ) : (
+          <>
+            <Field label="Unternehmensname">
               <input
-                type="email"
-                value={form.email}
+                required
+                value={form.companyName}
                 onChange={(e) =>
-                  setForm({ ...form, email: e.target.value })
+                  setForm({ ...form, companyName: e.target.value })
                 }
                 style={styles.input}
               />
             </Field>
 
-            <Field label="Telefon">
+            <Field label="Rechtsform">
               <input
-                value={form.phone}
+                placeholder="z. B. GmbH, GbR, AG"
+                value={form.legalForm}
                 onChange={(e) =>
-                  setForm({ ...form, phone: e.target.value })
+                  setForm({ ...form, legalForm: e.target.value })
                 }
                 style={styles.input}
               />
             </Field>
+          </>
+        )}
 
-            <Field label="Zuständiger Mitarbeiter">
-              <select
-                value={form.employee}
-                onChange={(e) =>
-                  setForm({ ...form, employee: e.target.value })
-                }
-                style={styles.input}
-              >
-                {employees.map((employee) => (
-                  <option key={employee}>{employee}</option>
-                ))}
-              </select>
-            </Field>
-          </div>
+        <Field label="Kontaktart">
+          <select
+            value={form.type}
+            onChange={(e) =>
+              setForm({
+                ...form,
+                type: e.target.value as ContactType,
+              })
+            }
+            style={styles.input}
+          >
+            {types.map((type) => (
+              <option key={type}>{type}</option>
+            ))}
+          </select>
+        </Field>
 
-          <Field label="Notizen">
-            <textarea
-              value={form.notes}
-              onChange={(e) =>
-                setForm({ ...form, notes: e.target.value })
-              }
-              style={{
-                ...styles.input,
-                minHeight: 85,
-                resize: "vertical",
-              }}
-            />
-          </Field>
+        <Field label="E-Mail">
+          <input
+            type="email"
+            value={form.email}
+            onChange={(e) =>
+              setForm({ ...form, email: e.target.value })
+            }
+            style={styles.input}
+          />
+        </Field>
 
-          <div style={styles.formActions}>
-            <button
-              type="button"
-              style={styles.secondaryButton}
-              onClick={() => {
-                setShowForm(false);
-                setError("");
-              }}
-            >
-              Abbrechen
-            </button>
+        <Field label="Telefon">
+          <input
+            value={form.phone}
+            onChange={(e) =>
+              setForm({ ...form, phone: e.target.value })
+            }
+            style={styles.input}
+          />
+        </Field>
 
-            <button
-              type="submit"
-              style={styles.primaryButton}
-              disabled={saving}
-            >
-              {saving ? "Wird gespeichert ..." : "Kontakt speichern"}
-            </button>
-          </div>
-        </form>
-      )}
+        <Field label="Straße und Hausnummer">
+          <input
+            value={form.street}
+            onChange={(e) =>
+              setForm({ ...form, street: e.target.value })
+            }
+            style={styles.input}
+          />
+        </Field>
+
+        <Field label="Postleitzahl">
+          <input
+            value={form.postalCode}
+            onChange={(e) =>
+              setForm({ ...form, postalCode: e.target.value })
+            }
+            style={styles.input}
+          />
+        </Field>
+
+        <Field label="Ort">
+          <input
+            value={form.city}
+            onChange={(e) =>
+              setForm({ ...form, city: e.target.value })
+            }
+            style={styles.input}
+          />
+        </Field>
+
+        <Field label="Zuständiger Mitarbeiter">
+          <select
+            value={form.employee}
+            onChange={(e) =>
+              setForm({ ...form, employee: e.target.value })
+            }
+            style={styles.input}
+          >
+            {employees.map((employee) => (
+              <option key={employee}>{employee}</option>
+            ))}
+          </select>
+        </Field>
+      </div>
+
+      <Field label="Notizen">
+        <textarea
+          value={form.notes}
+          onChange={(e) =>
+            setForm({ ...form, notes: e.target.value })
+          }
+          style={{
+            ...styles.input,
+            minHeight: 85,
+            resize: "vertical",
+          }}
+        />
+      </Field>
+
+      <div style={styles.formActions}>
+        <button
+          type="button"
+          style={styles.secondaryButton}
+          onClick={() => {
+            setShowForm(false);
+            setError("");
+          }}
+        >
+          Abbrechen
+        </button>
+
+        <button
+          type="submit"
+          style={styles.primaryButton}
+          disabled={saving}
+        >
+          {saving ? "Wird gespeichert ..." : "Kontakt speichern"}
+        </button>
+      </div>
+    </form>
+  )}
 
       <section style={styles.panel}>
         <div style={styles.toolbar}>
@@ -359,14 +498,19 @@ export default function ContactClient() {
                   <tr key={contact.id}>
                     <td style={styles.td}>
                       <strong>
-                        {contact.firstName} {contact.lastName}
+                        {contact.kind === "COMPANY"
+                          ? contact.companyName
+                          : `${contact.salutation ? contact.salutation + " " : ""}${contact.title ? contact.title + " " : ""}${contact.firstName} ${contact.lastName}`}
                       </strong>
                     </td>
 
                     <td style={styles.td}>
                       <span style={styles.tag}>
-                        {contact.type}
+                        {contact.kind === "COMPANY" ? "Unternehmen" : "Privatperson"}
                       </span>
+                      <div style={styles.muted}>
+                        {contact.type}
+                      </div>
                     </td>
 
                     <td style={styles.td}>

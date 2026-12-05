@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { ContactType } from "@prisma/client";
+import { ContactType, ContactKind } from "@prisma/client";
 import { prisma } from "../../../lib/prisma";
 import { getCurrentUser } from "../../../lib/auth";
 
@@ -21,21 +21,39 @@ const typeToDisplay: Record<ContactType, string> = {
 
 function formatContact(contact: {
   id: string;
-  firstName: string;
-  lastName: string;
+  kind: ContactKind;
   type: ContactType;
+  firstName: string | null;
+  lastName: string | null;
+  companyName: string | null;
+  legalForm: string | null;
+  salutation: string | null;
+  title: string | null;
+  dateOfBirth: Date | null;
   email: string | null;
   phone: string | null;
+  street: string | null;
+  postalCode: string | null;
+  city: string | null;
   employeeName: string;
   notes: string | null;
 }) {
   return {
     ...contact,
-    type: typeToDisplay[contact.type],
+    firstName: contact.firstName ?? "",
+    lastName: contact.lastName ?? "",
+    companyName: contact.companyName ?? "",
+    legalForm: contact.legalForm ?? "",
+    salutation: contact.salutation ?? "",
+    title: contact.title ?? "",
     email: contact.email ?? "",
     phone: contact.phone ?? "",
+    street: contact.street ?? "",
+    postalCode: contact.postalCode ?? "",
+    city: contact.city ?? "",
     employee: contact.employeeName,
     notes: contact.notes ?? "",
+    type: typeToDisplay[contact.type],
   };
 }
 
@@ -77,24 +95,42 @@ export async function POST(request: Request) {
 
     const body = await request.json();
 
+    const kind: ContactKind =
+      body.kind === "COMPANY" ? "COMPANY" : "PERSON";
+
     if (
-      !body.firstName?.trim() ||
-      !body.lastName?.trim() ||
+      (kind === "PERSON" &&
+        (!body.firstName?.trim() || !body.lastName?.trim())) ||
+      (kind === "COMPANY" && !body.companyName?.trim()) ||
       !typeToDatabase[body.type]
     ) {
       return NextResponse.json(
-        { error: "Vorname, Nachname und Kontaktart sind erforderlich." },
+        {
+          error:
+            kind === "COMPANY"
+              ? "Firmenname und Kontaktart sind erforderlich."
+              : "Vorname, Nachname und Kontaktart sind erforderlich.",
+        },
         { status: 400 }
       );
     }
 
     const contact = await prisma.contact.create({
       data: {
-        firstName: body.firstName.trim(),
-        lastName: body.lastName.trim(),
+        kind,
+        firstName: kind === "PERSON" ? body.firstName.trim() : null,
+        lastName: kind === "PERSON" ? body.lastName.trim() : null,
+        companyName: kind === "COMPANY" ? body.companyName.trim() : null,
+        legalForm: body.legalForm?.trim() || null,
+        salutation: body.salutation?.trim() || null,
+        title: body.title?.trim() || null,
+        dateOfBirth: body.dateOfBirth ? new Date(body.dateOfBirth) : null,
         type: typeToDatabase[body.type],
         email: body.email?.trim() || null,
         phone: body.phone?.trim() || null,
+        street: body.street?.trim() || null,
+        postalCode: body.postalCode?.trim() || null,
+        city: body.city?.trim() || null,
         notes: body.notes?.trim() || null,
         employeeName: body.employee?.trim() || "Nicht zugewiesen",
       },

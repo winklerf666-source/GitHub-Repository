@@ -21,6 +21,18 @@ enum ContactType {
   OTHER
 }
 
+enum ContactKind {
+  PERSON
+  COMPANY
+}
+
+enum InterestStatus {
+  NO_INTEREST
+  INTERESTED
+  CONSIDERING
+  PURCHASE
+}
+
 enum PropertyType {
   APARTMENT
   HOUSE
@@ -65,22 +77,94 @@ model Employee {
 }
 
 model Contact {
-  id          String      @id @default(cuid())
-  type        ContactType @default(OTHER)
-  firstName   String
-  lastName    String
-  email       String?
-  phone       String?
-  notes       String?
+  id           String      @id @default(cuid())
+  kind         ContactKind @default(PERSON)
+  type         ContactType @default(OTHER)
+
+  // Privatperson
+  salutation   String?
+  title        String?
+  firstName    String?
+  lastName     String?
+  dateOfBirth  DateTime?
+
+  // Unternehmen
+  companyName  String?
+  legalForm    String?
+
+  // Gemeinsame Kontaktdaten
+  email        String?
+  phone        String?
+  street       String?
+  postalCode   String?
+  city         String?
+  notes        String?
+
+  // Zuständiger Mitarbeiter
   employeeName String      @default("Nicht zugewiesen")
-  employeeId  String?
-  employee    Employee?   @relation(fields: [employeeId], references: [id])  
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
-  documents   Document[]
+  employeeId   String?
+  employee     Employee?   @relation(fields: [employeeId], references: [id])
+
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  documents    Document[]
+  companyContacts CompanyContact[] @relation("CompanyContacts")
+  contactCompanies CompanyContact[] @relation("ContactCompanies")
+  propertyOwnerships PropertyOwner[]
+  propertyInterests PropertyInterest[]
 
   @@index([lastName, firstName])
+  @@index([companyName])
   @@index([email])
+}
+
+model CompanyContact {
+  id              String   @id @default(cuid())
+  companyId       String
+  contactPersonId String
+  position        String?
+  createdAt       DateTime @default(now())
+
+  company         Contact  @relation("CompanyContacts", fields: [companyId], references: [id], onDelete: Cascade)
+  contactPerson   Contact  @relation("ContactCompanies", fields: [contactPersonId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, contactPersonId])
+  @@index([contactPersonId])
+}
+
+model PropertyOwner {
+  id              String   @id @default(cuid())
+  propertyId      String
+  contactId       String
+  sharePercent    Decimal  @db.Decimal(5, 2)
+  consentReceivedAt DateTime?
+  signedAt        DateTime?
+  notes           String?
+  createdAt       DateTime @default(now())
+
+  property        Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  contact         Contact  @relation(fields: [contactId], references: [id])
+
+  @@unique([propertyId, contactId])
+  @@index([contactId])
+}
+
+model PropertyInterest {
+  id         String         @id @default(cuid())
+  propertyId String
+  contactId  String
+  status     InterestStatus @default(INTERESTED)
+  notes      String?
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+
+  property   Property       @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  contact    Contact        @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@unique([propertyId, contactId])
+  @@index([contactId])
+  @@index([status])
 }
 
 model Property {
@@ -104,6 +188,8 @@ model Property {
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
   documents    Document[]
+  owners       PropertyOwner[]
+  interests    PropertyInterest[]
 
   @@index([status])
   @@index([city])
