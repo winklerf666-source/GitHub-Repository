@@ -8,26 +8,46 @@ export default async function Home() {
   if (!user) {
     redirect("/login");
   }
-
-  const modules = [
-    ["Kontakte", "Käufer, Verkäufer und allgemeine Kontakte verwalten", "/kontakte"],
-    ["Interessenten", "Suchprofile und Immobilienwünsche verwalten", null],
-    ["Immobilien", "Objekte und Vermarktung verwalten", "/immobilien"],
-    ["Dokumente", "Dokumente zentral verwalten", "/dokumente"],
-    ["Anfragen", "Neue Kunden- und Objektanfragen bearbeiten", null],
-    ["Aufgaben", "Aufgaben und Wiedervorlagen organisieren", null],
-    ["Kalender", "Teamtermine und Besichtigungen koordinieren", null],
-    ["E-Mail", "Persönliche und allgemeine Postfächer verwalten", null],
-    ["Exposés", "Premium- und Online-Exposés erstellen", "/expose"],
-    ["Provisionen", "Provisionen und Abrechnungen verwalten", null],
-    ["Auswertungen", "Vertrieb und Mitarbeiterstatistiken", null],
-    ["Immobilienportale", "Objekte gezielt an Portale übertragen", null],
-    ...(user.role === "ADMIN"
-      ? [
-          ["Mitarbeiter", "Mitarbeiter und Benutzerkonten verwalten", "/mitarbeiter"],
-          ["CRM-Einstellungen", "Berechtigungen und Systemeinstellungen verwalten", null]
-        ] as const
-      : [])
+  
+  const moduleGroups = [
+    {
+      title: "KUNDEN & VERTRIEB",
+      modules: [
+        ["Kontakte", "Käufer, Verkäufer und allgemeine Kontakte verwalten", "/kontakte", "♙"],
+        ["Interessenten", "Suchprofile und Immobilienwünsche verwalten", null, "⌕"],
+        ["Anfragen", "Neue Kunden- und Objektanfragen bearbeiten", null, "✉"],
+      ],
+    },
+    {
+      title: "IMMOBILIEN",
+      modules: [
+        ["Immobilien", "Objekte und Vermarktung verwalten", "/immobilien", "⌂"],
+        ["Dokumente", "Dokumente zentral verwalten", "/dokumente", "▤"],
+        ["Exposés", "Premium- und Online-Exposés erstellen", "/expose", "▧"],
+        ["Immobilienportale", "Objekte gezielt an Portale übertragen", null, "↗"],
+      ],
+    },
+    {
+      title: "ORGANISATION",
+      modules: [
+        ["Aufgaben", "Aufgaben und Wiedervorlagen organisieren", null, "☑"],
+        ["Kalender", "Teamtermine und Besichtigungen koordinieren", null, "▦"],
+        ["E-Mail", "Persönliche und allgemeine Postfächer verwalten", null, "✉"],
+      ],
+    },
+    {
+      title: "UNTERNEHMEN & VERWALTUNG",
+      modules: [
+        ["Provisionen", "Provisionen und Abrechnungen verwalten", null, "€"],
+        ["Auswertungen", "Vertrieb und Mitarbeiterstatistiken", null, "▥"],
+        ...(user.role === "ADMIN"
+          ? [
+              ["Mitarbeiter", "Mitarbeiter und Benutzerkonten verwalten", "/mitarbeiter", "♟"],
+              ["CRM-Einstellungen", "Berechtigungen und Systemeinstellungen verwalten", null, "⚙"],
+            ]
+          : []),
+      ],
+    },
   ] as const;
 
   return (
@@ -52,41 +72,63 @@ export default async function Home() {
         <h2>Willkommen bei ImmoFinaPro</h2>
         <p>Die zentrale Plattform für Ihre Immobilienvermittlung.</p>
 
-        <div style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-          gap: 20,
-          marginTop: 30
-        }}>
-          {modules.map(([title, description, href]) => {
-            const content = (
-              <article style={{
-                background: "white",
-                padding: 24,
-                borderRadius: 12,
-                boxShadow: "0 2px 10px rgba(0,0,0,0.05)",
-                cursor: href ? "pointer" : "default"
-              }}>
-                <h3>{title}</h3>
-                <p>{description}</p>
-                {href && <p style={{ color: "#2563eb" }}>Öffnen →</p>}
-              </article>
-            );
+        <div style={{ marginTop: 30 }}>
+  {moduleGroups.map((group) => (
+    <section key={group.title} style={{ marginBottom: 36 }}>
+      <h2 style={{
+        fontSize: 14,
+        fontWeight: 700,
+        letterSpacing: "0.08em",
+        color: "#475569",
+        marginBottom: 16
+      }}>
+        {group.title}
+      </h2>
 
-            return href ? (
-              <Link
-                key={title}
-                href={href}
-                style={{ textDecoration: "none", color: "inherit" }}
-              >
-                {content}
-              </Link>
-            ) : (
-              <div key={title}>{content}</div>
-            );
-          })}
-        </div>
-      </section>
-    </main>
-  );
-}
+      <div style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+        gap: 20
+      }}>
+        {group.modules.map(([title, description, href, symbol]) => {
+          const content = (
+            <article style={{
+              background: "white",
+              padding: 24,
+              borderRadius: 12,
+              boxShadow: "0 2px 10px rgba(0,0,0,0.05)",
+              cursor: href ? "pointer" : "default",
+              height: "100%",
+              boxSizing: "border-box"
+            }}>
+              <div style={{
+                color: "#2563eb",
+                fontSize: 28,
+                fontWeight: 700,
+                marginBottom: 12
+              }}>
+                {symbol}
+              </div>
+
+              <h3 style={{ margin: "0 0 8px", fontSize: 18 }}>{title}</h3>
+              <p style={{ margin: 0, color: "#64748b" }}>{description}</p>
+              {href && <p style={{ color: "#2563eb", marginBottom: 0 }}>Öffnen →</p>}
+            </article>
+          );
+
+          return href ? (
+            <Link
+              key={title}
+              href={href}
+              style={{ textDecoration: "none", color: "inherit" }}
+            >
+              {content}
+            </Link>
+          ) : (
+            <div key={title}>{content}</div>
+          );
+        })}
+      </div>
+    </section>
+  ))}
+</div>
