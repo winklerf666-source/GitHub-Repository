@@ -10,15 +10,23 @@ export default async function Home() {
   }
 
   const modules = [
-    ["Kontakte", "Käufer, Verkäufer und Interessenten", "/kontakte"],
+    ["Kontakte", "Käufer, Verkäufer und allgemeine Kontakte verwalten", "/kontakte"],
+    ["Interessenten", "Suchprofile und Immobilienwünsche verwalten", null],
     ["Immobilien", "Objekte und Vermarktung verwalten", "/immobilien"],
     ["Dokumente", "Dokumente zentral verwalten", "/dokumente"],
-    ["Anfragen", "Neue Anfragen im Blick behalten", null],
-    ["Aufgaben", "Termine und Wiedervorlagen organisieren", null],
-    ["Exposés", "Premium- und Online-Exposés", "/expose"],
+    ["Anfragen", "Neue Kunden- und Objektanfragen bearbeiten", null],
+    ["Aufgaben", "Aufgaben und Wiedervorlagen organisieren", null],
+    ["Kalender", "Teamtermine und Besichtigungen koordinieren", null],
+    ["E-Mail", "Persönliche und allgemeine Postfächer verwalten", null],
+    ["Exposés", "Premium- und Online-Exposés erstellen", "/expose"],
+    ["Provisionen", "Provisionen und Abrechnungen verwalten", null],
     ["Auswertungen", "Vertrieb und Mitarbeiterstatistiken", null],
+    ["Immobilienportale", "Objekte gezielt an Portale übertragen", null],
     ...(user.role === "ADMIN"
-      ? [["Mitarbeiter", "Mitarbeiter und Benutzerkonten verwalten", "/mitarbeiter"] as const]
+      ? [
+          ["Mitarbeiter", "Mitarbeiter und Benutzerkonten verwalten", "/mitarbeiter"],
+          ["CRM-Einstellungen", "Berechtigungen und Systemeinstellungen verwalten", null]
+        ] as const
       : [])
   ] as const;
 
