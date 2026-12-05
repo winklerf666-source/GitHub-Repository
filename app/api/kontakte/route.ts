@@ -218,10 +218,164 @@ export async function POST(request: Request) {
     return NextResponse.json(formatContact(contact), {
       status: 201,
     });
+  
   } catch (error) {
     console.error("Fehler beim Speichern des Kontakts:", error);
+
     return NextResponse.json(
       { error: "Kontakt konnte nicht gespeichert werden." },
+      { status: 500 }
+    );
+  }
+}
+
+export async function PATCH(request: Request) {
+  try {
+    const user = await getCurrentUser();
+
+    if (!user) {
+      return NextResponse.json(
+        { error: "Bitte zuerst anmelden." },
+        { status: 401 }
+      );
+    }
+
+    const body = await request.json();
+    const id = body.id?.trim();
+    const kind: ContactKind =
+      body.kind === "COMPANY" ? "COMPANY" : "PERSON";
+
+    if (!id) {
+      return NextResponse.json(
+        { error: "Kontakt-ID fehlt." },
+        { status: 400 }
+      );
+    }
+
+    if (
+      (kind === "PERSON" &&
+        (!body.firstName?.trim() || !body.lastName?.trim())) ||
+      (kind === "COMPANY" && !body.companyName?.trim()) ||
+      !typeToDatabase[body.type]
+    ) {
+      return NextResponse.json(
+        { error: "Bitte prüfe die Pflichtfelder des Kontakts." },
+        { status: 400 }
+      );
+    }
+
+    const contact = await prisma.contact.update({
+      where: { id },
+      data: {
+        kind,
+        firstName: kind === "PERSON" ? body.firstName.trim() : null,
+        lastName: kind === "PERSON" ? body.lastName.trim() : null,
+        companyName: kind === "COMPANY" ? body.companyName.trim() : null,
+        legalForm: body.legalForm?.trim() || null,
+        salutation: body.salutation?.trim() || null,
+        title: body.title?.trim() || null,
+        dateOfBirth: body.dateOfBirth
+          ? new Date(body.dateOfBirth)
+          : null,
+        type: typeToDatabase[body.type],
+        email: body.email?.trim() || null,
+        phone: body.phone?.trim() || null,
+        street: body.street?.trim() || null,
+        postalCode: body.postalCode?.trim() || null,
+        city: body.city?.trim() || null,
+        notes: body.notes?.trim() || null,
+        employeeName: body.employee?.trim() || "Nicht zugewiesen",
+      },
+      include: {
+        companyContacts: {
+          include: {
+            contactPerson: true,
+          },
+        },
+      },
+    });
+
+    return NextResponse.json(formatContact(contact));
+  } catch (error) {
+    console.error("Fehler beim Bearbeiten des Kontakts:", error);
+
+    return NextResponse.json(
+      { error: "Kontakt konnte nicht bearbeitet werden." },
+      { status: 500 }
+    );
+  }
+}
+
+
+export async function DELETE(request: Request) {
+  try {
+    const user = await getCurrentUser();
+
+    if (!user) {
+      return NextResponse.json(
+        { error: "Bitte zuerst anmelden." },
+        { status: 401 }
+      );
+    }
+
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get("id");
+
+    if (!id) {
+      return NextResponse.json(
+        { error: "Kontakt-ID fehlt." },
+        { status: 400 }
+      );
+    }
+
+    const contact = await prisma.contact.findUnique({
+      where: { id },
+      include: {
+        propertyOwnerships: true,
+        propertyInterests: true,
+        documents: true,
+        companyContacts: true,
+        contactCompanies: true,
+      },
+    });
+
+    if (!contact) {
+      return NextResponse.json(
+        { error: "Kontakt wurde nicht gefunden." },
+        { status: 404 }
+      );
+    }
+
+    const hasLinks =
+      contact.propertyOwnerships.length > 0 ||
+      contact.propertyInterests.length > 0 ||
+      contact.documents.length > 0 ||
+      contact.companyContacts.length > 0 ||
+      contact.contactCompanies.length > 0;
+
+    if (hasLinks) {
+      return NextResponse.json(
+        {
+          error:
+            "Dieser Kontakt ist noch mit Immobilien, Interessenten, Dokumenten oder Unternehmen verknüpft und kann deshalb nicht gelöscht werden.",
+        },
+        { status: 409 }
+      );
+    }
+
+    await prisma.contact.delete({
+      where: { id },
+    });
+
+    return NextResponse.json({
+      success: true,
+      message: "Kontakt wurde gelöscht.",
+    });
+  } catch (error) {
+    console.error("Fehler beim Löschen des Kontakts:", error);
+
+    return NextResponse.json(
+      { error: "Kontakt konnte nicht gelöscht werden." },
       { status: 500 }
     );
   }

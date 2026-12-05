@@ -72,6 +72,7 @@ export default function ContactClient() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("Alle");
   const [showForm, setShowForm] = useState(false);
+  const [editingContactId, setEditingContactId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [showAssignForm, setShowAssignForm] = useState(false);
   const [assignForm, setAssignForm] = useState({
@@ -138,44 +139,55 @@ export default function ContactClient() {
       return matchesSearch && matchesFilter;
     });
   }, [contacts, search, filter]);
+  
+async function addContact(
+  event: FormEvent<HTMLFormElement>
+) {
+  event.preventDefault();
+  setSaving(true);
+  setError("");
 
-  async function addContact(
-    event: FormEvent<HTMLFormElement>
-  ) {
-    event.preventDefault();
-    setSaving(true);
-    setError("");
+  try {
+    const response = await fetch("/api/kontakte", {
+      method: editingContactId ? "PATCH" : "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        ...form,
+        ...(editingContactId ? { id: editingContactId } : {}),
+      }),
+    });
 
-    try {
-      const response = await fetch("/api/kontakte", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(form),
-      });
+    const data = await response.json();
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          data.error || "Kontakt konnte nicht gespeichert werden."
-        );
-      }
-
-      setContacts((current) => [data, ...current]);
-      setForm(emptyForm);
-      setShowForm(false);
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Kontakt konnte nicht gespeichert werden."
+    if (!response.ok) {
+      throw new Error(
+        data.error || "Kontakt konnte nicht gespeichert werden."
       );
-    } finally {
-      setSaving(false);
     }
+
+    setContacts((current) =>
+      editingContactId
+        ? current.map((contact) =>
+            contact.id === editingContactId ? data : contact
+          )
+        : [data, ...current]
+    );
+
+    setForm(emptyForm);
+    setEditingContactId(null);
+    setShowForm(false);
+  } catch (err) {
+    setError(
+      err instanceof Error
+        ? err.message
+        : "Kontakt konnte nicht gespeichert werden."
+    );
+  } finally {
+    setSaving(false);
   }
+}
 
   async function assignCompanyContact(
     event: FormEvent<HTMLFormElement>
@@ -233,6 +245,75 @@ export default function ContactClient() {
     }
   }
 
+function startEdit(contact: Contact) {
+  setError("");
+
+  setForm({
+    kind: contact.kind,
+    firstName: contact.firstName || "",
+    lastName: contact.lastName || "",
+    companyName: contact.companyName || "",
+    legalForm: contact.legalForm || "",
+    salutation: contact.salutation || "",
+    title: contact.title || "",
+    dateOfBirth: contact.dateOfBirth
+      ? contact.dateOfBirth.slice(0, 10)
+      : "",
+    type: contact.type,
+    email: contact.email || "",
+    phone: contact.phone || "",
+    street: contact.street || "",
+    postalCode: contact.postalCode || "",
+    city: contact.city || "",
+    employee: contact.employee || "Nicht zugewiesen",
+    notes: contact.notes || "",
+  });
+
+  setEditingContactId(contact.id);
+  setShowAssignForm(false);
+  setShowForm(true);
+}
+
+async function deleteContact(contact: Contact) {
+  const name =
+    contact.kind === "COMPANY"
+      ? contact.companyName
+      : `${contact.firstName} ${contact.lastName}`;
+
+  if (!window.confirm(`Möchtest du "${name}" wirklich löschen?`)) {
+    return;
+  }
+
+  setError("");
+
+  try {
+    const response = await fetch(
+      `/api/kontakte?id=${encodeURIComponent(contact.id)}`,
+      {
+        method: "DELETE",
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || "Kontakt konnte nicht gelöscht werden."
+      );
+    }
+
+    setContacts((current) =>
+      current.filter((item) => item.id !== contact.id)
+    );
+  } catch (err) {
+    setError(
+      err instanceof Error
+        ? err.message
+        : "Kontakt konnte nicht gelöscht werden."
+    );
+  }
+}
+
   return (
     <main style={styles.page}>
       <header style={styles.header}>
@@ -242,6 +323,9 @@ export default function ContactClient() {
             onClick={() => {
               if (showForm) {
                 setShowForm(false);
+                setEditingContactId(null);
+                setForm(emptyForm);
+                setError("");
               } else {
                 window.location.href = "/";
               }
@@ -420,7 +504,7 @@ export default function ContactClient() {
   {showForm && (
     <form onSubmit={addContact} style={styles.form}>
       <h2 style={styles.sectionHeading}>
-        Neuen Kontakt anlegen
+        {editingContactId ? "Kontakt bearbeiten" : "Neuen Kontakt anlegen"}
       </h2>
 
       <div style={styles.formGrid}>
@@ -629,6 +713,8 @@ export default function ContactClient() {
           style={styles.secondaryButton}
           onClick={() => {
             setShowForm(false);
+            setEditingContactId(null);
+            setForm(emptyForm);
             setError("");
           }}
         >
@@ -640,7 +726,11 @@ export default function ContactClient() {
           style={styles.primaryButton}
           disabled={saving}
         >
-          {saving ? "Wird gespeichert ..." : "Kontakt speichern"}
+          {saving
+            ? "Wird gespeichert ..."
+            : editingContactId
+              ? "Änderungen speichern"
+              : "Kontakt speichern"}
         </button>
       </div>
     </form>
@@ -674,7 +764,7 @@ export default function ContactClient() {
         ) : (
           <div style={{ overflowX: "auto" }}>
             <table style={styles.table}>
-             
+      
             <thead>
               <tr>
                 <th style={styles.th}>Kontakt</th>
@@ -683,6 +773,7 @@ export default function ContactClient() {
                 <th style={styles.th}>Ansprechpartner</th>
                 <th style={styles.th}>Zuständig</th>
                 <th style={styles.th}>Notizen</th>
+                <th style={styles.th}>Aktionen</th>
               </tr>
             </thead>
 
@@ -750,13 +841,30 @@ export default function ContactClient() {
                     <td style={styles.td}>
                       {contact.notes || "–"}
                     </td>
+                  
+                    <td style={styles.td}>
+                      <button
+                        type="button"
+                        style={styles.secondaryButton}
+                        onClick={() => startEdit(contact)}
+                      >
+                        Bearbeiten
+                      </button>
+                      <button
+                        type="button"
+                        style={styles.secondaryButton}
+                        onClick={() => deleteContact(contact)}
+                      >
+                        Löschen
+                      </button>                   
+                    </td>
                   </tr>
                 ))}
 
                 {filteredContacts.length === 0 && (
                   <tr>
                     <td
-                      colSpan={5}
+                      colSpan={7}
                       style={{
                         ...styles.td,
                         textAlign: "center",
