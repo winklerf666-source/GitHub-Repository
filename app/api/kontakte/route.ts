@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { ContactType, ContactKind } from "@prisma/client";
+import { ContactType, ContactKind, Prisma } from "@prisma/client";
 import { prisma } from "../../../lib/prisma";
 import { getCurrentUser } from "../../../lib/auth";
 
@@ -19,25 +19,17 @@ const typeToDisplay: Record<ContactType, string> = {
   OTHER: "Sonstige",
 };
 
-function formatContact(contact: {
-  id: string;
-  kind: ContactKind;
-  type: ContactType;
-  firstName: string | null;
-  lastName: string | null;
-  companyName: string | null;
-  legalForm: string | null;
-  salutation: string | null;
-  title: string | null;
-  dateOfBirth: Date | null;
-  email: string | null;
-  phone: string | null;
-  street: string | null;
-  postalCode: string | null;
-  city: string | null;
-  employeeName: string;
-  notes: string | null;
-}) {
+type ContactWithCompanyContacts = Prisma.ContactGetPayload<{
+  include: {
+    companyContacts: {
+      include: {
+        contactPerson: true;
+      };
+    };
+  };
+}>;
+
+function formatContact(contact: ContactWithCompanyContacts) {
   return {
     ...contact,
     firstName: contact.firstName ?? "",
@@ -54,6 +46,17 @@ function formatContact(contact: {
     employee: contact.employeeName,
     notes: contact.notes ?? "",
     type: typeToDisplay[contact.type],
+    companyContacts: contact.companyContacts.map((link) => ({
+      id: link.id,
+      position: link.position ?? "",
+      contactPerson: {
+        id: link.contactPerson.id,
+        salutation: link.contactPerson.salutation ?? "",
+        title: link.contactPerson.title ?? "",
+        firstName: link.contactPerson.firstName ?? "",
+        lastName: link.contactPerson.lastName ?? "",
+      },
+    })),
   };
 }
 
@@ -67,9 +70,16 @@ export async function GET() {
         { status: 401 }
       );
     }
-
+    
     const contacts = await prisma.contact.findMany({
       orderBy: { createdAt: "desc" },
+      include: {
+        companyContacts: {
+          include: {
+            contactPerson: true,
+          },
+        },
+      },
     });
 
     return NextResponse.json(contacts.map(formatContact));
@@ -94,6 +104,68 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
+    if (body.action === "ADD_COMPANY_CONTACT") {
+      const companyId = body.companyId?.trim();
+      const contactPersonId = body.contactPersonId?.trim();
+      const position = body.position?.trim() || null;
+
+      if (!companyId || !contactPersonId) {
+        return NextResponse.json(
+          { error: "Unternehmen und Ansprechpartner sind erforderlich." },
+          { status: 400 }
+        );
+      }
+
+      const [company, contactPerson] = await Promise.all([
+        prisma.contact.findUnique({ where: { id: companyId } }),
+        prisma.contact.findUnique({ where: { id: contactPersonId } }),
+      ]);
+
+      if (!company || company.kind !== "COMPANY") {
+        return NextResponse.json(
+          { error: "Unternehmen wurde nicht gefunden." },
+          { status: 400 }
+        );
+      }
+
+      if (!contactPerson || contactPerson.kind !== "PERSON") {
+        return NextResponse.json(
+          { error: "Ansprechpartner wurde nicht gefunden." },
+          { status: 400 }
+        );
+      }
+
+      const existing = await prisma.companyContact.findFirst({
+        where: { companyId, contactPersonId },
+      });
+
+      if (existing) {
+        return NextResponse.json(
+          { error: "Diese Person ist bereits zugeordnet." },
+          { status: 409 }
+        );
+      }
+
+      const link = await prisma.companyContact.create({
+        data: { companyId, contactPersonId, position },
+        include: { contactPerson: true },
+      });
+
+      return NextResponse.json(
+        {
+          id: link.id,
+          position: link.position ?? "",
+          contactPerson: {
+            id: link.contactPerson.id,
+            salutation: link.contactPerson.salutation ?? "",
+            title: link.contactPerson.title ?? "",
+            firstName: link.contactPerson.firstName ?? "",
+            lastName: link.contactPerson.lastName ?? "",
+          },
+        },
+        { status: 201 }
+      );
+    }
 
     const kind: ContactKind =
       body.kind === "COMPANY" ? "COMPANY" : "PERSON";
@@ -133,6 +205,13 @@ export async function POST(request: Request) {
         city: body.city?.trim() || null,
         notes: body.notes?.trim() || null,
         employeeName: body.employee?.trim() || "Nicht zugewiesen",
+      },
+      include: {
+        companyContacts: {
+          include: {
+            contactPerson: true,
+          },
+        },
       },
     });
 

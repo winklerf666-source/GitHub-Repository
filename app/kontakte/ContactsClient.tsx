@@ -28,6 +28,17 @@ type Contact = {
   city: string;
   employee: string;
   notes: string;
+  companyContacts: {
+    id: string;
+    position: string | null;
+    contactPerson: {
+      id: string;
+      salutation: string | null;
+      title: string | null;
+      firstName: string | null;
+      lastName: string | null;
+    };
+  }[];
 };
 
 const employees = [
@@ -62,6 +73,12 @@ export default function ContactClient() {
   const [filter, setFilter] = useState("Alle");
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(emptyForm);
+  const [showAssignForm, setShowAssignForm] = useState(false);
+  const [assignForm, setAssignForm] = useState({
+    companyId: "",
+    contactPersonId: "",
+    position: "",
+  });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -160,6 +177,62 @@ export default function ContactClient() {
     }
   }
 
+  async function assignCompanyContact(
+    event: FormEvent<HTMLFormElement>
+  ) {
+    event.preventDefault();
+    setSaving(true);
+    setError("");
+
+    try {
+      const response = await fetch("/api/kontakte", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          action: "ADD_COMPANY_CONTACT",
+          ...assignForm,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.error || "Ansprechpartner konnte nicht zugeordnet werden."
+        );
+      }
+
+      setContacts((current) =>
+        current.map((contact) =>
+          contact.id === assignForm.companyId
+            ? {
+                ...contact,
+                companyContacts: [...contact.companyContacts, data],
+              }
+            : contact
+        )
+      );
+
+      setAssignForm({
+        companyId: "",
+        contactPersonId: "",
+        position: "",
+      });
+
+      setShowAssignForm(false);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Ansprechpartner konnte nicht zugeordnet werden."
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return (
     <main style={styles.page}>
       <header style={styles.header}>
@@ -185,18 +258,33 @@ export default function ContactClient() {
             Kunden, Interessenten und Geschäftspartner verwalten.
           </p>
         </div>
+         
+        {!showForm && !showAssignForm && (
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+            <button
+              type="button"
+              onClick={() => {
+                setError("");
+                setShowAssignForm(false);
+                setShowForm(true);
+              }}
+              style={styles.primaryButton}
+            >
+              + Kontakt anlegen
+            </button>
 
-         {!showForm && (
-          <button
-            type="button"
-            onClick={() => {
-              setError("");
-              setShowForm(true);
-            }}
-            style={styles.primaryButton}
-          >
-            + Kontakt anlegen
-          </button>
+            <button
+              type="button"
+              onClick={() => {
+                setError("");
+                setShowForm(false);
+                setShowAssignForm(true);
+              }}
+              style={styles.secondaryButton}
+            >
+              Ansprechpartner zuordnen
+            </button>
+          </div>
         )}
       </header>
 
@@ -225,7 +313,110 @@ export default function ContactClient() {
           {error}
         </div>
       )}
-      
+  
+      {showAssignForm && (
+        <form
+          onSubmit={assignCompanyContact}
+          style={styles.form}
+        >
+          <h2 style={styles.sectionHeading}>
+            Ansprechpartner zuordnen
+          </h2>
+
+          <div style={styles.formGrid}>
+            <Field label="Unternehmen">
+              <select
+                required
+                value={assignForm.companyId}
+                onChange={(e) =>
+                  setAssignForm({
+                    ...assignForm,
+                    companyId: e.target.value,
+                  })
+                }
+                style={styles.input}
+              >
+                <option value="">Unternehmen auswählen</option>
+                {contacts
+                  .filter((contact) => contact.kind === "COMPANY")
+                  .map((contact) => (
+                    <option key={contact.id} value={contact.id}>
+                      {contact.companyName}
+                    </option>
+                  ))}
+              </select>
+            </Field>
+
+            <Field label="Ansprechpartner">
+              <select
+                required
+                value={assignForm.contactPersonId}
+                onChange={(e) =>
+                  setAssignForm({
+                    ...assignForm,
+                    contactPersonId: e.target.value,
+                  })
+                }
+                style={styles.input}
+              >
+                <option value="">Privatperson auswählen</option>
+                {contacts
+                  .filter((contact) => contact.kind === "PERSON")
+                  .map((contact) => (
+                    <option key={contact.id} value={contact.id}>
+                      {[
+                        contact.salutation,
+                        contact.title,
+                        contact.firstName,
+                        contact.lastName,
+                      ]
+                        .filter(Boolean)
+                        .join(" ")}
+                    </option>
+                  ))}
+              </select>
+            </Field>
+
+            <Field label="Funktion im Unternehmen">
+              <input
+                value={assignForm.position}
+                onChange={(e) =>
+                  setAssignForm({
+                    ...assignForm,
+                    position: e.target.value,
+                  })
+                }
+                placeholder="z. B. Geschäftsführer, Buchhaltung"
+                style={styles.input}
+              />
+            </Field>
+          </div>
+
+          <div style={styles.formActions}>
+            <button
+              type="button"
+              style={styles.secondaryButton}
+              onClick={() => {
+                setShowAssignForm(false);
+                setError("");
+              }}
+            >
+              Abbrechen
+            </button>
+
+            <button
+              type="submit"
+              style={styles.primaryButton}
+              disabled={saving}
+            >
+              {saving
+                ? "Wird zugeordnet ..."
+                : "Ansprechpartner zuordnen"}
+            </button>
+          </div>
+        </form>
+      )}
+
   {showForm && (
     <form onSubmit={addContact} style={styles.form}>
       <h2 style={styles.sectionHeading}>
@@ -483,15 +674,17 @@ export default function ContactClient() {
         ) : (
           <div style={{ overflowX: "auto" }}>
             <table style={styles.table}>
-              <thead>
-                <tr>
-                  <th style={styles.th}>Kontakt</th>
-                  <th style={styles.th}>Kontaktart</th>
-                  <th style={styles.th}>E-Mail / Telefon</th>
-                  <th style={styles.th}>Zuständig</th>
-                  <th style={styles.th}>Notizen</th>
-                </tr>
-              </thead>
+             
+            <thead>
+              <tr>
+                <th style={styles.th}>Kontakt</th>
+                <th style={styles.th}>Kontaktart</th>
+                <th style={styles.th}>E-Mail / Telefon</th>
+                <th style={styles.th}>Ansprechpartner</th>
+                <th style={styles.th}>Zuständig</th>
+                <th style={styles.th}>Notizen</th>
+              </tr>
+            </thead>
 
               <tbody>
                 {filteredContacts.map((contact) => (
@@ -518,6 +711,36 @@ export default function ContactClient() {
                       <small style={styles.muted}>
                         {contact.phone || "–"}
                       </small>
+                    </td>
+
+                    <td style={styles.td}>
+                      {contact.kind === "COMPANY" ? (
+                        contact.companyContacts.length > 0 ? (
+                          contact.companyContacts.map((link) => (
+                            <div key={link.id} style={{ marginBottom: 6 }}>
+                              <strong>
+                                {link.contactPerson.salutation
+                                  ? link.contactPerson.salutation + " "
+                                  : ""}
+                                {link.contactPerson.title
+                                  ? link.contactPerson.title + " "
+                                  : ""}
+                                {link.contactPerson.firstName}{" "}
+                                {link.contactPerson.lastName}
+                              </strong>
+                              <div style={styles.muted}>
+                                {link.position || "Ansprechpartner"}
+                              </div>
+                            </div>
+                          ))
+                        ) : (
+                          <span style={styles.muted}>
+                            Keine Ansprechpartner zugeordnet
+                          </span>
+                        )
+                      ) : (
+                        "–"
+                      )}
                     </td>
 
                     <td style={styles.td}>
