@@ -76,6 +76,8 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
+    const kind = body.kind === "COMPANY" ? "COMPANY" : "PERSON";
+    
      const contact = await prisma.$transaction(async (tx) => {
       const newContact = await tx.contact.create({
         data: {
