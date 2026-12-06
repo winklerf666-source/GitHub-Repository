@@ -158,9 +158,7 @@ export async function DELETE(request: Request) {
     const hasLinks =
       contact.propertyOwnerships.length > 0 ||
       contact.propertyInterests.length > 0 ||
-      contact.documents.length > 0 ||
-      contact.companyContacts.length > 0 ||
-      contact.contactCompanies.length > 0;
+      contact.documents.length > 0;
 
     if (hasLinks) {
       return NextResponse.json(
