@@ -141,12 +141,6 @@ export async function DELETE(request: Request) {
         propertyOwnerships: true,
         propertyInterests: true,
         documents: true,
-       const contact = await prisma.contact.findUnique({
-      where: { id },
-      include: {
-        propertyOwnerships: true,
-        propertyInterests: true,
-        documents: true,
         companyContacts: true,
         contactCompanies: true,
       },
