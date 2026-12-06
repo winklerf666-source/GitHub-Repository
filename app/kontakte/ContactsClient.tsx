@@ -525,14 +525,6 @@ async function deleteContact(contact: Contact) {
             setShowForm(false);
             setEditingContactId(null);
             setForm(emptyForm);
-            setCompanyContactDrafts([
-              {
-                firstName: "",
-                lastName: "",
-                position: "",
-                contactPersonId: "",
-              },
-            ]);
             setError("");
           }}
         >
