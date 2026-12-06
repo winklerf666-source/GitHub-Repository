@@ -187,48 +187,4 @@ export async function DELETE(request: Request) {
     );
   }
 }
-        contactCompanies: true,
-      },
-    });
-
-    if (!contact) {
-      return NextResponse.json(
-        { error: "Kontakt wurde nicht gefunden." },
-        { status: 404 }
-      );
-    }
-
-    const hasLinks =
-      contact.propertyOwnerships.length > 0 ||
-      contact.propertyInterests.length > 0 ||
-      contact.documents.length > 0 ||
-      contact.companyContacts.length > 0 ||
-      contact.contactCompanies.length > 0;
-
-    if (hasLinks) {
-      return NextResponse.json(
-        {
-          error:
-            "Dieser Kontakt ist noch mit Immobilien, Interessenten, Dokumenten oder Unternehmen verknüpft und kann deshalb nicht gelöscht werden.",
-        },
-        { status: 409 }
-      );
-    }
-
-    await prisma.contact.delete({
-      where: { id },
-    });
-
-    return NextResponse.json({
-      success: true,
-      message: "Kontakt wurde gelöscht.",
-    });
-  } catch (error) {
-    console.error("Fehler beim Löschen des Kontakts:", error);
-
-    return NextResponse.json(
-      { error: "Kontakt konnte nicht gelöscht werden." },
-      { status: 500 }
-    );
-  }
-}
+        
