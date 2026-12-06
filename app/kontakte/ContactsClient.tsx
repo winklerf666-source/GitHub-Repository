@@ -79,6 +79,14 @@ export default function ContactClient() {
     companyId: "",
     contactPersonId: "",
     position: "",
+    const [companyContactDrafts, setCompanyContactDrafts] = useState([
+  {
+    firstName: "",
+    lastName: "",
+    position: "",
+    contactPersonId: "",
+  },
+]);
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -156,6 +164,21 @@ async function addContact(
       body: JSON.stringify({
         ...form,
         ...(editingContactId ? { id: editingContactId } : {}),
+        ...(form.kind === "COMPANY"
+          ? {
+              companyContacts: companyContactDrafts
+                .filter(
+                  (person) =>
+                    person.firstName.trim() &&
+                    person.lastName.trim()
+                )
+                .map((person) => ({
+                  firstName: person.firstName.trim(),
+                  lastName: person.lastName.trim(),
+                  position: person.position.trim(),
+                })),
+            }
+          : {}),
       }),
     });
 
@@ -176,6 +199,14 @@ async function addContact(
     );
 
     setForm(emptyForm);
+    setCompanyContactDrafts([
+      {
+        firstName: "",
+        lastName: "",
+        position: "",
+        contactPersonId: "",
+      },
+    ]);
     setEditingContactId(null);
     setShowForm(false);
   } catch (err) {
@@ -245,7 +276,7 @@ async function addContact(
     }
   }
 
-function startEdit(contact: Contact) {
+  function startEdit(contact: Contact) {
   setError("");
 
   setForm({
@@ -268,6 +299,24 @@ function startEdit(contact: Contact) {
     employee: contact.employee || "Nicht zugewiesen",
     notes: contact.notes || "",
   });
+
+  setCompanyContactDrafts(
+    contact.kind === "COMPANY" && contact.companyContacts.length > 0
+      ? contact.companyContacts.map((link) => ({
+          firstName: link.contactPerson.firstName || "",
+          lastName: link.contactPerson.lastName || "",
+          position: link.position || "",
+          contactPersonId: link.contactPerson.id,
+        }))
+      : [
+          {
+            firstName: "",
+            lastName: "",
+            position: "",
+            contactPersonId: "",
+          },
+        ]
+  );
 
   setEditingContactId(contact.id);
   setShowAssignForm(false);
@@ -355,18 +404,6 @@ async function deleteContact(contact: Contact) {
               style={styles.primaryButton}
             >
               + Kontakt anlegen
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setError("");
-                setShowForm(false);
-                setShowAssignForm(true);
-              }}
-              style={styles.secondaryButton}
-            >
-              Ansprechpartner zuordnen
             </button>
           </div>
         )}
@@ -607,6 +644,107 @@ async function deleteContact(contact: Contact) {
                 style={styles.input}
               />
             </Field>
+            <div style={{ gridColumn: "1 / -1" }}>
+              <h3 style={{ marginBottom: 12 }}>
+                Ansprechpartner im Unternehmen
+              </h3>
+
+              {companyContactDrafts.map((person, index) => (
+                <div
+                  key={index}
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+                    gap: 12,
+                    marginBottom: 14,
+                    padding: 14,
+                    border: "1px solid #e2e8f0",
+                    borderRadius: 8,
+                  }}
+                >
+                  <Field label="Vorname">
+                    <input
+                      value={person.firstName}
+                      onChange={(e) =>
+                        setCompanyContactDrafts((current) =>
+                          current.map((item, i) =>
+                            i === index
+                              ? { ...item, firstName: e.target.value }
+                              : item
+                          )
+                        )
+                      }
+                      style={styles.input}
+                    />
+                  </Field>
+
+                  <Field label="Nachname">
+                    <input
+                      value={person.lastName}
+                      onChange={(e) =>
+                        setCompanyContactDrafts((current) =>
+                          current.map((item, i) =>
+                            i === index
+                              ? { ...item, lastName: e.target.value }
+                              : item
+                          )
+                        )
+                      }
+                      style={styles.input}
+                    />
+                  </Field>
+
+                  <Field label="Position im Unternehmen">
+                    <input
+                      value={person.position}
+                      placeholder="z. B. Geschäftsführer"
+                      onChange={(e) =>
+                        setCompanyContactDrafts((current) =>
+                          current.map((item, i) =>
+                            i === index
+                              ? { ...item, position: e.target.value }
+                              : item
+                          )
+                        )
+                      }
+                      style={styles.input}
+                    />
+                  </Field>
+
+                  {index > 0 && (
+                    <button
+                      type="button"
+                      style={styles.secondaryButton}
+                      onClick={() =>
+                        setCompanyContactDrafts((current) =>
+                          current.filter((_, i) => i !== index)
+                        )
+                      }
+                    >
+                      Ansprechpartner entfernen
+                    </button>
+                  )}
+                </div>
+              ))}
+
+              <button
+                type="button"
+                style={styles.secondaryButton}
+                onClick={() =>
+                  setCompanyContactDrafts((current) => [
+                    ...current,
+                    {
+                      firstName: "",
+                      lastName: "",
+                      position: "",
+                      contactPersonId: "",
+                    },
+                  ])
+                }
+              >
+                + Weiteren Ansprechpartner hinzufügen
+              </button>
+            </div>
           </>
         )}
 
@@ -715,6 +853,14 @@ async function deleteContact(contact: Contact) {
             setShowForm(false);
             setEditingContactId(null);
             setForm(emptyForm);
+            setCompanyContactDrafts([
+              {
+                firstName: "",
+                lastName: "",
+                position: "",
+                contactPersonId: "",
+              },
+            ]);
             setError("");
           }}
         >

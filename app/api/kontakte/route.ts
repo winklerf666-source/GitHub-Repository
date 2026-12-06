@@ -187,32 +187,88 @@ export async function POST(request: Request) {
       );
     }
 
-    const contact = await prisma.contact.create({
-      data: {
-        kind,
-        firstName: kind === "PERSON" ? body.firstName.trim() : null,
-        lastName: kind === "PERSON" ? body.lastName.trim() : null,
-        companyName: kind === "COMPANY" ? body.companyName.trim() : null,
-        legalForm: body.legalForm?.trim() || null,
-        salutation: body.salutation?.trim() || null,
-        title: body.title?.trim() || null,
-        dateOfBirth: body.dateOfBirth ? new Date(body.dateOfBirth) : null,
-        type: typeToDatabase[body.type],
-        email: body.email?.trim() || null,
-        phone: body.phone?.trim() || null,
-        street: body.street?.trim() || null,
-        postalCode: body.postalCode?.trim() || null,
-        city: body.city?.trim() || null,
-        notes: body.notes?.trim() || null,
-        employeeName: body.employee?.trim() || "Nicht zugewiesen",
-      },
-      include: {
-        companyContacts: {
-          include: {
-            contactPerson: true,
+    const contact = await prisma.$transaction(async (tx) => {
+      const newContact = await tx.contact.create({
+        data: {
+          kind,
+          firstName: kind === "PERSON" ? body.firstName.trim() : null,
+          lastName: kind === "PERSON" ? body.lastName.trim() : null,
+          companyName: kind === "COMPANY" ? body.companyName.trim() : null,
+          legalForm: body.legalForm?.trim() || null,
+          salutation: body.salutation?.trim() || null,
+          title: body.title?.trim() || null,
+          dateOfBirth: body.dateOfBirth ? new Date(body.dateOfBirth) : null,
+          type: typeToDatabase[body.type],
+          email: body.email?.trim() || null,
+          phone: body.phone?.trim() || null,
+          street: body.street?.trim() || null,
+          postalCode: body.postalCode?.trim() || null,
+          city: body.city?.trim() || null,
+          notes: body.notes?.trim() || null,
+          employeeName: body.employee?.trim() || "Nicht zugewiesen",
+        },
+      });
+
+      if (kind === "COMPANY" && Array.isArray(body.companyContacts)) {
+        const linkedPersonIds = new Set<string>();
+
+        for (const person of body.companyContacts) {
+          const firstName = person.firstName?.trim();
+          const lastName = person.lastName?.trim();
+
+          if (!firstName || !lastName) continue;
+
+          const existingPersons = await tx.contact.findMany({
+            where: {
+              kind: "PERSON",
+              firstName: { equals: firstName, mode: "insensitive" },
+              lastName: { equals: lastName, mode: "insensitive" },
+            },
+          });
+
+          if (existingPersons.length > 1) {
+            throw new Error(
+              `Mehrere Personen namens ${firstName} ${lastName} gefunden.`
+            );
+          }
+
+          const contactPerson =
+            existingPersons.length === 1
+              ? existingPersons[0]
+              : await tx.contact.create({
+                  data: {
+                    kind: "PERSON",
+                    firstName,
+                    lastName,
+                    type: "OTHER",
+                    employeeName: newContact.employeeName,
+                  },
+                });
+
+          if (linkedPersonIds.has(contactPerson.id)) continue;
+
+          await tx.companyContact.create({
+            data: {
+              companyId: newContact.id,
+              contactPersonId: contactPerson.id,
+              position: person.position?.trim() || null,
+            },
+          });
+
+          linkedPersonIds.add(contactPerson.id);
+        }
+      }
+
+      return tx.contact.findUniqueOrThrow({
+        where: { id: newContact.id },
+        include: {
+          companyContacts: {
+            include: {
+              contactPerson: true,
+            },
           },
         },
-      },
+      });
     });
 
     return NextResponse.json(formatContact(contact), {
@@ -264,35 +320,101 @@ export async function PATCH(request: Request) {
       );
     }
 
-    const contact = await prisma.contact.update({
-      where: { id },
-      data: {
-        kind,
-        firstName: kind === "PERSON" ? body.firstName.trim() : null,
-        lastName: kind === "PERSON" ? body.lastName.trim() : null,
-        companyName: kind === "COMPANY" ? body.companyName.trim() : null,
-        legalForm: body.legalForm?.trim() || null,
-        salutation: body.salutation?.trim() || null,
-        title: body.title?.trim() || null,
-        dateOfBirth: body.dateOfBirth
-          ? new Date(body.dateOfBirth)
-          : null,
-        type: typeToDatabase[body.type],
-        email: body.email?.trim() || null,
-        phone: body.phone?.trim() || null,
-        street: body.street?.trim() || null,
-        postalCode: body.postalCode?.trim() || null,
-        city: body.city?.trim() || null,
-        notes: body.notes?.trim() || null,
-        employeeName: body.employee?.trim() || "Nicht zugewiesen",
-      },
-      include: {
-        companyContacts: {
-          include: {
-            contactPerson: true,
+    const contact = await prisma.$transaction(async (tx) => {
+      await tx.contact.update({
+        where: { id },
+        data: {
+          kind,
+          firstName: kind === "PERSON" ? body.firstName.trim() : null,
+          lastName: kind === "PERSON" ? body.lastName.trim() : null,
+          companyName: kind === "COMPANY" ? body.companyName.trim() : null,
+          legalForm: body.legalForm?.trim() || null,
+          salutation: body.salutation?.trim() || null,
+          title: body.title?.trim() || null,
+          dateOfBirth: body.dateOfBirth
+            ? new Date(body.dateOfBirth)
+            : null,
+          type: typeToDatabase[body.type],
+          email: body.email?.trim() || null,
+          phone: body.phone?.trim() || null,
+          street: body.street?.trim() || null,
+          postalCode: body.postalCode?.trim() || null,
+          city: body.city?.trim() || null,
+          notes: body.notes?.trim() || null,
+          employeeName: body.employee?.trim() || "Nicht zugewiesen",
+        },
+      });
+
+      if (kind === "COMPANY" && Array.isArray(body.companyContacts)) {
+        await tx.companyContact.deleteMany({
+          where: { companyId: id },
+        });
+
+        const linkedPersonIds = new Set<string>();
+
+        for (const person of body.companyContacts) {
+          const firstName = person.firstName?.trim();
+          const lastName = person.lastName?.trim();
+
+          if (!firstName || !lastName) continue;
+
+          const existingPersons = await tx.contact.findMany({
+            where: {
+              kind: "PERSON",
+              firstName: { equals: firstName, mode: "insensitive" },
+              lastName: { equals: lastName, mode: "insensitive" },
+            },
+          });
+
+          if (existingPersons.length > 1) {
+            throw new Error(
+              `Mehrere Personen namens ${firstName} ${lastName} gefunden.`
+            );
+          }
+
+          const contactPerson =
+            existingPersons.length === 1
+              ? existingPersons[0]
+              : await tx.contact.create({
+                  data: {
+                    kind: "PERSON",
+                    firstName,
+                    lastName,
+                    type: "OTHER",
+                    employeeName: body.employee?.trim() || "Nicht zugewiesen",
+                  },
+                });
+
+          if (linkedPersonIds.has(contactPerson.id)) continue;
+
+          await tx.companyContact.create({
+            data: {
+              companyId: id,
+              contactPersonId: contactPerson.id,
+              position: person.position?.trim() || null,
+            },
+          });
+
+          linkedPersonIds.add(contactPerson.id);
+        }
+      }
+
+      if (kind === "PERSON") {
+        await tx.companyContact.deleteMany({
+          where: { companyId: id },
+        });
+      }
+
+      return tx.contact.findUniqueOrThrow({
+        where: { id },
+        include: {
+          companyContacts: {
+            include: {
+              contactPerson: true,
+            },
           },
         },
-      },
+      });
     });
 
     return NextResponse.json(formatContact(contact));
