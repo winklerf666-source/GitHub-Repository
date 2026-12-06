@@ -79,6 +79,8 @@ export default function ContactClient() {
     companyId: "",
     contactPersonId: "",
     position: "",
+  });
+
     const [companyContactDrafts, setCompanyContactDrafts] = useState([
   {
     firstName: "",
@@ -87,7 +89,7 @@ export default function ContactClient() {
     contactPersonId: "",
   },
 ]);
-  });
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
