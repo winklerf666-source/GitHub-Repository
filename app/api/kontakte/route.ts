@@ -103,6 +103,7 @@ export async function POST(request: Request) {
       return tx.contact.findUniqueOrThrow({
         where: { id: newContact.id },
       });
+    });
 
     return NextResponse.json(formatContact(contact));
   } catch (error) {
