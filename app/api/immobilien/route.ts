@@ -71,6 +71,26 @@ function formatProperty(property: {
     altText: string | null;
     sortOrder: number;
   }[];
+  owners?: {
+    id: string;
+    contactId: string;
+    sharePercent: unknown;
+    consentReceivedAt: Date | null;
+    signedAt: Date | null;
+    contact: {
+      id: string;
+      kind: string;
+      salutation: string | null;
+      firstName: string | null;
+      lastName: string | null;
+      companyName: string | null;
+      phone: string | null;
+      email: string | null;
+      street: string | null;
+      postalCode: string | null;
+      city: string | null;
+    };
+  }[];
 }) {
   return {
     id: property.id,
@@ -90,8 +110,17 @@ function formatProperty(property: {
     employee: property.employeeName,
     createdAt: property.createdAt,
     images: property.images ?? [],
+    owners: (property.owners ?? []).map((owner) => ({
+      id: owner.id,
+      contactId: owner.contactId,
+      sharePercent: Number(owner.sharePercent),
+      consentReceivedAt: owner.consentReceivedAt,
+      signedAt: owner.signedAt,
+      contact: owner.contact,
+    })),
   };
 }
+
 
 async function getEmployee(userId: string) {
   return prisma.employee.findUnique({
@@ -165,6 +194,11 @@ export async function GET() {
             sortOrder: true,
           },
         },
+        owners: {
+          include: {
+            contact: true,
+          },
+        },
       },
       orderBy: { createdAt: "desc" },
     });
@@ -197,10 +231,36 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
+    const owners = Array.isArray(body.owners) ? body.owners : [];
 
-    if (!body.title || typeof body.title !== "string") {
+    if (owners.length === 0) {
       return NextResponse.json(
-        { error: "Bitte gib einen Immobilientitel ein." },
+        { error: "Bitte trage mindestens einen Eigentümer ein." },
+        { status: 400 }
+      );
+    }
+
+    const totalShare = owners.reduce(
+      (sum: number, owner: any) => sum + Number(owner.sharePercent || 0),
+      0
+    );
+
+    if (
+      owners.some(
+        (owner: any) =>
+          !Number.isFinite(Number(owner.sharePercent)) ||
+          Number(owner.sharePercent) <= 0 ||
+          (owner.kind === "COMPANY"
+            ? !String(owner.companyName || "").trim()
+            : !String(owner.lastName || "").trim())
+      ) ||
+      Math.round(totalShare * 100) !== 10000
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Bitte prüfe die Eigentümernamen und Anteile. Die Eigentumsanteile müssen zusammen genau 100 % ergeben.",
+        },
         { status: 400 }
       );
     }
@@ -232,32 +292,94 @@ export async function POST(request: Request) {
       employeeName = `${employee.firstName} ${employee.lastName}`;
     }
 
-    const property = await prisma.property.create({
-      data: {
-        title: body.title.trim(),
-        propertyType,
-        propertySubType: body.propertySubType || null,
-        developmentStatus: body.developmentStatus || null,
-        status,
-        description: body.description || null,
-        street: body.street || null,
-        postalCode: body.postalCode || null,
-        city: body.city || null,
-        price:
-          body.price !== "" && body.price != null
-            ? String(body.price)
-            : null,
-        livingArea:
-          body.livingArea !== "" && body.livingArea != null
-            ? String(body.livingArea)
-            : null,
-        rooms:
-          body.rooms !== "" && body.rooms != null
-            ? String(body.rooms)
-            : null,
-        employeeId,
-        employeeName,
-      },
+    const property = await prisma.$transaction(async (tx) => {
+      const newProperty = await tx.property.create({
+        data: {
+          title: body.title.trim(),
+          propertyType,
+          propertySubType: body.propertySubType || null,
+          developmentStatus: body.developmentStatus || null,
+          status,
+          description: body.description || null,
+          street: body.street || null,
+          postalCode: body.postalCode || null,
+          city: body.city || null,
+          price:
+            body.price !== "" && body.price != null
+              ? String(body.price)
+              : null,
+          livingArea:
+            body.livingArea !== "" && body.livingArea != null
+              ? String(body.livingArea)
+              : null,
+          rooms:
+            body.rooms !== "" && body.rooms != null
+              ? String(body.rooms)
+              : null,
+          employeeId,
+          employeeName,
+        },
+      });
+
+      for (const owner of owners) {
+        let contactId = owner.contactId;
+
+        if (!contactId || contactId === "NEW") {
+          const kind = owner.kind === "COMPANY" ? "COMPANY" : "PERSON";
+
+          const contact = await tx.contact.create({
+            data: {
+              kind,
+              type: "SELLER",
+              firstName:
+                kind === "PERSON" ? owner.firstName?.trim() || null : null,
+              lastName:
+                kind === "PERSON" ? owner.lastName?.trim() || null : null,
+              companyName:
+                kind === "COMPANY" ? owner.companyName?.trim() || null : null,
+              salutation: owner.salutation?.trim() || null,
+              phone: owner.phone?.trim() || null,
+              email: owner.email?.trim() || null,
+              street: owner.street?.trim() || null,
+              postalCode: owner.postalCode?.trim() || null,
+              city: owner.city?.trim() || null,
+              employeeName,
+              employeeId,
+            },
+          });
+
+          contactId = contact.id;
+        }
+
+        await tx.propertyOwner.create({
+          data: {
+            propertyId: newProperty.id,
+            contactId,
+            sharePercent: String(owner.sharePercent),
+          },
+        });
+      }
+
+      return tx.property.findUniqueOrThrow({
+        where: { id: newProperty.id },
+        include: {
+          images: {
+            orderBy: { sortOrder: "asc" },
+            select: {
+              id: true,
+              fileName: true,
+              contentType: true,
+              altText: true,
+              sortOrder: true,
+            },
+          },
+          owners: {
+            include: {
+              contact: true,
+            },
+          },
+        },
+      });
     });
 
     return NextResponse.json(formatProperty(property), {
@@ -303,6 +425,43 @@ export async function PATCH(request: Request) {
       );
     }
 
+    const owners = Array.isArray(body.owners) ? body.owners : null;
+
+    if (owners !== null) {
+      if (owners.length === 0) {
+        return NextResponse.json(
+          { error: "Bitte trage mindestens einen Eigentümer ein." },
+          { status: 400 }
+        );
+      }
+
+      const totalShare = owners.reduce(
+        (sum: number, owner: any) =>
+          sum + Number(owner.sharePercent || 0),
+        0
+      );
+
+      if (
+        owners.some(
+          (owner: any) =>
+            !Number.isFinite(Number(owner.sharePercent)) ||
+            Number(owner.sharePercent) <= 0 ||
+            (owner.kind === "PERSON"
+              ? !owner.lastName?.trim()
+              : !owner.companyName?.trim())
+        ) ||
+        Math.round(totalShare * 100) !== 10000
+      ) {
+        return NextResponse.json(
+          {
+            error:
+              "Bitte prüfe die Eigentümernamen und Anteile. Die Anteile müssen zusammen genau 100 % ergeben.",
+          },
+          { status: 400 }
+        );
+      }
+    }
+
     const data: {
       title?: string;
       propertyType?: PropertyType;
@@ -331,7 +490,7 @@ export async function PATCH(request: Request) {
 
     if (body.propertyType !== undefined) {
       const propertyType = typeToDb[body.propertyType];
-      
+
       if (!propertyType) {
         return NextResponse.json(
           { error: "Immobilientyp ist ungültig." },
@@ -394,14 +553,112 @@ export async function PATCH(request: Request) {
           : null;
     }
 
-    // Mitarbeiter dürfen ihre Zuordnung nicht selbst verändern.
     if (isManager(user.role) && body.employee !== undefined) {
       data.employeeName = body.employee || "Nicht zugewiesen";
     }
 
-    const updatedProperty = await prisma.property.update({
-      where: { id: body.id },
-      data,
+    const updatedProperty = await prisma.$transaction(async (tx) => {
+      await tx.property.update({
+        where: { id: body.id },
+        data,
+      });
+
+      if (owners !== null) {
+        const linkedContactIds: string[] = [];
+
+        for (const owner of owners) {
+          let contactId = owner.contactId;
+
+          if (!contactId || contactId === "NEW") {
+            const kind =
+              owner.kind === "COMPANY" ? "COMPANY" : "PERSON";
+
+            const contact = await tx.contact.create({
+              data: {
+                kind,
+                type: "SELLER",
+                firstName:
+                  kind === "PERSON"
+                    ? owner.firstName?.trim() || null
+                    : null,
+                lastName:
+                  kind === "PERSON"
+                    ? owner.lastName?.trim() || null
+                    : null,
+                companyName:
+                  kind === "COMPANY"
+                    ? owner.companyName?.trim() || null
+                    : null,
+                salutation: owner.salutation?.trim() || null,
+                phone: owner.phone?.trim() || null,
+                email: owner.email?.trim() || null,
+                street: owner.street?.trim() || null,
+                postalCode: owner.postalCode?.trim() || null,
+                city: owner.city?.trim() || null,
+                employeeName: existingProperty.employeeName,
+                employeeId: existingProperty.employeeId,
+              },
+            });
+
+            contactId = contact.id;
+          }
+
+          if (linkedContactIds.includes(contactId)) {
+            throw new Error(
+              "Ein Eigentümer wurde mehrfach eingetragen."
+            );
+          }
+
+          linkedContactIds.push(contactId);
+
+          await tx.propertyOwner.upsert({
+            where: {
+              propertyId_contactId: {
+                propertyId: body.id,
+                contactId,
+              },
+            },
+            create: {
+              propertyId: body.id,
+              contactId,
+              sharePercent: String(owner.sharePercent),
+            },
+            update: {
+              sharePercent: String(owner.sharePercent),
+            },
+          });
+        }
+
+        await tx.propertyOwner.deleteMany({
+          where: {
+            propertyId: body.id,
+            contactId: {
+              notIn: linkedContactIds,
+            },
+          },
+        });
+      }
+
+      return tx.property.findUniqueOrThrow({
+        where: { id: body.id },
+        include: {
+          images: {
+            orderBy: { sortOrder: "asc" },
+            select: {
+              id: true,
+              fileName: true,
+              contentType: true,
+              altText: true,
+              sortOrder: true,
+            },
+          },
+          owners: {
+            include: {
+              contact: true,
+            },
+          },
+        },
+      });
     });
 
     return NextResponse.json(formatProperty(updatedProperty));
