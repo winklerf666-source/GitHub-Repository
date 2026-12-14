@@ -62,6 +62,7 @@ const emptyKontaktForm: KontaktForm = {
 export default function InteressentenClient() {
   const [interessenten, setInteressenten] = useState<Interessent[]>([]);
   const [kontaktForm, setKontaktForm] = useState<KontaktForm>(emptyKontaktForm);
+  const [roles, setRoles] = useState<string[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
@@ -74,6 +75,7 @@ export default function InteressentenClient() {
 
   function openNewForm() {
     setKontaktForm(emptyKontaktForm);
+    setRoles([]);
     setFormError("");
     setDuplicateMatches([]);
     setShowDuplicateConfirmation(false);
@@ -130,6 +132,61 @@ export default function InteressentenClient() {
       setSaving(false);
     }
   }
+
+    async function saveInteressent(contactId?: string) {
+    setFormError("");
+
+    if (roles.length === 0) {
+        setFormError("Bitte wähle mindestens eine Interessentenrolle aus.");
+        return;
+    }
+
+    setSaving(true);
+
+    try {
+        const response = await fetch("/api/interessenten", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            ...kontaktForm,
+            roles,
+            contactId: contactId || undefined,
+        }),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+        throw new Error(data.error || "Interessent konnte nicht gespeichert werden.");
+        }
+
+        setInteressenten((current) => [data, ...current]);
+        setShowForm(false);
+        setKontaktForm(emptyKontaktForm);
+        setRoles([]);
+        setDuplicateMatches([]);
+        setShowDuplicateConfirmation(false);
+        setSelectedContactId("");
+    } catch (err) {
+        setFormError(
+        err instanceof Error
+            ? err.message
+            : "Interessent konnte nicht gespeichert werden."
+        );
+    } finally {
+        setSaving(false);
+    }
+    }
+
+    async function handleSaveClick() {
+    setFormError("");
+
+    const hasMatches = await checkKontaktMatches();
+
+    if (!hasMatches) {
+        await saveInteressent();
+    }
+    }
 
   useEffect(() => {
     async function loadInteressenten() {
@@ -219,6 +276,26 @@ export default function InteressentenClient() {
     
       {showForm && (
         <section style={styles.form}>
+          <div style={styles.header}>
+            <div>
+              <p style={styles.eyebrow}>NEUANLAGE</p>
+              <h2 style={styles.sectionHeading}>
+                Neuen Interessenten aufnehmen
+              </h2>
+              <p style={styles.subtitle}>
+                Zuerst erfassen wir die Kontaktdaten.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowForm(false)}
+              style={styles.secondaryButton}
+            >
+              Schließen
+            </button>
+          </div>
+
           <div style={styles.field}>
             <label style={styles.fieldLabel}>Kontaktart *</label>
             <select
@@ -241,6 +318,41 @@ export default function InteressentenClient() {
               <option value="PERSON">Privatperson</option>
               <option value="COMPANY">Unternehmen</option>
             </select>
+          </div>
+
+          <div style={{ marginTop: 20, marginBottom: 24 }}>
+            <h3 style={styles.sectionHeading}>Interessentenrollen *</h3>
+            <p style={styles.muted}>Mehrfachauswahl möglich.</p>
+
+            {[
+                { value: "BUYER", label: "Käufer" },
+                { value: "CAPITAL_INVESTOR", label: "Kapitalanleger" },
+                { value: "INVESTOR", label: "Investor" },
+            ].map((role) => (
+                <label
+                key={role.value}
+                style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 10,
+                    marginTop: 12,
+                    cursor: "pointer",
+                }}
+                >
+                <input
+                    type="checkbox"
+                    checked={roles.includes(role.value)}
+                    onChange={(e) => {
+                    setRoles((current) =>
+                        e.target.checked
+                        ? [...current, role.value]
+                        : current.filter((item) => item !== role.value)
+                    );
+                    }}
+                />
+                {role.label}
+                </label>
+            ))}
           </div>
 
           {kontaktForm.kind === "PERSON" ? (
@@ -273,6 +385,66 @@ export default function InteressentenClient() {
                 />
               </div>
 
+              <div style={styles.field}>
+                <label style={styles.fieldLabel}>Vorname</label>
+                <input
+                  style={styles.input}
+                  value={kontaktForm.firstName}
+                  onChange={(e) =>
+                    setKontaktForm({ ...kontaktForm, firstName: e.target.value })
+                  }
+                />
+              </div>
+
+              <div style={styles.field}>
+                <label style={styles.fieldLabel}>Nachname *</label>
+                <input
+                  style={styles.input}
+                  value={kontaktForm.lastName}
+                  onChange={(e) =>
+                    setKontaktForm({ ...kontaktForm, lastName: e.target.value })
+                  }
+                />
+              </div>
+
+              <div style={styles.field}>
+                <label style={styles.fieldLabel}>Geburtsdatum</label>
+                <input
+                  type="date"
+                  style={styles.input}
+                  value={kontaktForm.dateOfBirth}
+                  onChange={(e) =>
+                    setKontaktForm({ ...kontaktForm, dateOfBirth: e.target.value })
+                  }
+                />
+              </div>
+            </div>
+          ) : (
+            <div style={styles.formGrid}>
+              <div style={styles.field}>
+                <label style={styles.fieldLabel}>Unternehmensname *</label>
+                <input
+                  style={styles.input}
+                  value={kontaktForm.companyName}
+                  onChange={(e) =>
+                    setKontaktForm({ ...kontaktForm, companyName: e.target.value })
+                  }
+                />
+              </div>
+
+              <div style={styles.field}>
+                <label style={styles.fieldLabel}>Rechtsform</label>
+                <input
+                  style={styles.input}
+                  value={kontaktForm.legalForm}
+                  onChange={(e) =>
+                    setKontaktForm({ ...kontaktForm, legalForm: e.target.value })
+                  }
+                  placeholder="z. B. GmbH, GbR, AG"
+                />
+              </div>
+            </div>
+          )}
 
           <div style={{ marginTop: 24 }}>
             <h3 style={styles.sectionHeading}>Kontaktdaten</h3>
@@ -344,7 +516,7 @@ export default function InteressentenClient() {
           </div>
 
             <div style={{ marginTop: 16 }}>
-                <div style={styles.field}>
+               <div style={styles.field}>
                 <label style={styles.fieldLabel}>Interne Notizen</label>
                 <textarea
                     style={{ ...styles.input, minHeight: 100, resize: "vertical" }}
@@ -354,93 +526,35 @@ export default function InteressentenClient() {
                     }
                     placeholder="Zusätzliche Informationen zum Interessenten ..."
                 />
-                </div>
+               </div>
             </div>
 
-              <div style={styles.field}>
-                <label style={styles.fieldLabel}>Vorname</label>
-                <input
-                  style={styles.input}
-                  value={kontaktForm.firstName}
-                  onChange={(e) =>
-                    setKontaktForm({ ...kontaktForm, firstName: e.target.value })
-                  }
-                />
-              </div>
+          <div style={{ marginTop: 24 }}>
+            {formError && (
+                <p style={{ color: "#b42318", marginBottom: 12 }}>
+                {formError}
+                </p>
+            )}
 
-              <div style={styles.field}>
-                <label style={styles.fieldLabel}>Nachname *</label>
-                <input
-                  style={styles.input}
-                  value={kontaktForm.lastName}
-                  onChange={(e) =>
-                    setKontaktForm({ ...kontaktForm, lastName: e.target.value })
-                  }
-                />
-              </div>
+            <div style={styles.formActions}>
+                <button
+                type="button"
+                style={styles.secondaryButton}
+                onClick={() => setShowForm(false)}
+                >
+                Abbrechen
+                </button>
 
-              <div style={styles.field}>
-                <label style={styles.fieldLabel}>Geburtsdatum</label>
-                <input
-                  type="date"
-                  style={styles.input}
-                  value={kontaktForm.dateOfBirth}
-                  onChange={(e) =>
-                    setKontaktForm({ ...kontaktForm, dateOfBirth: e.target.value })
-                  }
-                />
-              </div>
+                <button
+                type="button"
+                style={styles.primaryButton}
+                disabled={saving}
+                onClick={handleSaveClick}
+                >
+                {saving ? "Wird geprüft ..." : "Interessent speichern"}
+                </button>
             </div>
-          ) : (
-            <div style={styles.formGrid}>
-              <div style={styles.field}>
-                <label style={styles.fieldLabel}>Unternehmensname *</label>
-                <input
-                  style={styles.input}
-                  value={kontaktForm.companyName}
-                  onChange={(e) =>
-                    setKontaktForm({ ...kontaktForm, companyName: e.target.value })
-                  }
-                />
-              </div>
-
-              <div style={styles.field}>
-                <label style={styles.fieldLabel}>Rechtsform</label>
-                <input
-                  style={styles.input}
-                  value={kontaktForm.legalForm}
-                  onChange={(e) =>
-                    setKontaktForm({ ...kontaktForm, legalForm: e.target.value })
-                  }
-                  placeholder="z. B. GmbH, GbR, AG"
-                />
-              </div>
-            </div>
-          )}
-
-          <div style={styles.header}>
-            <div>
-              <p style={styles.eyebrow}>NEUANLAGE</p>
-              <h2 style={styles.sectionHeading}>
-                Neuen Interessenten aufnehmen
-              </h2>
-              <p style={styles.subtitle}>
-                Zuerst erfassen wir die Kontaktdaten.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setShowForm(false)}
-              style={styles.secondaryButton}
-            >
-              Schließen
-            </button>
           </div>
-
-          <p style={styles.footerNote}>
-            Die Dublettenprüfung und das Suchprofil ergänzen wir anschließend.
-          </p>
           {showDuplicateConfirmation && (
             <div style={{ marginTop: 24, padding: 20, border: "1px solid #f0c36d", borderRadius: 10, background: "#fffaf0" }}>
               <h3 style={styles.sectionHeading}>
@@ -469,11 +583,10 @@ export default function InteressentenClient() {
                   <button
                     type="button"
                     style={styles.primaryButton}
-                    onClick={() =>
-                      setFormError("Die Übernahme richten wir im nächsten Schritt ein.")
-                    }
-                  >
-                    Vorhandenen Kontakt übernehmen
+                    disabled={saving}
+                    onClick={() => saveInteressent(match.id)}
+                    >
+                    {saving ? "Wird übernommen ..." : "Vorhandenen Kontakt übernehmen"}
                   </button>
                 </div>
               ))}
@@ -481,12 +594,14 @@ export default function InteressentenClient() {
               <button
                 type="button"
                 style={{ ...styles.secondaryButton, marginTop: 16 }}
-                onClick={() => {
-                  setShowDuplicateConfirmation(false);
-                  setDuplicateMatches([]);
+                disabled={saving}
+                onClick={async () => {
+                    setShowDuplicateConfirmation(false);
+                    setDuplicateMatches([]);
+                    await saveInteressent();
                 }}
-              >
-                Keinen dieser Kontakte übernehmen
+                >
+                {saving ? "Wird gespeichert ..." : "Keinen dieser Kontakte übernehmen"}
               </button>
             </div>
           )}
@@ -546,6 +661,7 @@ export default function InteressentenClient() {
               <thead>
                 <tr>
                   <th style={styles.th}>Interessent</th>
+                  <th style={styles.th}>Rollen</th>
                   <th style={styles.th}>Suchorte</th>
                   <th style={styles.th}>Immobilientypen</th>
                   <th style={styles.th}>Status</th>
@@ -562,6 +678,17 @@ export default function InteressentenClient() {
 
                   return (
                     <tr key={item.id}>
+                      <td style={styles.td}>
+                        {item.roles?.map((role) =>
+                            role === "BUYER"
+                            ? "Käufer"
+                            : role === "CAPITAL_INVESTOR"
+                                ? "Kapitalanleger"
+                                : role === "INVESTOR"
+                                ? "Investor"
+                                : role
+                        ).join(", ") || "–"}
+                      </td>
                       <td style={styles.td}>
                         <strong>{name}</strong>
                         <p style={styles.muted}>

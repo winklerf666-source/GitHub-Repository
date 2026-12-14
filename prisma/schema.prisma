@@ -64,6 +64,12 @@ enum PropertyStatus {
   ARCHIVED
 }
 
+enum ProspectRole {
+  BUYER
+  CAPITAL_INVESTOR
+  INVESTOR
+}
+
 model User {
   id           String   @id @default(cuid())
   email        String   @unique
@@ -255,6 +261,7 @@ model SearchProfile {
   contactId  String             @unique
   employeeId String?
   status     SearchProfileStatus @default(ACTIVE)
+  roles      ProspectRole[]     @default([])
 
   moveInTime String?
   financingChecked       Boolean  @default(false)
