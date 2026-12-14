@@ -14,7 +14,7 @@ export default async function Home() {
       title: "KUNDEN & VERTRIEB",
       modules: [
         ["Kontakte", "Käufer, Verkäufer und allgemeine Kontakte verwalten", "/kontakte", "♙"],
-        ["Interessenten", "Suchprofile und Immobilienwünsche verwalten", null, "⌕"],
+        ["Interessenten", "Suchprofile und Immobilienwünsche verwalten", "/interessenten", "⌕"]
         ["Anfragen", "Neue Kunden- und Objektanfragen bearbeiten", null, "✉"],
       ],
     },
