@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState, type CSSProperties } from "react";
 type Interessent = {
   id: string;
   status: string;
+  roles: string[];
   contact: {
     id: string;
     kind: "PERSON" | "COMPANY";
