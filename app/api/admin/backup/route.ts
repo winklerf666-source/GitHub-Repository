@@ -1,4 +1,3 @@
-
 import { NextResponse } from "next/server";
 import { prisma } from "../../../../lib/prisma";
 import { getCurrentUser } from "../../../../lib/auth";
@@ -24,6 +23,12 @@ export async function GET() {
       propertyInterests,
       propertyImages,
       documents,
+      searchProfiles,
+      searchLocations,
+      searchCriteria,
+      searchPersons,
+      prospectActivities,
+      propertyInterestActivities,
     ] = await Promise.all([
       prisma.user.findMany(),
       prisma.employee.findMany(),
@@ -34,6 +39,12 @@ export async function GET() {
       prisma.propertyInterest.findMany(),
       prisma.propertyImage.findMany(),
       prisma.document.findMany(),
+      prisma.searchProfile.findMany(),
+      prisma.searchLocation.findMany(),
+      prisma.searchCriteria.findMany(),
+      prisma.searchPerson.findMany(),
+      prisma.prospectActivity.findMany(),
+      prisma.propertyInterestActivity.findMany(),
     ]);
 
     // Passwort-Hashes werden ausdrücklich nicht exportiert.
@@ -52,6 +63,12 @@ export async function GET() {
         propertyInterests,
         propertyImages,
         documents,
+        searchProfiles,
+        searchLocations,
+        searchCriteria,
+        searchPersons,
+        prospectActivities,
+        propertyInterestActivities,
       },
     };
 

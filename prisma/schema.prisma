@@ -33,6 +33,18 @@ enum InterestStatus {
   PURCHASE
 }
 
+enum SearchProfileStatus {
+  ACTIVE
+  PAUSED
+  COMPLETED
+}
+
+enum Preference {
+  YES
+  NO
+  ANY
+}
+
 enum PropertyType {
   APARTMENT
   HOUSE
@@ -72,6 +84,9 @@ model Employee {
   user        User     @relation(fields: [userId], references: [id])
   contacts    Contact[]
   properties  Property[]
+  searchProfiles SearchProfile[]
+  prospectActivities ProspectActivity[]
+  propertyInterestActivities PropertyInterestActivity[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
@@ -113,6 +128,8 @@ model Contact {
   contactCompanies CompanyContact[] @relation("ContactCompanies")
   propertyOwnerships PropertyOwner[]
   propertyInterests PropertyInterest[]
+  searchProfile SearchProfile?
+  prospectActivities ProspectActivity[]
 
   @@index([lastName, firstName])
   @@index([companyName])
@@ -156,6 +173,7 @@ model PropertyInterest {
   contactId  String
   status     InterestStatus @default(INTERESTED)
   notes      String?
+  activities PropertyInterestActivity[]
   createdAt  DateTime       @default(now())
   updatedAt  DateTime       @updatedAt
 
@@ -230,4 +248,142 @@ model Document {
   @@index([propertyId])
   @@index([contactId])
   @@index([createdAt])
+}
+
+model SearchProfile {
+  id         String             @id @default(cuid())
+  contactId  String             @unique
+  employeeId String?
+  status     SearchProfileStatus @default(ACTIVE)
+
+  moveInTime String?
+  financingChecked       Boolean  @default(false)
+  financingInquiryWanted Boolean  @default(false)
+  equityUsed             Boolean  @default(false)
+  equityAmount           Decimal? @db.Decimal(12, 2)
+
+  householdSize          Int?
+  childrenCount          Int?
+  notes      String?
+
+  contact    Contact            @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  employee   Employee?          @relation(fields: [employeeId], references: [id])
+  locations  SearchLocation[]
+  propertyTypes PropertyType[]
+  criteria SearchCriteria[]
+  persons SearchPerson[]
+
+  createdAt  DateTime           @default(now())
+  updatedAt  DateTime           @updatedAt
+
+  @@index([status])
+  @@index([employeeId])
+}
+
+model SearchLocation {
+  id              String        @id @default(cuid())
+  searchProfileId String
+  city            String
+  radiusKm        Int?
+
+  searchProfile   SearchProfile @relation(fields: [searchProfileId], references: [id], onDelete: Cascade)
+
+  @@index([searchProfileId])
+  @@index([city])
+}
+
+model SearchCriteria {
+  id              String       @id @default(cuid())
+  searchProfileId String
+  propertyType    PropertyType
+
+  minPrice        Decimal?     @db.Decimal(12, 2)
+  maxPrice        Decimal?     @db.Decimal(12, 2)
+  minLivingArea   Decimal?     @db.Decimal(10, 2)
+  maxLivingArea   Decimal?     @db.Decimal(10, 2)
+  minRooms        Decimal?     @db.Decimal(4, 1)
+  maxRooms        Decimal?     @db.Decimal(4, 1)
+
+  locationType    String?
+  garden             Preference @default(ANY)
+  balcony            Preference @default(ANY)
+  garage             Preference @default(ANY)
+  elevator           Preference @default(ANY)
+  barrierFree        Preference @default(ANY)
+  petsAllowed        Preference @default(ANY)
+  quietLocation      Preference @default(ANY)
+  schoolsNearby      Preference @default(ANY)
+  shoppingNearby     Preference @default(ANY)
+  publicTransport    Preference @default(ANY)
+
+  searchProfile   SearchProfile @relation(fields: [searchProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([searchProfileId, propertyType])
+  @@index([propertyType])
+}
+
+model SearchPerson {
+  id              String        @id @default(cuid())
+  searchProfileId String
+
+  monthlyNetIncome Decimal?      @db.Decimal(12, 2)
+  annualNetIncome  Decimal?      @db.Decimal(12, 2)
+  thirteenthSalary Boolean?
+
+  employmentType   String?
+  contractType     String?
+  employedSince    DateTime?
+
+  searchProfile    SearchProfile @relation(fields: [searchProfileId], references: [id], onDelete: Cascade)
+
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([searchProfileId])
+}
+
+model ProspectActivity {
+  id              String   @id @default(cuid())
+  contactId       String
+  employeeId      String?
+
+  activityType    String
+  direction       String?
+  subject         String?
+  notes           String?
+  activityDate    DateTime @default(now())
+  followUpDate    DateTime?
+
+  contact         Contact  @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  employee        Employee? @relation(fields: [employeeId], references: [id])
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([contactId, activityDate])
+  @@index([employeeId])
+  @@index([followUpDate])
+}
+
+model PropertyInterestActivity {
+  id                 String   @id @default(cuid())
+  propertyInterestId String
+  employeeId         String?
+
+  activityType       String
+  direction          String?
+  subject            String?
+  notes              String?
+  activityDate       DateTime @default(now())
+  followUpDate       DateTime?
+
+  propertyInterest   PropertyInterest @relation(fields: [propertyInterestId], references: [id], onDelete: Cascade)
+  employee           Employee? @relation(fields: [employeeId], references: [id])
+
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([propertyInterestId, activityDate])
+  @@index([employeeId])
+  @@index([followUpDate])
 }
