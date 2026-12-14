@@ -124,9 +124,28 @@ export default function InteressentenClient() {
 
   return (
     <div className="space-y-6">
-            
+         
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
     <div>
+        <button
+        type="button"
+        onClick={() => {
+            if (showForm) {
+            setShowForm(false);
+            setKontaktForm(emptyKontaktForm);
+            setFormError("");
+            setDuplicateMatches([]);
+            setShowDuplicateConfirmation(false);
+            } else {
+            window.location.href = "/";
+            }
+        }}
+        className="mb-4 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+        >
+        ← Zurück
+        </button>
+
+        <p className="text-sm font-semibold text-blue-600">ImmoFinaPro</p>
         <h1 className="text-2xl font-bold text-gray-900">
         Interessenten
         </h1>
@@ -135,16 +154,29 @@ export default function InteressentenClient() {
         </p>
     </div>
 
-    <button
+    {!showForm && (
+        <button
         type="button"
         onClick={openNewForm}
         className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700"
-    >
+        >
         + Neuer Interessent
-    </button>
+        </button>
+    )}
     </div>
 
-      {showForm && (
+    {!showForm && (
+        <button
+        type="button"
+        onClick={openNewForm}
+        className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700"
+        >
+        + Neuer Interessent
+        </button>
+    )}
+    </div>
+
+         {showForm && (
         <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
           <div className="mb-5 flex items-center justify-between">
             <h2 className="text-lg font-semibold text-gray-900">
