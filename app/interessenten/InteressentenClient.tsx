@@ -165,18 +165,7 @@ export default function InteressentenClient() {
     )}
     </div>
 
-    {!showForm && (
-        <button
-        type="button"
-        onClick={openNewForm}
-        className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700"
-        >
-        + Neuer Interessent
-        </button>
-    )}
-    </div>
-
-         {showForm && (
+            {showForm && (
         <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
           <div className="mb-5 flex items-center justify-between">
             <h2 className="text-lg font-semibold text-gray-900">
