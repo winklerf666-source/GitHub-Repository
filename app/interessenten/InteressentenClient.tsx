@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 
 type Interessent = {
   id: string;
@@ -66,6 +66,7 @@ export default function InteressentenClient() {
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
   const [duplicateMatches, setDuplicateMatches] = useState<any[]>([]);
+  const [selectedContactId, setSelectedContactId] = useState("");
   const [showDuplicateConfirmation, setShowDuplicateConfirmation] = useState(false);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -77,6 +78,57 @@ export default function InteressentenClient() {
     setDuplicateMatches([]);
     setShowDuplicateConfirmation(false);
     setShowForm(true);
+  }
+
+  async function checkKontaktMatches() {
+    setFormError("");
+    setDuplicateMatches([]);
+    setShowDuplicateConfirmation(false);
+
+    if (
+      (kontaktForm.kind === "PERSON" && !kontaktForm.lastName.trim()) ||
+      (kontaktForm.kind === "COMPANY" && !kontaktForm.companyName.trim())
+    ) {
+      setFormError(
+        kontaktForm.kind === "PERSON"
+          ? "Bitte gib mindestens den Nachnamen ein."
+          : "Bitte gib den Unternehmensnamen ein."
+      );
+      return false;
+    }
+
+    setSaving(true);
+
+    try {
+      const response = await fetch("/api/interessenten/pruefen", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(kontaktForm),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Kontakte konnten nicht geprüft werden.");
+      }
+
+      if (data.matches?.length > 0) {
+        setDuplicateMatches(data.matches);
+        setShowDuplicateConfirmation(true);
+        return true;
+      }
+
+      return false;
+    } catch (err) {
+      setFormError(
+        err instanceof Error
+          ? err.message
+          : "Kontakte konnten nicht geprüft werden."
+      );
+      return true;
+    } finally {
+      setSaving(false);
+    }
   }
 
   useEffect(() => {
@@ -123,9 +175,9 @@ export default function InteressentenClient() {
   }, [interessenten, search]);
 
   return (
-    <div className="space-y-6">
+    <main style={styles.page}>
          
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <header style={styles.header}>
     <div>
         <button
         type="button"
@@ -163,97 +215,344 @@ export default function InteressentenClient() {
         + Neuer Interessent
         </button>
     )}
-    </div>
+    </header>
+    
+      {showForm && (
+        <section style={styles.form}>
+          <div style={styles.field}>
+            <label style={styles.fieldLabel}>Kontaktart *</label>
+            <select
+              style={styles.input}
+              value={kontaktForm.kind}
+              onChange={(e) =>
+                setKontaktForm({
+                  ...kontaktForm,
+                  kind: e.target.value as "PERSON" | "COMPANY",
+                  firstName: "",
+                  lastName: "",
+                  companyName: "",
+                  salutation: "",
+                  title: "",
+                  dateOfBirth: "",
+                  legalForm: "",
+                })
+              }
+            >
+              <option value="PERSON">Privatperson</option>
+              <option value="COMPANY">Unternehmen</option>
+            </select>
+          </div>
 
-            {showForm && (
-        <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-          <div className="mb-5 flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-gray-900">
-              Neuen Interessenten aufnehmen
-            </h2>
+          {kontaktForm.kind === "PERSON" ? (
+            <div style={styles.formGrid}>
+              <div style={styles.field}>
+                <label style={styles.fieldLabel}>Anrede</label>
+                <select
+                  style={styles.input}
+                  value={kontaktForm.salutation}
+                  onChange={(e) =>
+                    setKontaktForm({ ...kontaktForm, salutation: e.target.value })
+                  }
+                >
+                  <option value="">Bitte auswählen</option>
+                  <option value="Herr">Herr</option>
+                  <option value="Frau">Frau</option>
+                  <option value="Divers">Divers</option>
+                </select>
+              </div>
+
+              <div style={styles.field}>
+                <label style={styles.fieldLabel}>Titel</label>
+                <input
+                  style={styles.input}
+                  value={kontaktForm.title}
+                  onChange={(e) =>
+                    setKontaktForm({ ...kontaktForm, title: e.target.value })
+                  }
+                  placeholder="z. B. Dr."
+                />
+              </div>
+
+
+          <div style={{ marginTop: 24 }}>
+            <h3 style={styles.sectionHeading}>Kontaktdaten</h3>
+
+            <div style={styles.formGrid}>
+              <div style={styles.field}>
+                <label style={styles.fieldLabel}>E-Mail-Adresse</label>
+                <input
+                  type="email"
+                  style={styles.input}
+                  value={kontaktForm.email}
+                  onChange={(e) =>
+                    setKontaktForm({ ...kontaktForm, email: e.target.value })
+                  }
+                  placeholder="name@beispiel.de"
+                />
+              </div>
+
+              <div style={styles.field}>
+                <label style={styles.fieldLabel}>Telefon</label>
+                <input
+                  type="tel"
+                  style={styles.input}
+                  value={kontaktForm.phone}
+                  onChange={(e) =>
+                    setKontaktForm({ ...kontaktForm, phone: e.target.value })
+                  }
+                  placeholder="+49 ..."
+                />
+              </div>
+            </div>
+
+            <h3 style={styles.sectionHeading}>Anschrift</h3>
+
+            <div style={styles.formGrid}>
+              <div style={styles.field}>
+                <label style={styles.fieldLabel}>Straße und Hausnummer</label>
+                <input
+                  style={styles.input}
+                  value={kontaktForm.street}
+                  onChange={(e) =>
+                    setKontaktForm({ ...kontaktForm, street: e.target.value })
+                  }
+                />
+              </div>
+
+              <div style={styles.field}>
+                <label style={styles.fieldLabel}>Postleitzahl</label>
+                <input
+                  style={styles.input}
+                  value={kontaktForm.postalCode}
+                  onChange={(e) =>
+                    setKontaktForm({ ...kontaktForm, postalCode: e.target.value })
+                  }
+                />
+              </div>
+
+              <div style={styles.field}>
+                <label style={styles.fieldLabel}>Ort</label>
+                <input
+                  style={styles.input}
+                  value={kontaktForm.city}
+                  onChange={(e) =>
+                    setKontaktForm({ ...kontaktForm, city: e.target.value })
+                  }
+                />
+              </div>
+            </div>
+          </div>
+
+            <div style={{ marginTop: 16 }}>
+                <div style={styles.field}>
+                <label style={styles.fieldLabel}>Interne Notizen</label>
+                <textarea
+                    style={{ ...styles.input, minHeight: 100, resize: "vertical" }}
+                    value={kontaktForm.notes}
+                    onChange={(e) =>
+                    setKontaktForm({ ...kontaktForm, notes: e.target.value })
+                    }
+                    placeholder="Zusätzliche Informationen zum Interessenten ..."
+                />
+                </div>
+            </div>
+
+              <div style={styles.field}>
+                <label style={styles.fieldLabel}>Vorname</label>
+                <input
+                  style={styles.input}
+                  value={kontaktForm.firstName}
+                  onChange={(e) =>
+                    setKontaktForm({ ...kontaktForm, firstName: e.target.value })
+                  }
+                />
+              </div>
+
+              <div style={styles.field}>
+                <label style={styles.fieldLabel}>Nachname *</label>
+                <input
+                  style={styles.input}
+                  value={kontaktForm.lastName}
+                  onChange={(e) =>
+                    setKontaktForm({ ...kontaktForm, lastName: e.target.value })
+                  }
+                />
+              </div>
+
+              <div style={styles.field}>
+                <label style={styles.fieldLabel}>Geburtsdatum</label>
+                <input
+                  type="date"
+                  style={styles.input}
+                  value={kontaktForm.dateOfBirth}
+                  onChange={(e) =>
+                    setKontaktForm({ ...kontaktForm, dateOfBirth: e.target.value })
+                  }
+                />
+              </div>
+            </div>
+          ) : (
+            <div style={styles.formGrid}>
+              <div style={styles.field}>
+                <label style={styles.fieldLabel}>Unternehmensname *</label>
+                <input
+                  style={styles.input}
+                  value={kontaktForm.companyName}
+                  onChange={(e) =>
+                    setKontaktForm({ ...kontaktForm, companyName: e.target.value })
+                  }
+                />
+              </div>
+
+              <div style={styles.field}>
+                <label style={styles.fieldLabel}>Rechtsform</label>
+                <input
+                  style={styles.input}
+                  value={kontaktForm.legalForm}
+                  onChange={(e) =>
+                    setKontaktForm({ ...kontaktForm, legalForm: e.target.value })
+                  }
+                  placeholder="z. B. GmbH, GbR, AG"
+                />
+              </div>
+            </div>
+          )}
+
+          <div style={styles.header}>
+            <div>
+              <p style={styles.eyebrow}>NEUANLAGE</p>
+              <h2 style={styles.sectionHeading}>
+                Neuen Interessenten aufnehmen
+              </h2>
+              <p style={styles.subtitle}>
+                Zuerst erfassen wir die Kontaktdaten.
+              </p>
+            </div>
+
             <button
               type="button"
               onClick={() => setShowForm(false)}
-              className="text-sm text-gray-500 hover:text-gray-800"
+              style={styles.secondaryButton}
             >
               Schließen
             </button>
           </div>
 
-          <p className="text-sm text-gray-500">
-            Kontaktdaten und Dublettenprüfung richten wir als Nächstes ein.
+          <p style={styles.footerNote}>
+            Die Dublettenprüfung und das Suchprofil ergänzen wir anschließend.
           </p>
-        </div>
+          {showDuplicateConfirmation && (
+            <div style={{ marginTop: 24, padding: 20, border: "1px solid #f0c36d", borderRadius: 10, background: "#fffaf0" }}>
+              <h3 style={styles.sectionHeading}>
+                Kontakt möglicherweise bereits vorhanden
+              </h3>
+
+              <p style={styles.muted}>
+                Wir haben ähnliche Kontakte gefunden. Möchtest du einen davon übernehmen?
+              </p>
+
+              {duplicateMatches.map((match) => (
+                <div
+                  key={match.id}
+                  style={{ padding: 14, marginTop: 12, background: "white", border: "1px solid #e2e8f0", borderRadius: 8 }}
+                >
+                  <strong>
+                    {match.kind === "COMPANY"
+                      ? match.companyName
+                      : `${match.firstName || ""} ${match.lastName || ""}`}
+                  </strong>
+                  <p style={styles.muted}>
+                    {[match.email, match.phone, match.city]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                  <button
+                    type="button"
+                    style={styles.primaryButton}
+                    onClick={() =>
+                      setFormError("Die Übernahme richten wir im nächsten Schritt ein.")
+                    }
+                  >
+                    Vorhandenen Kontakt übernehmen
+                  </button>
+                </div>
+              ))}
+
+              <button
+                type="button"
+                style={{ ...styles.secondaryButton, marginTop: 16 }}
+                onClick={() => {
+                  setShowDuplicateConfirmation(false);
+                  setDuplicateMatches([]);
+                }}
+              >
+                Keinen dieser Kontakte übernehmen
+              </button>
+            </div>
+          )}
+        </section>
       )}
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-          <p className="text-sm text-gray-500">Interessenten gesamt</p>
-          <p className="mt-2 text-3xl font-bold text-gray-900">
-            {interessenten.length}
-          </p>
+      
+      <section style={styles.stats}>
+        <div style={styles.stat}>
+          <span style={styles.muted}>Interessenten gesamt</span>
+          <strong style={styles.statValue}>{interessenten.length}</strong>
         </div>
 
-        <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-          <p className="text-sm text-gray-500">Aktiv suchend</p>
-          <p className="mt-2 text-3xl font-bold text-green-600">
+        <div style={styles.stat}>
+          <span style={styles.muted}>Aktiv suchend</span>
+          <strong style={{ ...styles.statValue, color: "#16a34a" }}>
             {interessenten.filter((item) => item.status === "ACTIVE").length}
-          </p>
+          </strong>
         </div>
 
-        <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-          <p className="text-sm text-gray-500">Pausiert</p>
-          <p className="mt-2 text-3xl font-bold text-amber-600">
+        <div style={styles.stat}>
+          <span style={styles.muted}>Pausiert</span>
+          <strong style={{ ...styles.statValue, color: "#d97706" }}>
             {interessenten.filter((item) => item.status === "PAUSED").length}
-          </p>
+          </strong>
+        </div>
+      </section>
+            
+      <div style={styles.panel}>
+        <div style={styles.toolbar}>
+            <input
+            type="search"
+            style={styles.input}
+            placeholder="Name, E-Mail, Telefon oder Suchort suchen ..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            />
         </div>
       </div>
-
-      <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-        <input
-          type="search"
-          className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-blue-500"
-          placeholder="Name, E-Mail, Telefon oder Suchort suchen ..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </div>
-
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-        <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
-          <h2 className="font-semibold text-gray-900">
-            Interessentenübersicht
-          </h2>
-          <span className="text-sm text-gray-500">
+      
+      <section style={styles.panel}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 20 }}>
+          <h2 style={styles.sectionHeading}>Interessentenübersicht</h2>
+          <span style={styles.muted}>
             {filteredInteressenten.length} Einträge
           </span>
         </div>
 
         {loading ? (
-          <div className="p-10 text-center text-sm text-gray-500">
-            Interessenten werden geladen ...
-          </div>
+          <p style={styles.muted}>Interessenten werden geladen ...</p>
         ) : error ? (
-          <div className="p-10 text-center text-sm text-red-600">
-            {error}
-          </div>
+          <p style={{ color: "#b42318" }}>{error}</p>
         ) : filteredInteressenten.length === 0 ? (
-          <div className="p-10 text-center text-sm text-gray-500">
-            Noch keine Interessenten vorhanden.
-          </div>
+          <p style={styles.muted}>Noch keine Interessenten vorhanden.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[850px] text-left text-sm">
-              <thead className="bg-gray-50 text-xs uppercase text-gray-500">
+          <div style={{ overflowX: "auto" }}>
+            <table style={styles.table}>
+              <thead>
                 <tr>
-                  <th className="px-5 py-4">Interessent</th>
-                  <th className="px-5 py-4">Suchorte</th>
-                  <th className="px-5 py-4">Immobilientypen</th>
-                  <th className="px-5 py-4">Status</th>
-                  <th className="px-5 py-4">Mitarbeiter</th>
+                  <th style={styles.th}>Interessent</th>
+                  <th style={styles.th}>Suchorte</th>
+                  <th style={styles.th}>Immobilientypen</th>
+                  <th style={styles.th}>Status</th>
+                  <th style={styles.th}>Mitarbeiter</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody>
                 {filteredInteressenten.map((item) => {
                   const contact = item.contact;
                   const name =
@@ -262,27 +561,27 @@ export default function InteressentenClient() {
                       : `${contact.firstName || ""} ${contact.lastName || ""}`.trim();
 
                   return (
-                    <tr key={item.id} className="hover:bg-gray-50">
-                      <td className="px-5 py-4">
-                        <p className="font-semibold text-gray-900">{name}</p>
-                        <p className="mt-1 text-xs text-gray-500">
+                    <tr key={item.id}>
+                      <td style={styles.td}>
+                        <strong>{name}</strong>
+                        <p style={styles.muted}>
                           {contact.email || contact.phone || "Keine Kontaktdaten"}
                         </p>
                       </td>
-                      <td className="px-5 py-4 text-gray-600">
+                      <td style={styles.td}>
                         {item.locations.map((location) => location.city).join(", ") || "–"}
                       </td>
-                      <td className="px-5 py-4 text-gray-600">
+                      <td style={styles.td}>
                         {item.propertyTypes.join(", ") || "–"}
                       </td>
-                      <td className="px-5 py-4 text-gray-600">
+                      <td style={styles.td}>
                         {item.status === "ACTIVE"
                           ? "Aktiv"
                           : item.status === "PAUSED"
                             ? "Pausiert"
                             : "Abgeschlossen"}
                       </td>
-                      <td className="px-5 py-4 text-gray-600">
+                      <td style={styles.td}>
                         {item.employee
                           ? `${item.employee.firstName} ${item.employee.lastName}`
                           : "Nicht zugewiesen"}
@@ -294,7 +593,172 @@ export default function InteressentenClient() {
             </table>
           </div>
         )}
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }
+
+const styles: Record<string, CSSProperties> = {
+  page: {
+    minHeight: "100vh",
+    padding: "40px 5%",
+    background: "#f5f7fa",
+    color: "#172b4d",
+    fontFamily: "Arial, sans-serif",
+  },
+  header: {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: 20,
+    flexWrap: "wrap",
+    marginBottom: 30,
+  },
+  eyebrow: {
+    color: "#64748b",
+    fontSize: 12,
+    letterSpacing: 2,
+  },
+  heading: {
+    fontSize: 32,
+    margin: "8px 0",
+  },
+  subtitle: {
+    color: "#64748b",
+    margin: 0,
+  },
+  stats: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))",
+    gap: 16,
+    marginBottom: 24,
+  },
+  stat: {
+    background: "white",
+    padding: 20,
+    borderRadius: 12,
+    display: "flex",
+    flexDirection: "column",
+    gap: 12,
+    border: "1px solid #e2e8f0",
+  },
+  statValue: {
+    fontSize: 28,
+  },
+  muted: {
+    color: "#64748b",
+    fontSize: 13,
+  },
+  panel: {
+    background: "white",
+    padding: 22,
+    borderRadius: 12,
+    border: "1px solid #e2e8f0",
+  },
+  toolbar: {
+    display: "flex",
+    flexWrap: "wrap",
+    gap: 12,
+    marginBottom: 20,
+  },
+  input: {
+    width: "100%",
+    boxSizing: "border-box",
+    padding: "11px 12px",
+    border: "1px solid #cbd5e1",
+    borderRadius: 7,
+    fontSize: 14,
+    background: "white",
+    color: "#172b4d",
+  },
+  table: {
+    width: "100%",
+    borderCollapse: "collapse",
+    minWidth: 760,
+  },
+  th: {
+    textAlign: "left",
+    padding: 13,
+    color: "#64748b",
+    fontSize: 12,
+    borderBottom: "1px solid #e2e8f0",
+  },
+  td: {
+    textAlign: "left",
+    padding: 14,
+    borderBottom: "1px solid #edf0f4",
+    fontSize: 14,
+    verticalAlign: "top",
+  },
+  tag: {
+    background: "#eaf1fb",
+    color: "#24518a",
+    borderRadius: 20,
+    padding: "5px 9px",
+    fontSize: 12,
+  },
+  primaryButton: {
+    background: "#173f70",
+    color: "white",
+    border: 0,
+    padding: "12px 18px",
+    borderRadius: 7,
+    cursor: "pointer",
+    fontWeight: 600,
+  },
+  secondaryButton: {
+    background: "#e5e7eb",
+    color: "#1f2937",
+    border: "1px solid #cbd5e1",
+    padding: "11px 16px",
+    borderRadius: 7,
+    cursor: "pointer",
+  },
+  form: {
+    background: "white",
+    padding: 24,
+    borderRadius: 12,
+    border: "1px solid #dbe3ed",
+    marginBottom: 24,
+  },
+  sectionHeading: {
+    marginTop: 0,
+    fontSize: 20,
+  },
+  formGrid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+    gap: 16,
+    marginBottom: 16,
+  },
+  field: {
+    display: "flex",
+    flexDirection: "column",
+    gap: 7,
+    marginBottom: 14,
+  },
+  fieldLabel: {
+    fontSize: 13,
+    fontWeight: 600,
+    color: "#475569",
+  },
+  formActions: {
+    display: "flex",
+    justifyContent: "flex-end",
+    gap: 10,
+    marginTop: 18,
+  },
+  footerNote: {
+    color: "#64748b",
+    fontSize: 12,
+    marginBottom: 0,
+  },
+  error: {
+    background: "#fff1f0",
+    color: "#b42318",
+    border: "1px solid #fecdca",
+    borderRadius: 8,
+    padding: 14,
+    marginBottom: 20,
+  },
+};
