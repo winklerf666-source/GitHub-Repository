@@ -5,6 +5,8 @@ import { useEffect, useMemo, useState, type CSSProperties } from "react";
 type Interessent = {
   id: string;
   status: string;
+  financingChecked: string;
+  financingInquiryWanted: boolean;
   roles: string[];
   contact: {
     id: string;
@@ -125,6 +127,8 @@ export default function InteressentenClient() {
   const [searchCity, setSearchCity] = useState("");
   const [searchCities, setSearchCities] = useState<string[]>([]);
   const [searchRadius, setSearchRadius] = useState("");
+  const [financingChecked, setFinancingChecked] = useState("");
+  const [financingInquiryWanted, setFinancingInquiryWanted] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -175,6 +179,10 @@ export default function InteressentenClient() {
 
     setRoles(item.roles || []);
     setPropertyTypes(item.propertyTypes || []);
+    setFinancingChecked(item.financingChecked || "PENDING");
+    setFinancingInquiryWanted(
+      item.financingInquiryWanted ? "YES" : "NO"
+   );
     setSearchCriteria(
       Object.fromEntries(
         item.criteria.map((criterion) => [
@@ -363,7 +371,9 @@ export default function InteressentenClient() {
             propertyTypes,
             searchCities,
             searchCriteria,
-            searchRadius,       
+            searchRadius,
+            financingChecked,
+            financingInquiryWanted,
             contactId: contactId || undefined,
         }),
         });
@@ -382,6 +392,8 @@ export default function InteressentenClient() {
         setShowForm(false);
         setKontaktForm(emptyKontaktForm);
         setEditingId(null);
+        setFinancingChecked("");
+        setFinancingInquiryWanted("");
         setRoles([]);
         setDuplicateMatches([]);
         setShowDuplicateConfirmation(false);
@@ -468,6 +480,8 @@ export default function InteressentenClient() {
             setKontaktForm(emptyKontaktForm);
             setFormError("");
             setEditingId(null);
+            setFinancingChecked("");
+            setFinancingInquiryWanted("");
             setDuplicateMatches([]);
             setShowDuplicateConfirmation(false);
             } else {
@@ -675,6 +689,39 @@ export default function InteressentenClient() {
                 />
             </div>
           </div>
+
+<div style={{ marginTop: 24, marginBottom: 24 }}>
+  <h3 style={styles.sectionHeading}>Finanzierung</h3>
+
+  <div style={styles.formGrid}>
+    <div style={styles.field}>
+      <label style={styles.fieldLabel}>Finanzierung geprüft</label>
+      <select
+        style={styles.input}
+        value={financingChecked}
+        onChange={(e) => setFinancingChecked(e.target.value)}
+      >
+        <option value="">Bitte auswählen</option>
+        <option value="YES">Ja</option>
+        <option value="NO">Nein</option>
+        <option value="PENDING">In Klärung</option>
+      </select>
+    </div>
+
+    <div style={styles.field}>
+      <label style={styles.fieldLabel}>Finanzierungsberatung gewünscht</label>
+      <select
+        style={styles.input}
+        value={financingInquiryWanted}
+        onChange={(e) => setFinancingInquiryWanted(e.target.value)}
+      >
+        <option value="">Bitte auswählen</option>
+        <option value="YES">Ja</option>
+        <option value="NO">Nein</option>
+      </select>
+    </div>
+  </div>
+</div>
 
                         {propertyTypes.length > 0 && (
   <div style={{ marginTop: 28, marginBottom: 28 }}>

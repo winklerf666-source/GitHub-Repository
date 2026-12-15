@@ -153,6 +153,8 @@ export async function POST(request: Request) {
           contactId,
           roles,
           propertyTypes,
+          financingChecked: body.financingChecked || "PENDING",
+          financingInquiryWanted: body.financingInquiryWanted === "YES",
           locations: {
             create: Array.isArray(body.searchCities)
                 ? body.searchCities
@@ -420,6 +422,8 @@ export async function PATCH(request: Request) {
         data: {
           roles,
           propertyTypes,
+          financingChecked: body.financingChecked || "PENDING",
+          financingInquiryWanted: body.financingInquiryWanted === "YES",
         },
         include: {
           contact: true,

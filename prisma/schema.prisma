@@ -264,7 +264,7 @@ model SearchProfile {
   roles      ProspectRole[]     @default([])
 
   moveInTime String?
-  financingChecked       Boolean  @default(false)
+  financingChecked       String   @default("PENDING"))
   financingInquiryWanted Boolean  @default(false)
   equityUsed             Boolean  @default(false)
   equityAmount           Decimal? @db.Decimal(12, 2)
