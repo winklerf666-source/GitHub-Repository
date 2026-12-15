@@ -716,21 +716,39 @@ export default function InteressentenClient() {
               { field: "maxLivingArea", label: "Höchstwohnfläche (m²)" },
               { field: "minRooms", label: "Mindestzimmerzahl" },
               { field: "maxRooms", label: "Höchstzimmerzahl" },
-            ].map((item) => (
-              <div key={item.field} style={styles.field}>
-                <label style={styles.fieldLabel}>{item.label}</label>
-                <input
-                  type="number"
-                  min="0"
-                  step="any"
-                  style={styles.input}
-                  value={criteria?.[item.field as keyof typeof criteria] || ""}
-                  onChange={(e) =>
-                    updateSearchCriteria(type, item.field, e.target.value)
-                  }
-                />
-              </div>
-            ))}
+            ].map((item) => {
+              const isPrice =
+                item.field === "minPrice" ||
+                item.field === "maxPrice";
+
+              const value =
+                criteria?.[item.field as keyof typeof criteria] || "";
+
+              return (
+                <div key={item.field} style={styles.field}>
+                  <label style={styles.fieldLabel}>{item.label}</label>
+                  <input
+                    type={isPrice ? "text" : "number"}
+                    inputMode={isPrice ? "numeric" : "decimal"}
+                    min="0"
+                    step="any"
+                    style={styles.input}
+                    value={
+                      isPrice && value
+                        ? Number(value).toLocaleString("de-DE")
+                        : value
+                    }
+                    onChange={(e) => {
+                      const newValue = isPrice
+                        ? e.target.value.replace(/\D/g, "")
+                        : e.target.value;
+
+                      updateSearchCriteria(type, item.field, newValue);
+                    }}
+                  />
+                </div>
+              );
+            })}
                         <div style={styles.field}>
               <label style={styles.fieldLabel}>Lagewunsch</label>
               <select
