@@ -93,6 +93,16 @@ const emptyKontaktForm: KontaktForm = {
 
 export default function InteressentenClient() {
   const [interessenten, setInteressenten] = useState<Interessent[]>([]);
+  const [activities, setActivities] = useState<any[]>([]);
+  const [activityLoading, setActivityLoading] = useState(false);
+
+  const [activityType, setActivityType] = useState("Telefonat");
+  const [activitySubject, setActivitySubject] = useState("");
+  const [activityNotes, setActivityNotes] = useState("");
+  const [activityDate, setActivityDate] = useState(
+    new Date().toISOString().slice(0, 16)
+  );
+
   const [kontaktForm, setKontaktForm] = useState<KontaktForm>(emptyKontaktForm);
   const [roles, setRoles] = useState<string[]>([]);
   const [propertyTypes, setPropertyTypes] = useState<string[]>([]);
@@ -154,9 +164,74 @@ export default function InteressentenClient() {
     setShowForm(true);
   }
 
+  async function loadActivities(contactId: string) {
+    setActivityLoading(true);
+
+    try {
+      const response = await fetch(
+        `/api/interessenten/aktivitaeten?contactId=${contactId}`
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Aktivitäten konnten nicht geladen werden.");
+      }
+
+      setActivities(data);
+    } catch (error) {
+      console.error("Aktivitätshistorie:", error);
+      setActivities([]);
+    } finally {
+      setActivityLoading(false);
+    }
+  }
+
+  async function saveActivity() {
+    if (!editingId || !kontaktForm) return;
+
+    const currentInteressent = interessenten.find(
+      (item) => item.id === editingId
+    );
+
+    if (!currentInteressent) return;
+
+    if (!activityType.trim()) return;
+
+    try {
+      const response = await fetch("/api/interessenten/aktivitaeten", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contactId: currentInteressent.contact.id,
+          activityType,
+          subject: activitySubject,
+          notes: activityNotes,
+          activityDate: new Date(activityDate).toISOString(),
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Aktivität konnte nicht gespeichert werden.");
+      }
+
+      setActivities((current) => [data, ...current]);
+      setActivitySubject("");
+      setActivityNotes("");
+      setActivityType("Telefonat");
+      setActivityDate(new Date().toISOString().slice(0, 16));
+    } catch (error) {
+      console.error("Aktivität speichern:", error);
+      setFormError("Aktivität konnte nicht gespeichert werden.");
+    }
+  }
+
   function startEditInteressent(item: Interessent) {
     setFormError("");
     setEditingId(item.id);
+    loadActivities(item.contact.id);
 
     setKontaktForm({
       kind: item.contact.kind,
@@ -1002,7 +1077,7 @@ export default function InteressentenClient() {
               </div>
             </div>
           )}
-
+       
           <div style={{ marginTop: 24 }}>
             <h3 style={styles.sectionHeading}>Kontaktdaten</h3>
 
@@ -1085,6 +1160,135 @@ export default function InteressentenClient() {
                 />
                </div>
             </div>
+
+            {editingId && (
+              <div style={{ marginTop: 28, padding: 20, border: "1px solid #e2e8f0", borderRadius: 10 }}>
+                <h3 style={styles.sectionHeading}>
+                  Aktivitätshistorie
+                </h3>
+
+                <div style={{ marginTop: 16, padding: 16, background: "#f8fafc", borderRadius: 8 }}>
+                  <h4 style={styles.sectionHeading}>Neue Aktivität erfassen</h4>
+
+                  <div style={styles.field}>
+                    <label style={styles.fieldLabel}>Aktivitätstyp</label>
+                    <select
+                      style={styles.input}
+                      value={activityType}
+                      onChange={(e) => setActivityType(e.target.value)}
+                    >
+                      <option value="Telefonat">Telefonat</option>
+                      <option value="E-Mail">E-Mail</option>
+                      <option value="Persönliches Gespräch">Persönliches Gespräch</option>
+                      <option value="Immobilie angeboten">Immobilie angeboten</option>
+                      <option value="Besichtigung">Besichtigung</option>
+                      <option value="Rückruf / Wiedervorlage">Rückruf / Wiedervorlage</option>
+                      <option value="Sonstiges">Sonstiges</option>
+                    </select>
+                  </div>
+
+                  <div style={{ ...styles.field, marginTop: 12 }}>
+                    <label style={styles.fieldLabel}>Betreff</label>
+                    <input
+                      style={styles.input}
+                      value={activitySubject}
+                      onChange={(e) => setActivitySubject(e.target.value)}
+                      placeholder="Betreff der Aktivität"
+                    />
+                  </div>
+
+                  <div style={{ ...styles.field, marginTop: 12 }}>
+                    <label style={styles.fieldLabel}>Datum und Uhrzeit</label>
+                    <input
+                      type="datetime-local"
+                      style={styles.input}
+                      value={activityDate}
+                      onChange={(e) => setActivityDate(e.target.value)}
+                    />
+                  </div>
+
+                  <div style={{ ...styles.field, marginTop: 12 }}>
+                    <label style={styles.fieldLabel}>Notizen</label>
+                    <textarea
+                      style={{ ...styles.input, minHeight: 90, resize: "vertical" }}
+                      value={activityNotes}
+                      onChange={(e) => setActivityNotes(e.target.value)}
+                      placeholder="Gesprächsinhalt, Vereinbarungen, nächste Schritte ..."
+                    />
+                  </div>
+
+                  <button
+                    type="button"
+                    style={{ ...styles.primaryButton, marginTop: 14 }}
+                    onClick={saveActivity}
+                  >
+                    Aktivität speichern
+                  </button>
+                </div>
+
+                {activityLoading ? (
+                  <p style={styles.muted}>Aktivitäten werden geladen ...</p>
+                ) : activities.length === 0 ? (
+                  <p style={styles.muted}>
+                    Bisher sind keine Aktivitäten vorhanden.
+                  </p>
+                ) : (
+                  activities.map((activity) => (
+                    <div
+                      key={activity.id}
+                      style={{
+                        padding: 14,
+                        marginTop: 12,
+                        border: "1px solid #e2e8f0",
+                        borderRadius: 8,
+                      }}
+                    >
+                      <strong>{activity.activityType}</strong>
+
+                      <p style={styles.muted}>
+                        {new Date(activity.activityDate).toLocaleString("de-DE")}
+                      </p>
+
+                      {activity.subject && (
+                        <p><strong>{activity.subject}</strong></p>
+                      )}
+
+                      {activity.notes && (
+                        <p style={{ whiteSpace: "pre-wrap" }}>
+                          {activity.notes}
+                        </p>
+                      )}
+
+                      {activity.notes && kontaktForm.email && (
+                        <button
+                          type="button"
+                          style={{ ...styles.secondaryButton, marginTop: 10 }}
+                          onClick={() => {
+                            const subject = encodeURIComponent(
+                              activity.subject || "Rückmeldung zu unserem Gespräch"
+                            );
+
+                            const body = encodeURIComponent(
+                              `Guten Tag,\n\nbezugnehmend auf unser Gespräch:\n\n${activity.notes}\n\nMit freundlichen Grüßen`
+                            );
+
+                            window.location.href = `mailto:${kontaktForm.email}?subject=${subject}&body=${body}`;
+                          }}
+                        >
+                          E-Mail vorbereiten
+                        </button>
+                      )}
+
+                      {activity.employee && (
+                        <p style={styles.muted}>
+                          Mitarbeiter: {activity.employee.firstName} {activity.employee.lastName}
+                        </p>
+                      )}
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
 
           <div style={{ marginTop: 24 }}>
             {formError && (
