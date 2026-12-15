@@ -780,9 +780,12 @@ export default function InteressentenClient() {
                   { field: "garden", label: "Garten" },
                 ].map((item) => (
                   <div key={item.field} style={{
-                    display: "flex",
+                    display: "grid",
+                    gridTemplateColumns: "minmax(90px, 1fr) 120px",
                     alignItems: "center",
-                    gap: 10
+                    gap: 12,
+                    padding: "8px 0",
+                    minWidth: 0
                   }}>
                     <label style={{ ...styles.fieldLabel, marginBottom: 0 }}>
                       {item.label}
@@ -821,9 +824,12 @@ export default function InteressentenClient() {
                   { field: "dailyNeeds", label: "Deckung des täglichen Bedarfs" },
                 ].map((item) => (
                   <div key={item.field} style={{
-                    display: "flex",
+                    display: "grid",
+                    gridTemplateColumns: "minmax(90px, 1fr) 120px",
                     alignItems: "center",
-                    gap: 10
+                    gap: 12,
+                    padding: "8px 0",
+                    minWidth: 0
                   }}>
                     <label style={{ ...styles.fieldLabel, marginBottom: 0 }}>
                       {item.label}
