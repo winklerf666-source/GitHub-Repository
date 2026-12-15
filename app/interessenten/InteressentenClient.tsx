@@ -9,19 +9,48 @@ type Interessent = {
   contact: {
     id: string;
     kind: "PERSON" | "COMPANY";
+    salutation: string | null;
+    title: string | null;
     firstName: string | null;
     lastName: string | null;
+    dateOfBirth: string | null;
     companyName: string | null;
+    legalForm: string | null;
     email: string | null;
     phone: string | null;
+    street: string | null;
+    postalCode: string | null;
     city: string | null;
+    notes: string | null;
   };
   locations: { id: string; city: string; radiusKm: number | null }[];
   propertyTypes: string[];
-  criteria: {
+   criteria: {
     propertyType: string;
     minPrice: string | null;
     maxPrice: string | null;
+    minLivingArea: string | null;
+    maxLivingArea: string | null;
+    minRooms: string | null;
+    maxRooms: string | null;
+    locationType: string | null;
+    kindergarten: string;
+    daycare: string;
+    primarySchool: string;
+    secondarySchools: string;
+    garage: string;
+    parkingSpace: string;
+    balcony: string;
+    terrace: string;
+    barrierFree: string;
+    publicTransport: string;
+    convenientTraffic: string;
+    garden: string;
+    playground: string;
+    leisureActivities: string;
+    doctors: string;
+    pharmacies: string;
+    dailyNeeds: string;
   }[];
   employee: { firstName: string; lastName: string } | null;
 };
@@ -120,6 +149,109 @@ export default function InteressentenClient() {
     setShowDuplicateConfirmation(false);
     setShowForm(true);
   }
+
+  function startEditInteressent(item: Interessent) {
+    setFormError("");
+    setEditingId(item.id);
+
+    setKontaktForm({
+      kind: item.contact.kind,
+      salutation: item.contact.salutation || "",
+      title: item.contact.title || "",
+      firstName: item.contact.firstName || "",
+      lastName: item.contact.lastName || "",
+      dateOfBirth: item.contact.dateOfBirth
+        ? item.contact.dateOfBirth.slice(0, 10)
+        : "",
+      companyName: item.contact.companyName || "",
+      legalForm: item.contact.legalForm || "",
+      email: item.contact.email || "",
+      phone: item.contact.phone || "",
+      street: item.contact.street || "",
+      postalCode: item.contact.postalCode || "",
+      city: item.contact.city || "",
+      notes: item.contact.notes || "",
+    });
+
+    setRoles(item.roles || []);
+    setPropertyTypes(item.propertyTypes || []);
+    setSearchCriteria(
+      Object.fromEntries(
+        item.criteria.map((criterion) => [
+         criterion.propertyType,
+         {
+          minPrice: criterion.minPrice || "",
+          maxPrice: criterion.maxPrice || "",
+          minLivingArea: criterion.minLivingArea || "",
+          maxLivingArea: criterion.maxLivingArea || "",
+          minRooms: criterion.minRooms || "",
+          maxRooms: criterion.maxRooms || "",
+          locationType: criterion.locationType || "",
+          kindergarten: criterion.kindergarten || "ANY",
+          daycare: criterion.daycare || "ANY",
+          primarySchool: criterion.primarySchool || "ANY",
+          secondarySchools: criterion.secondarySchools || "ANY",
+          garage: criterion.garage || "ANY",
+          parkingSpace: criterion.parkingSpace || "ANY",
+          balcony: criterion.balcony || "ANY",
+          terrace: criterion.terrace || "ANY",
+          barrierFree: criterion.barrierFree || "ANY",
+          publicTransport: criterion.publicTransport || "ANY",
+          convenientTraffic: criterion.convenientTraffic || "ANY",
+          garden: criterion.garden || "ANY",
+          playground: criterion.playground || "ANY",
+          leisureActivities: criterion.leisureActivities || "ANY",
+          doctors: criterion.doctors || "ANY",
+          pharmacies: criterion.pharmacies || "ANY",
+          dailyNeeds: criterion.dailyNeeds || "ANY",
+         },
+        ])
+      )
+    );
+
+    setSearchCities(item.locations.map((location) => location.city));
+    setSearchRadius(
+      item.locations[0]?.radiusKm?.toString() || ""
+    );
+
+    setShowForm(true);
+  }
+
+  async function deleteInteressent(item: Interessent) {
+  const name =
+    item.contact.kind === "COMPANY"
+      ? item.contact.companyName
+      : `${item.contact.firstName || ""} ${item.contact.lastName || ""}`;
+
+  if (!window.confirm(`Möchtest du "${name}" wirklich aus der Interessentenverwaltung entfernen?`)) {
+    return;
+  }
+
+  setFormError("");
+
+  try {
+    const response = await fetch(
+      `/api/interessenten?id=${encodeURIComponent(item.id)}`,
+      { method: "DELETE" }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Interessent konnte nicht gelöscht werden.");
+    }
+
+    setInteressenten((current) =>
+      current.filter((entry) => entry.id !== item.id)
+    );
+  } catch (err) {
+    setFormError(
+      err instanceof Error
+        ? err.message
+        : "Interessent konnte nicht gelöscht werden."
+    );
+  }
+}
 
   function updateSearchCriteria(
     propertyType: string,
@@ -266,13 +398,18 @@ export default function InteressentenClient() {
     }
 
     async function handleSaveClick() {
-    setFormError("");
+      setFormError("");
 
-    const hasMatches = await checkKontaktMatches();
-
-    if (!hasMatches) {
+      if (editingId) {
         await saveInteressent();
-    }
+        return;
+      }
+
+      const hasMatches = await checkKontaktMatches();
+
+      if (!hasMatches) {
+        await saveInteressent();
+      }
     }
 
   useEffect(() => {
@@ -330,6 +467,7 @@ export default function InteressentenClient() {
             setShowForm(false);
             setKontaktForm(emptyKontaktForm);
             setFormError("");
+            setEditingId(null);
             setDuplicateMatches([]);
             setShowDuplicateConfirmation(false);
             } else {
@@ -1040,6 +1178,23 @@ export default function InteressentenClient() {
                         {item.employee
                           ? `${item.employee.firstName} ${item.employee.lastName}`
                           : "Nicht zugewiesen"}
+                      </td>
+                      <td style={styles.td}>
+                        <button
+                          type="button"
+                          style={styles.secondaryButton}
+                          onClick={() => startEditInteressent(item)}
+                        >
+                          Bearbeiten
+                        </button>
+
+                        <button
+                          type="button"
+                          style={styles.secondaryButton}
+                          onClick={() => deleteInteressent(item)}
+                        >
+                          Löschen
+                        </button>
                       </td>
                     </tr>
                   );
