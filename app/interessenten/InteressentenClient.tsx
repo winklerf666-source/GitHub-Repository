@@ -97,6 +97,7 @@ export default function InteressentenClient() {
   const [searchCities, setSearchCities] = useState<string[]>([]);
   const [searchRadius, setSearchRadius] = useState("");
   const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
   const [duplicateMatches, setDuplicateMatches] = useState<any[]>([]);
@@ -221,10 +222,11 @@ export default function InteressentenClient() {
 
     try {
         const response = await fetch("/api/interessenten", {
-        method: "POST",
+        method: editingId ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
             ...kontaktForm,
+            ...(editingId ? { id: editingId } : {}),
             roles,
             propertyTypes,
             searchCities,
@@ -240,9 +242,14 @@ export default function InteressentenClient() {
         throw new Error(data.error || "Interessent konnte nicht gespeichert werden.");
         }
 
-        setInteressenten((current) => [data, ...current]);
+        setInteressenten((current) =>
+          editingId
+           ? current.map((item) => item.id === editingId ? data : item)
+           : [data, ...current]
+        );
         setShowForm(false);
         setKontaktForm(emptyKontaktForm);
+        setEditingId(null);
         setRoles([]);
         setDuplicateMatches([]);
         setShowDuplicateConfirmation(false);
