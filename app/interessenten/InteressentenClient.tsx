@@ -683,8 +683,8 @@ export default function InteressentenClient() {
       Die Wünsche können für jede Immobilienart unterschiedlich festgelegt werden.
     </p>
 
-    {propertyTypes.map((type) => {
-      const labels: Record<string, string> = {
+    {propertyTypes.map((type) => {ing> = {
+      const labels: Record<string, str
         APARTMENT: "Wohnung",
         HOUSE: "Haus",
         MIXED_USE: "Gemischt genutzte Immobilie",
@@ -832,6 +832,7 @@ export default function InteressentenClient() {
                </div>
              </div>
           </div>
+        </div>
         </div>
       );
     })}
