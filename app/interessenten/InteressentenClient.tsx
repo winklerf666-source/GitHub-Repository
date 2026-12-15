@@ -526,13 +526,6 @@ export default function InteressentenClient() {
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setShowForm(false)}
-              style={styles.secondaryButton}
-            >
-              Schließen
-            </button>
           </div>
 
           <div style={styles.field}>
