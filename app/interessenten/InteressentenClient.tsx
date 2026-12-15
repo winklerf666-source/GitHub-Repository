@@ -764,73 +764,85 @@ export default function InteressentenClient() {
                 <option value="ANY">Egal</option>
               </select>
             </div>
-
+                            
             <div style={{ marginTop: 20 }}>
-              <h5 style={styles.sectionHeading}>Ausstattung und Umfeld</h5>
-              <p style={styles.muted}>
-                Bitte wähle für jeden Wunsch Ja, Nein oder Egal.
-              </p>
-              
-              <div style={{ ...styles.formGrid, gridTemplateColumns: "1fr 1fr" }}>
-                <div style={styles.field}>
-                  <h4>Ausstattung</h4>
-                  {[
-                    { field: "garage", label: "Garage" },
-                    { field: "parkingSpace", label: "Stellplatz" },
-                    { field: "balcony", label: "Balkon" },
-                    { field: "terrace", label: "Terrasse" },
-                    { field: "barrierFree", label: "Barrierefrei" },
-                    { field: "garden", label: "Garten" },
-                  ].map((item) => (
-                    <div key={item.field} style={styles.field}>
-                      <label style={styles.fieldLabel}>{item.label}</label>
-                      <select
-                        style={styles.input}
-                        value={criteria?.[item.field as keyof typeof criteria] || "ANY"}
-                        onChange={(e) =>
-                          updateSearchCriteria(type, item.field, e.target.value)
-                        }
-                      >
-                        <option value="YES">Ja</option>
-                        <option value="NO">Nein</option>
-                        <option value="ANY">Egal</option>
-                      </select>
-                    </div>
-                  ))}
-                </div>
-             
-                <div style={styles.field}>
-                  <h4>Umfeld</h4>
-                  {[
-                    { field: "kindergarten", label: "Kindergarten" },
-                    { field: "daycare", label: "Kindertagesstätte" },
-                    { field: "primarySchool", label: "Grundschule" },
-                    { field: "secondarySchools", label: "Weiterführende Schulen" },
-                    { field: "publicTransport", label: "ÖPNV-Anbindung" },
-                    { field: "convenientTraffic", label: "Verkehrsgünstige Lage" },
-                    { field: "playground", label: "Spielplatz" },
-                    { field: "leisureActivities", label: "Freizeitaktivitäten" },
-                    { field: "doctors", label: "Ärzte" },
-                    { field: "pharmacies", label: "Apotheken" },
-                    { field: "dailyNeeds", label: "Deckung des täglichen Bedarfs" },
-                  ].map((item) => (
-                    <div key={item.field} style={styles.field}>
-                      <label style={styles.fieldLabel}>{item.label}</label>
-                      <select
-                        style={styles.input}
-                        value={criteria?.[item.field as keyof typeof criteria] || "ANY"}
-                        onChange={(e) =>
-                          updateSearchCriteria(type, item.field, e.target.value)
-                        }
-                      >
-                       <option value="YES">Ja</option>
-                       <option value="NO">Nein</option>
-                       <option value="ANY">Egal</option>
-                     </select>
-                   </div>
-                 ))}
-               </div>
-             </div>
+              <h5 style={styles.sectionHeading}>Ausstattung</h5>
+              <div style={{
+                ...styles.formGrid,
+                gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))"
+              }}>
+                {[
+                  { field: "garage", label: "Garage" },
+                  { field: "parkingSpace", label: "Stellplatz" },
+                  { field: "balcony", label: "Balkon" },
+                  { field: "terrace", label: "Terrasse" },
+                  { field: "barrierFree", label: "Barrierefrei" },
+                  { field: "garden", label: "Garten" },
+                ].map((item) => (
+                  <div key={item.field} style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 10
+                  }}>
+                    <label style={{ ...styles.fieldLabel, marginBottom: 0 }}>
+                      {item.label}
+                    </label>
+                    <select
+                      style={{ ...styles.input, flex: 1, minWidth: 110 }}
+                      value={criteria?.[item.field as keyof typeof criteria] || "ANY"}
+                      onChange={(e) =>
+                        updateSearchCriteria(type, item.field, e.target.value)
+                      }
+                    >
+                      <option value="YES">Ja</option>
+                      <option value="NO">Nein</option>
+                      <option value="ANY">Egal</option>
+                    </select>
+                  </div>
+                ))}
+              </div>
+
+              <h5 style={styles.sectionHeading}>Umfeld</h5>
+              <div style={{
+                ...styles.formGrid,
+                gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))"
+              }}>
+                {[
+                  { field: "kindergarten", label: "Kindergarten" },
+                  { field: "daycare", label: "Kindertagesstätte" },
+                  { field: "primarySchool", label: "Grundschule" },
+                  { field: "secondarySchools", label: "Weiterführende Schulen" },
+                  { field: "publicTransport", label: "ÖPNV-Anbindung" },
+                  { field: "convenientTraffic", label: "Verkehrsgünstige Lage" },
+                  { field: "playground", label: "Spielplatz" },
+                  { field: "leisureActivities", label: "Freizeitaktivitäten" },
+                  { field: "doctors", label: "Ärzte" },
+                  { field: "pharmacies", label: "Apotheken" },
+                  { field: "dailyNeeds", label: "Deckung des täglichen Bedarfs" },
+                ].map((item) => (
+                  <div key={item.field} style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 10
+                  }}>
+                    <label style={{ ...styles.fieldLabel, marginBottom: 0 }}>
+                      {item.label}
+                    </label>
+                    <select
+                      style={{ ...styles.input, flex: 1, minWidth: 110 }}
+                      value={criteria?.[item.field as keyof typeof criteria] || "ANY"}
+                      onChange={(e) =>
+                        updateSearchCriteria(type, item.field, e.target.value)
+                      }
+                    >
+                      <option value="YES">Ja</option>
+                      <option value="NO">Nein</option>
+                      <option value="ANY">Egal</option>
+                    </select>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
         </div>
