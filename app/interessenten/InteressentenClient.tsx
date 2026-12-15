@@ -844,8 +844,7 @@ export default function InteressentenClient() {
               </div>
             </div>
           </div>
-        </div>
-        </div>
+        </div>   
       );
     })}
   </div>
