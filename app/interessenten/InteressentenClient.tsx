@@ -807,6 +807,9 @@ export default function InteressentenClient() {
                 ))}
               </div>
 
+              </div>
+              <div style={{ marginTop: 20 }}>
+
               <h5 style={styles.sectionHeading}>Umfeld</h5>
               <div style={{
                 ...styles.formGrid,
@@ -852,8 +855,7 @@ export default function InteressentenClient() {
                   </div>
                 ))}
               </div>
-            </div>
-          </div>
+           </div>
         </div>   
       );
     })}
