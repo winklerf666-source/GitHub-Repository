@@ -764,6 +764,7 @@ export default function InteressentenClient() {
                 <option value="ANY">Egal</option>
               </select>
             </div>
+          </div>
 
             <div style={{ marginTop: 20 }}>
               <h5 style={styles.sectionHeading}>Ausstattung und Umfeld</h5>
@@ -798,6 +799,8 @@ export default function InteressentenClient() {
                     </div>
                   ))}
                 </div>
+              );
+            })}
 
                 <div style={styles.field}>
                   <h4>Umfeld</h4>
