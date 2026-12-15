@@ -64,6 +64,37 @@ export default function InteressentenClient() {
   const [interessenten, setInteressenten] = useState<Interessent[]>([]);
   const [kontaktForm, setKontaktForm] = useState<KontaktForm>(emptyKontaktForm);
   const [roles, setRoles] = useState<string[]>([]);
+  const [propertyTypes, setPropertyTypes] = useState<string[]>([]);
+  const [searchCriteria, setSearchCriteria] = useState<
+  Record<string, {
+    minPrice: string;
+    maxPrice: string;
+    minLivingArea: string;
+    maxLivingArea: string;
+    minRooms: string;
+    maxRooms: string;
+    locationType: string;
+    kindergarten: string;
+    daycare: string;
+    primarySchool: string;
+    secondarySchools: string;
+    garage: string;
+    parkingSpace: string;
+    balconyTerrace: string;
+    barrierFree: string;
+    publicTransport: string;
+    convenientTraffic: string;
+    garden: string;
+    playground: string;
+    leisureActivities: string;
+    doctors: string;
+    pharmacies: string;
+    dailyNeeds: string;
+  }>
+>({});
+  const [searchCity, setSearchCity] = useState("");
+  const [searchCities, setSearchCities] = useState<string[]>([]);
+  const [searchRadius, setSearchRadius] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
@@ -77,10 +108,52 @@ export default function InteressentenClient() {
   function openNewForm() {
     setKontaktForm(emptyKontaktForm);
     setRoles([]);
+    setPropertyTypes([]);
+    setSearchCriteria({});
+    setSearchCity("");
+    setSearchCities([]);
+    setSearchRadius("");
     setFormError("");
     setDuplicateMatches([]);
     setShowDuplicateConfirmation(false);
     setShowForm(true);
+  }
+
+  function updateSearchCriteria(
+    propertyType: string,
+    field: string,
+    value: string
+  ) {
+    setSearchCriteria((current) => ({
+      ...current,
+      [propertyType]: {
+        minPrice: "",
+        maxPrice: "",
+        minLivingArea: "",
+        maxLivingArea: "",
+        minRooms: "",
+        maxRooms: "",
+        locationType: "",
+        kindergarten: "ANY",
+        daycare: "ANY",
+        primarySchool: "ANY",
+        secondarySchools: "ANY",
+        garage: "ANY",
+        parkingSpace: "ANY",
+        balconyTerrace: "ANY",
+        barrierFree: "ANY",
+        publicTransport: "ANY",
+        convenientTraffic: "ANY",
+        garden: "ANY",
+        playground: "ANY",
+        leisureActivities: "ANY",
+        doctors: "ANY",
+        pharmacies: "ANY",
+        dailyNeeds: "ANY",
+        ...current[propertyType],
+        [field]: value,
+      },
+    }));
   }
 
   async function checkKontaktMatches() {
@@ -151,6 +224,10 @@ export default function InteressentenClient() {
         body: JSON.stringify({
             ...kontaktForm,
             roles,
+            propertyTypes,
+            searchCities,
+            searchCriteria,
+            searchRadius,       
             contactId: contactId || undefined,
         }),
         });
@@ -356,7 +433,225 @@ export default function InteressentenClient() {
             ))}
           </div>
 
-          {kontaktForm.kind === "PERSON" ? (
+          <div style={{ marginTop: 24, marginBottom: 24 }}>
+            <h3 style={styles.sectionHeading}>Gesuchte Immobilienarten *</h3>
+            <p style={styles.muted}>Mehrfachauswahl möglich.</p>
+
+            {[
+                { value: "APARTMENT", label: "Wohnung" },
+                { value: "HOUSE", label: "Haus" },
+                { value: "MIXED_USE", label: "Gemischt genutzte Immobilie" },
+                { value: "COMMERCIAL", label: "Gewerbeimmobilie" },
+                { value: "AGRICULTURAL", label: "Landwirtschaftliche Immobilie" },
+                { value: "LAND", label: "Grundstück" },
+                { value: "OTHER", label: "Sonstige" },
+            ].map((type) => (
+                <label
+                key={type.value}
+                style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 10,
+                    marginTop: 12,
+                    cursor: "pointer",
+                }}
+                >
+                <input
+                    type="checkbox"
+                    checked={propertyTypes.includes(type.value)}
+                    onChange={(e) => {
+                    setPropertyTypes((current) =>
+                        e.target.checked
+                        ? [...current, type.value]
+                        : current.filter((item) => item !== type.value)
+                    );
+                    }}
+                />
+                {type.label}
+                </label>
+            ))}
+          </div>
+
+          <div style={{ marginTop: 24, marginBottom: 24 }}>
+            <h3 style={styles.sectionHeading}>Gesuchte Orte</h3>
+            <p style={styles.muted}>Mehrere Orte können hinzugefügt werden.</p>
+
+            <div style={{ display: "flex", gap: 10, marginTop: 12 }}>
+                <input
+                style={styles.input}
+                value={searchCity}
+                onChange={(e) => setSearchCity(e.target.value)}
+                placeholder="Stadt oder Region eingeben"
+                />
+                <button
+                type="button"
+                style={styles.secondaryButton}
+                onClick={() => {
+                    const city = searchCity.trim();
+                    if (city && !searchCities.includes(city)) {
+                    setSearchCities((current) => [...current, city]);
+                    setSearchCity("");
+                    }
+                }}
+                >
+                Hinzufügen
+                </button>
+            </div>
+
+            {searchCities.map((city) => (
+                <div
+                key={city}
+                style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10 }}
+                >
+                <span>{city}</span>
+                <button
+                    type="button"
+                    style={styles.secondaryButton}
+                    onClick={() =>
+                    setSearchCities((current) => current.filter((item) => item !== city))
+                    }
+                >
+                    Entfernen
+                </button>
+                </div>
+            ))}
+
+            <div style={{ ...styles.field, marginTop: 16 }}>
+                <label style={styles.fieldLabel}>Suchradius (Kilometer)</label>
+                <input
+                type="number"
+                min="0"
+                style={styles.input}
+                value={searchRadius}
+                onChange={(e) => setSearchRadius(e.target.value)}
+                placeholder="z. B. 20"
+                />
+            </div>
+          </div>
+
+                        {propertyTypes.length > 0 && (
+  <div style={{ marginTop: 28, marginBottom: 28 }}>
+    <h3 style={styles.sectionHeading}>Suchkriterien je Immobilienart</h3>
+    <p style={styles.muted}>
+      Die Wünsche können für jede Immobilienart unterschiedlich festgelegt werden.
+    </p>
+
+    {propertyTypes.map((type) => {
+      const labels: Record<string, string> = {
+        APARTMENT: "Wohnung",
+        HOUSE: "Haus",
+        MIXED_USE: "Gemischt genutzte Immobilie",
+        COMMERCIAL: "Gewerbeimmobilie",
+        AGRICULTURAL: "Landwirtschaftliche Immobilie",
+        LAND: "Grundstück",
+        OTHER: "Sonstige",
+      };
+
+      const criteria = searchCriteria[type];
+
+      return (
+        <div
+          key={type}
+          style={{
+            marginTop: 20,
+            padding: 18,
+            border: "1px solid #e2e8f0",
+            borderRadius: 10,
+          }}
+        >
+          <h4 style={styles.sectionHeading}>{labels[type] || type}</h4>
+
+          <div style={styles.formGrid}>
+            {[
+              { field: "minPrice", label: "Mindestpreis (€)" },
+              { field: "maxPrice", label: "Höchstpreis (€)" },
+              { field: "minLivingArea", label: "Mindestwohnfläche (m²)" },
+              { field: "maxLivingArea", label: "Höchstwohnfläche (m²)" },
+              { field: "minRooms", label: "Mindestzimmerzahl" },
+              { field: "maxRooms", label: "Höchstzimmerzahl" },
+            ].map((item) => (
+              <div key={item.field} style={styles.field}>
+                <label style={styles.fieldLabel}>{item.label}</label>
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  style={styles.input}
+                  value={criteria?.[item.field as keyof typeof criteria] || ""}
+                  onChange={(e) =>
+                    updateSearchCriteria(type, item.field, e.target.value)
+                  }
+                />
+              </div>
+            ))}
+                        <div style={styles.field}>
+              <label style={styles.fieldLabel}>Lagewunsch</label>
+              <select
+                style={styles.input}
+                value={criteria?.locationType || ""}
+                onChange={(e) =>
+                  updateSearchCriteria(type, "locationType", e.target.value)
+                }
+              >
+                <option value="">Bitte auswählen</option>
+                <option value="URBAN">Städtisch</option>
+                <option value="RURAL">Ländlich</option>
+                <option value="ANY">Egal</option>
+              </select>
+            </div>
+
+            <div style={{ marginTop: 20 }}>
+              <h5 style={styles.sectionHeading}>Ausstattung und Umfeld</h5>
+              <p style={styles.muted}>
+                Bitte wähle für jeden Wunsch Ja, Nein oder Egal.
+              </p>
+
+              <div style={styles.formGrid}>
+                {[
+                  { field: "kindergarten", label: "Kindergarten" },
+                  { field: "daycare", label: "Kindertagesstätte" },
+                  { field: "primarySchool", label: "Grundschule" },
+                  { field: "secondarySchools", label: "Weiterführende Schulen" },
+                  { field: "garage", label: "Garage" },
+                  { field: "parkingSpace", label: "Stellplatz" },
+                  { field: "balconyTerrace", label: "Balkon / Terrasse" },
+                  { field: "publicTransport", label: "ÖPNV-Anbindung" },
+                  { field: "convenientTraffic", label: "Verkehrsgünstige Lage" },
+                  { field: "barrierFree", label: "Barrierefrei" },
+                  { field: "garden", label: "Garten" },
+                  { field: "playground", label: "Spielplatz" },
+                  { field: "leisureActivities", label: "Freizeitaktivitäten" },
+                  { field: "doctors", label: "Ärzte" },
+                  { field: "pharmacies", label: "Apotheken" },
+                  { field: "dailyNeeds", label: "Deckung des täglichen Bedarfs" },
+                ].map((item) => (
+                  <div key={item.field} style={styles.field}>
+                    <label style={styles.fieldLabel}>{item.label}</label>
+                    <select
+                      style={styles.input}
+                      value={
+                        criteria?.[item.field as keyof typeof criteria] || "ANY"
+                      }
+                      onChange={(e) =>
+                        updateSearchCriteria(type, item.field, e.target.value)
+                      }
+                    >
+                      <option value="YES">Ja</option>
+                      <option value="NO">Nein</option>
+                      <option value="ANY">Egal</option>
+                    </select>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    })}
+  </div>
+)}
+
+{kontaktForm.kind === "PERSON" ? (
             <div style={styles.formGrid}>
               <div style={styles.field}>
                 <label style={styles.fieldLabel}>Anrede</label>
@@ -697,10 +992,32 @@ export default function InteressentenClient() {
                         </p>
                       </td>
                       <td style={styles.td}>
-                        {item.locations.map((location) => location.city).join(", ") || "–"}
+                        {item.locations
+                            .map((location) =>
+                            location.radiusKm !== null
+                                ? `${location.city} (Umkreis ${location.radiusKm} km)`
+                                : location.city
+                           )
+                           .join(", ") || "–"}
                       </td>
                       <td style={styles.td}>
-                        {item.propertyTypes.join(", ") || "–"}
+                        {item.propertyTypes.map((type) =>
+                          type === "APARTMENT"
+                            ? "Wohnung"
+                            : type === "HOUSE"
+                              ? "Haus"
+                              : type === "MIXED_USE"
+                                ? "Gemischt genutzt"
+                                : type === "COMMERCIAL"
+                                  ? "Gewerbe"
+                                  : type === "AGRICULTURAL"
+                                    ? "Landwirtschaft"
+                                    : type === "LAND"
+                                      ? "Grundstück"
+                                      : type === "OTHER"
+                                        ? "Sonstige"
+                                        : type
+                        ).join(", ") || "–"}
                       </td>
                       <td style={styles.td}>
                         {item.status === "ACTIVE"
@@ -890,3 +1207,4 @@ const styles: Record<string, CSSProperties> = {
     marginBottom: 20,
   },
 };
+

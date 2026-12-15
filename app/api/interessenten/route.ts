@@ -64,6 +64,22 @@ export async function POST(request: Request) {
       ? body.roles.filter((role: string) => allowedRoles.includes(role))
       : [];
 
+    const allowedPropertyTypes = [
+      "APARTMENT",
+      "HOUSE",
+      "MIXED_USE",
+      "COMMERCIAL",
+      "AGRICULTURAL",
+      "LAND",
+      "OTHER",
+    ];
+
+    const propertyTypes = Array.isArray(body.propertyTypes)
+      ? body.propertyTypes.filter((type: string) =>
+          allowedPropertyTypes.includes(type)
+        )
+      : [];
+
     const profile = await prisma.$transaction(async (tx) => {
       let contactId = body.contactId;
 
@@ -136,6 +152,51 @@ export async function POST(request: Request) {
         data: {
           contactId,
           roles,
+          propertyTypes,
+          locations: {
+            create: Array.isArray(body.searchCities)
+                ? body.searchCities
+                    .filter((city: string) => city.trim())
+                    .map((city: string) => ({
+                    city: city.trim(),
+                    radiusKm: body.searchRadius
+                        ? parseInt(body.searchRadius, 10)
+                        : null,
+                    }))
+                : [],
+                    },
+          criteria: {
+            create: propertyTypes.map((propertyType: string) => {
+              const item = body.searchCriteria?.[propertyType] || {};
+
+              return {
+                propertyType,
+                minPrice: item.minPrice || null,
+                maxPrice: item.maxPrice || null,
+                minLivingArea: item.minLivingArea || null,
+                maxLivingArea: item.maxLivingArea || null,
+                minRooms: item.minRooms || null,
+                maxRooms: item.maxRooms || null,
+                locationType: item.locationType || null,
+                kindergarten: item.kindergarten || "ANY",
+                daycare: item.daycare || "ANY",
+                primarySchool: item.primarySchool || "ANY",
+                secondarySchools: item.secondarySchools || "ANY",
+                garage: item.garage || "ANY",
+                parkingSpace: item.parkingSpace || "ANY",
+                balconyTerrace: item.balconyTerrace || "ANY",
+                barrierFree: item.barrierFree || "ANY",
+                publicTransport: item.publicTransport || "ANY",
+                convenientTraffic: item.convenientTraffic || "ANY",
+                garden: item.garden || "ANY",
+                playground: item.playground || "ANY",
+                leisureActivities: item.leisureActivities || "ANY",
+                doctors: item.doctors || "ANY",
+                pharmacies: item.pharmacies || "ANY",
+                dailyNeeds: item.dailyNeeds || "ANY",
+              };
+            }),
+          },
           status: "ACTIVE",
         },
         include: {
