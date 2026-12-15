@@ -769,7 +769,7 @@ export default function InteressentenClient() {
               <h5 style={styles.sectionHeading}>Ausstattung</h5>
               <div style={{
                 ...styles.formGrid,
-                gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))"
+                gridTemplateColumns: "repeat(3, minmax(0, 1fr))"
               }}>
                 {[
                   { field: "garage", label: "Garage" },
@@ -805,7 +805,7 @@ export default function InteressentenClient() {
               <h5 style={styles.sectionHeading}>Umfeld</h5>
               <div style={{
                 ...styles.formGrid,
-                gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))"
+                gridTemplateColumns: "repeat(3, minmax(0, 1fr))"
               }}>
                 {[
                   { field: "kindergarten", label: "Kindergarten" },
