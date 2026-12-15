@@ -785,13 +785,17 @@ export default function InteressentenClient() {
                 ].map((item) => (
                   <div key={item.field} style={{
                     display: "grid",
-                    gridTemplateColumns: "minmax(90px, 1fr) 120px",
+                    gridTemplateColumns: "minmax(90px, 260px) 120px",
                     alignItems: "center",
                     gap: 12,
                     padding: "8px 0",
                     minWidth: 0
                   }}>
-                    <label style={{ ...styles.fieldLabel, marginBottom: 0 }}>
+                    <label style={{
+                      ...styles.fieldLabel,
+                      marginBottom: 0,
+                      fontSize: 15
+                    }}>
                       {item.label}
                     </label>
                     <select
@@ -834,13 +838,17 @@ export default function InteressentenClient() {
                 ].map((item) => (
                   <div key={item.field} style={{
                     display: "grid",
-                    gridTemplateColumns: "minmax(90px, 1fr) 120px",
+                    gridTemplateColumns: "minmax(90px, 260px) 120px",
                     alignItems: "center",
                     gap: 12,
                     padding: "8px 0",
                     minWidth: 0
                   }}>
-                    <label style={{ ...styles.fieldLabel, marginBottom: 0 }}>
+                    <label style={{
+                      ...styles.fieldLabel,
+                      marginBottom: 0,
+                      fontSize: 15
+                    }}>
                       {item.label}
                     </label>
                     <select
