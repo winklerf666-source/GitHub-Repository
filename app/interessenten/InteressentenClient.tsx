@@ -80,7 +80,8 @@ export default function InteressentenClient() {
     secondarySchools: string;
     garage: string;
     parkingSpace: string;
-    balconyTerrace: string;
+    balcony: string;
+    terrace: string;
     barrierFree: string;
     publicTransport: string;
     convenientTraffic: string;
@@ -140,7 +141,8 @@ export default function InteressentenClient() {
         secondarySchools: "ANY",
         garage: "ANY",
         parkingSpace: "ANY",
-        balconyTerrace: "ANY",
+        balcony: "ANY",
+        terrace: "ANY",
         barrierFree: "ANY",
         publicTransport: "ANY",
         convenientTraffic: "ANY",
@@ -614,7 +616,8 @@ export default function InteressentenClient() {
                   { field: "secondarySchools", label: "Weiterführende Schulen" },
                   { field: "garage", label: "Garage" },
                   { field: "parkingSpace", label: "Stellplatz" },
-                  { field: "balconyTerrace", label: "Balkon / Terrasse" },
+                  { field: "balcony", label: "Balkon" },
+                  { field: "terrace", label: "Terrasse" },
                   { field: "publicTransport", label: "ÖPNV-Anbindung" },
                   { field: "convenientTraffic", label: "Verkehrsgünstige Lage" },
                   { field: "barrierFree", label: "Barrierefrei" },
