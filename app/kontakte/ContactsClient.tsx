@@ -34,9 +34,22 @@ type Contact = {
   postalCode: string;
   city: string;
   employee: string;
-  notes: string;
+  notes: string;  
   searchProfile: {
+    financingChecked: string;
+    financingInquiryWanted: boolean;
+    equityUsed: boolean;
+    equityAmount: string | null;
+    householdSize: number | null;
+    childrenCount: number | null;
+    moveInTime: string | null;
+    notes: string | null;
     propertyTypes: string[];
+    locations: {
+      id: string;
+      city: string;
+      radiusKm: number | null;
+    }[];
     criteria: {
       propertyType: string;
       houseSubType: string | null;
@@ -45,6 +58,24 @@ type Contact = {
       minLivingArea: string | null;
       maxLivingArea: string | null;
       rooms: number[];
+      locationType: string | null;
+      kindergarten: string;
+      daycare: string;
+      primarySchool: string;
+      secondarySchools: string;
+      garage: string;
+      parkingSpace: string;
+      balcony: string;
+      terrace: string;
+      barrierFree: string;
+      publicTransport: string;
+      convenientTraffic: string;
+      garden: string;
+      playground: string;
+      leisureActivities: string;
+      doctors: string;
+      pharmacies: string;
+      dailyNeeds: string;
     }[];
   } | null;
 };
@@ -55,6 +86,7 @@ const employees = [
   "Mitarbeiter 1",
   "Mitarbeiter 2",
 ];
+
 
 const emptyForm = {
   kind: "PERSON" as "PERSON" | "COMPANY",
@@ -74,7 +106,18 @@ const emptyForm = {
   city: "",
   employee: "Nicht zugewiesen",
   notes: "",
+  financingChecked: "PENDING",
+  financingInquiryWanted: false,
+  equityUsed: false,
+  equityAmount: "",
+  householdSize: "",
+  childrenCount: "",
+  moveInTime: "",
+  searchCities: [] as string[],
+  searchRadius: "",
+  propertyTypes: [] as string[],
 };
+
 
 export default function ContactClient() {
   const [contacts, setContacts] = useState<Contact[]>([]);
@@ -86,6 +129,34 @@ export default function ContactClient() {
   const [showForm, setShowForm] = useState(false);
   const [editingContactId, setEditingContactId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
+  const [searchCriteria, setSearchCriteria] = useState<
+    Record<string, {
+      maxPrice: string;
+      minLivingArea: string;
+      maxLivingArea: string;
+      rooms: number[];
+      houseSubType: string;
+      apartmentSubType: string;
+      locationType: string;
+      kindergarten: string;
+      daycare: string;
+      primarySchool: string;
+      secondarySchools: string;
+      garage: string;
+      parkingSpace: string;
+      balcony: string;
+      terrace: string;
+      barrierFree: string;
+      publicTransport: string;
+      convenientTraffic: string;
+      garden: string;
+      playground: string;
+      leisureActivities: string;
+      doctors: string;
+      pharmacies: string;
+      dailyNeeds: string;
+    }>
+  >({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -195,8 +266,9 @@ async function addContact(
       },
       body: JSON.stringify({
         ...form,
+        searchCriteria,
         ...(editingContactId ? { id: editingContactId } : {}),
-       }),
+      }),
     });
 
     const data = await response.json();
@@ -216,6 +288,7 @@ async function addContact(
     );
 
     setForm(emptyForm);
+    setSearchCriteria({});
      setEditingContactId(null);
     setShowForm(false);
   } catch (err) {
@@ -233,26 +306,70 @@ async function addContact(
   setError("");
 
   setForm({
-    kind: contact.kind,
-    firstName: contact.firstName || "",
-    lastName: contact.lastName || "",
-    companyName: contact.companyName || "",
-    legalForm: contact.legalForm || "",
-    salutation: contact.salutation || "",
-    title: contact.title || "",
-    dateOfBirth: contact.dateOfBirth
-      ? contact.dateOfBirth.slice(0, 10)
-      : "",
-    type: contact.type,
-    roles: contact.roles || [],
-    email: contact.email || "",
-    phone: contact.phone || "",
-    street: contact.street || "",
-    postalCode: contact.postalCode || "",
-    city: contact.city || "",
-    employee: contact.employee || "Nicht zugewiesen",
-    notes: contact.notes || "",
+      kind: contact.kind,
+      firstName: contact.firstName || "",
+      lastName: contact.lastName || "",
+      companyName: contact.companyName || "",
+      legalForm: contact.legalForm || "",
+      salutation: contact.salutation || "",
+      title: contact.title || "",
+      dateOfBirth: contact.dateOfBirth
+        ? contact.dateOfBirth.slice(0, 10)
+        : "",
+      type: contact.type,
+      roles: contact.roles || [],
+      email: contact.email || "",
+      phone: contact.phone || "",
+      street: contact.street || "",
+      postalCode: contact.postalCode || "",
+      city: contact.city || "",
+      employee: contact.employee || "Nicht zugewiesen",
+      notes: contact.notes || "",
+      financingChecked: contact.searchProfile?.financingChecked || "PENDING",
+      financingInquiryWanted: contact.searchProfile?.financingInquiryWanted || false,
+      equityUsed: contact.searchProfile?.equityUsed || false,
+      equityAmount: contact.searchProfile?.equityAmount || "",
+      householdSize: contact.searchProfile?.householdSize?.toString() || "",
+      childrenCount: contact.searchProfile?.childrenCount?.toString() || "",
+      moveInTime: contact.searchProfile?.moveInTime || "",
+      searchCities: contact.searchProfile?.locations?.map((location) => location.city) || [],
+      searchRadius: contact.searchProfile?.locations?.[0]?.radiusKm?.toString() || "",
+      propertyTypes: contact.searchProfile?.propertyTypes || [],
   });
+
+  setSearchCriteria(
+    Object.fromEntries(
+      (contact.searchProfile?.criteria ?? []).map((item) => [
+        item.propertyType,
+        {
+          maxPrice: item.maxPrice || "",
+          minLivingArea: item.minLivingArea || "",
+          maxLivingArea: item.maxLivingArea || "",
+          rooms: item.rooms || [],
+          houseSubType: item.houseSubType || "",
+          apartmentSubType: item.apartmentSubType || "",
+          locationType: item.locationType || "",
+          kindergarten: item.kindergarten || "ANY",
+          daycare: item.daycare || "ANY",
+          primarySchool: item.primarySchool || "ANY",
+          secondarySchools: item.secondarySchools || "ANY",
+          garage: item.garage || "ANY",
+          parkingSpace: item.parkingSpace || "ANY",
+          balcony: item.balcony || "ANY",
+          terrace: item.terrace || "ANY",
+          barrierFree: item.barrierFree || "ANY",
+          publicTransport: item.publicTransport || "ANY",
+          convenientTraffic: item.convenientTraffic || "ANY",
+          garden: item.garden || "ANY",
+          playground: item.playground || "ANY",
+          leisureActivities: item.leisureActivities || "ANY",
+          doctors: item.doctors || "ANY",
+          pharmacies: item.pharmacies || "ANY",
+          dailyNeeds: item.dailyNeeds || "ANY",
+        },
+      ])
+    )
+  );
   
    setEditingContactId(contact.id);
    setShowForm(true);

@@ -25,6 +25,7 @@ function formatContact(
       searchProfile: {
         include: {
           criteria: true,
+          locations: true,
         },
       },
     },
@@ -48,20 +49,52 @@ function formatContact(
     city: contact.city ?? "",
     employee: contact.employeeName,
     notes: contact.notes ?? "",
-    searchProfile: contact.searchProfile
-      ? {
-          propertyTypes: contact.searchProfile.propertyTypes,
-          criteria: contact.searchProfile.criteria.map((criterion) => ({
-            propertyType: criterion.propertyType,
-            houseSubType: criterion.houseSubType,
-            apartmentSubType: criterion.apartmentSubType,
-            maxPrice: criterion.maxPrice?.toString() ?? null,
-            minLivingArea: criterion.minLivingArea?.toString() ?? null,
-            maxLivingArea: criterion.maxLivingArea?.toString() ?? null,
-            rooms: criterion.rooms,
-          })),
-        }
-      : null,
+    
+searchProfile: contact.searchProfile
+  ? {
+      financingChecked: contact.searchProfile.financingChecked,
+      financingInquiryWanted: contact.searchProfile.financingInquiryWanted,
+      equityUsed: contact.searchProfile.equityUsed,
+      equityAmount: contact.searchProfile.equityAmount?.toString() ?? null,
+      householdSize: contact.searchProfile.householdSize,
+      childrenCount: contact.searchProfile.childrenCount,
+      moveInTime: contact.searchProfile.moveInTime,
+      notes: contact.searchProfile.notes,
+      propertyTypes: contact.searchProfile.propertyTypes,
+      locations: contact.searchProfile.locations.map((location) => ({
+        id: location.id,
+        city: location.city,
+        radiusKm: location.radiusKm,
+      })),
+      criteria: contact.searchProfile.criteria.map((criterion) => ({
+        propertyType: criterion.propertyType,
+        houseSubType: criterion.houseSubType,
+        apartmentSubType: criterion.apartmentSubType,
+        maxPrice: criterion.maxPrice?.toString() ?? null,
+        minLivingArea: criterion.minLivingArea?.toString() ?? null,
+        maxLivingArea: criterion.maxLivingArea?.toString() ?? null,
+        rooms: criterion.rooms,
+        locationType: criterion.locationType,
+        kindergarten: criterion.kindergarten,
+        daycare: criterion.daycare,
+        primarySchool: criterion.primarySchool,
+        secondarySchools: criterion.secondarySchools,
+        garage: criterion.garage,
+        parkingSpace: criterion.parkingSpace,
+        balcony: criterion.balcony,
+        terrace: criterion.terrace,
+        barrierFree: criterion.barrierFree,
+        publicTransport: criterion.publicTransport,
+        convenientTraffic: criterion.convenientTraffic,
+        garden: criterion.garden,
+        playground: criterion.playground,
+        leisureActivities: criterion.leisureActivities,
+        doctors: criterion.doctors,
+        pharmacies: criterion.pharmacies,
+        dailyNeeds: criterion.dailyNeeds,
+      })),
+    }
+  : null,
     type: typeToDisplay[contact.type],
   };
 }
@@ -83,6 +116,7 @@ export async function GET() {
         searchProfile: {
           include: {
             criteria: true,
+            locations: true,
           },
         },
       },
@@ -132,8 +166,132 @@ export async function POST(request: Request) {
           city: body.city?.trim() || null,
           notes: body.notes?.trim() || null,
           employeeName: body.employee?.trim() || "Nicht zugewiesen",
+
+          searchProfile: {
+            upsert: {
+              create: {
+                financingChecked: body.financingChecked || "PENDING",
+                financingInquiryWanted: body.financingInquiryWanted || false,
+                equityUsed: body.equityUsed || false,
+                equityAmount: body.equityAmount ? Number(body.equityAmount) : null,
+                householdSize: body.householdSize ? Number(body.householdSize) : null,
+                childrenCount: body.childrenCount ? Number(body.childrenCount) : null,
+                moveInTime: body.moveInTime || null,
+                notes: body.notes || null,
+                propertyTypes: body.propertyTypes || [],
+                locations: {
+                  create: (body.searchCities || []).map((city: string) => ({
+                    city,
+                    radiusKm: body.searchRadius ? Number(body.searchRadius) : null,
+                  })),
+                },
+                criteria: {
+                  create: Object.entries(body.searchCriteria || {}).map(
+                    ([propertyType, criterion]: [string, any]) => ({
+                      propertyType: propertyType as any,
+                      maxPrice: criterion.maxPrice ? Number(criterion.maxPrice) : null,
+                      minLivingArea: criterion.minLivingArea ? Number(criterion.minLivingArea) : null,
+                      maxLivingArea: criterion.maxLivingArea ? Number(criterion.maxLivingArea) : null,
+                      rooms: criterion.rooms || [],
+                      houseSubType: criterion.houseSubType || null,
+                      apartmentSubType: criterion.apartmentSubType || null,
+                      locationType: criterion.locationType || null,
+                      kindergarten: criterion.kindergarten || "ANY",
+                      daycare: criterion.daycare || "ANY",
+                      primarySchool: criterion.primarySchool || "ANY",
+                      secondarySchools: criterion.secondarySchools || "ANY",
+                      garage: criterion.garage || "ANY",
+                      parkingSpace: criterion.parkingSpace || "ANY",
+                      balcony: criterion.balcony || "ANY",
+                      terrace: criterion.terrace || "ANY",
+                      barrierFree: criterion.barrierFree || "ANY",
+                      publicTransport: criterion.publicTransport || "ANY",
+                      convenientTraffic: criterion.convenientTraffic || "ANY",
+                      garden: criterion.garden || "ANY",
+                      playground: criterion.playground || "ANY",
+                      leisureActivities: criterion.leisureActivities || "ANY",
+                      doctors: criterion.doctors || "ANY",
+                      pharmacies: criterion.pharmacies || "ANY",
+                      dailyNeeds: criterion.dailyNeeds || "ANY",
+                    })
+                  ),
+                },
+              },
+              update: {
+                financingChecked: body.financingChecked || "PENDING",
+                financingInquiryWanted: body.financingInquiryWanted || false,
+                equityUsed: body.equityUsed || false,
+                equityAmount: body.equityAmount ? Number(body.equityAmount) : null,
+                householdSize: body.householdSize ? Number(body.householdSize) : null,
+                childrenCount: body.childrenCount ? Number(body.childrenCount) : null,
+                moveInTime: body.moveInTime || null,
+                notes: body.notes || null,
+                propertyTypes: body.propertyTypes || [],
+              },
+            },
+          },
         },
       });
+
+      if (body.roles?.some((role: string) =>
+        ["INTERESTED", "INTERESTED_FEMALE", "CAPITAL_INVESTOR", "INVESTOR"].includes(role)
+      )) {
+        await tx.searchProfile.create({
+          data: {
+            contactId: newContact.id,
+            financingChecked: body.financingChecked || "PENDING",
+            financingInquiryWanted: body.financingInquiryWanted || false,
+            equityUsed: body.equityUsed || false,
+            equityAmount: body.equityAmount ? Number(body.equityAmount) : null,
+            householdSize: body.householdSize ? Number(body.householdSize) : null,
+            childrenCount: body.childrenCount ? Number(body.childrenCount) : null,
+            moveInTime: body.moveInTime || null,
+            notes: body.notes || null,
+            propertyTypes: body.propertyTypes || [],
+            locations: {
+              create: (body.searchCities || []).map((city: string) => ({
+                city,
+                radiusKm: body.searchRadius ? Number(body.searchRadius) : null,
+              })),
+            },
+            criteria: {
+              create: Object.entries(body.searchCriteria || {}).map(
+                ([propertyType, criterion]: [string, any]) => ({
+                  propertyType: propertyType as any,
+                  maxPrice: criterion.maxPrice ? Number(criterion.maxPrice) : null,
+                  minLivingArea: criterion.minLivingArea
+                    ? Number(criterion.minLivingArea)
+                    : null,
+                  maxLivingArea: criterion.maxLivingArea
+                    ? Number(criterion.maxLivingArea)
+                    : null,
+                  rooms: criterion.rooms || [],
+                  houseSubType: criterion.houseSubType || null,
+                  apartmentSubType: criterion.apartmentSubType || null,
+                  locationType: criterion.locationType || null,
+                  kindergarten: criterion.kindergarten || "ANY",
+                  daycare: criterion.daycare || "ANY",
+                  primarySchool: criterion.primarySchool || "ANY",
+                  secondarySchools: criterion.secondarySchools || "ANY",
+                  garage: criterion.garage || "ANY",
+                  parkingSpace: criterion.parkingSpace || "ANY",
+                  balcony: criterion.balcony || "ANY",
+                  terrace: criterion.terrace || "ANY",
+                  barrierFree: criterion.barrierFree || "ANY",
+                  publicTransport: criterion.publicTransport || "ANY",
+                  convenientTraffic: criterion.convenientTraffic || "ANY",
+                  garden: criterion.garden || "ANY",
+                  playground: criterion.playground || "ANY",
+                  leisureActivities: criterion.leisureActivities || "ANY",
+                  doctors: criterion.doctors || "ANY",
+                  pharmacies: criterion.pharmacies || "ANY",
+                  dailyNeeds: criterion.dailyNeeds || "ANY",
+                })
+              ),
+            },
+          },
+        });
+      }
 
       return tx.contact.findUniqueOrThrow({
         where: { id: newContact.id },
@@ -141,6 +299,7 @@ export async function POST(request: Request) {
           searchProfile: {
             include: {
               criteria: true,
+              locations: true,
             },
           },
         },
@@ -214,13 +373,14 @@ export async function PATCH(request: Request) {
         notes: body.notes?.trim() || null,
         employeeName: body.employee?.trim() || "Nicht zugewiesen",
       },
+        include: {
+          searchProfile: {
             include: {
-        searchProfile: {
-          include: {
-            criteria: true,
+              criteria: true,
+              locations: true,
+            },
           },
         },
-      },
     });
 
     return NextResponse.json(formatContact(contact));
