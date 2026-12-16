@@ -184,6 +184,7 @@ export default function ContactClient() {
       minLivingArea: string;
       maxLivingArea: string;
       rooms: number[];
+      desiredLocations: string[];
       houseSubType: string;
       apartmentSubType: string;
       locationType: string;
