@@ -54,7 +54,6 @@ export async function GET() {
     
     const contacts = await prisma.contact.findMany({
       orderBy: { createdAt: "desc" },
-      include: { roles: true },
     });
 
     return NextResponse.json(contacts.map(formatContact));
@@ -176,7 +175,6 @@ export async function PATCH(request: Request) {
         notes: body.notes?.trim() || null,
         employeeName: body.employee?.trim() || "Nicht zugewiesen",
       },
-      include: { roles: true },
     });
 
     return NextResponse.json(formatContact(contact));
