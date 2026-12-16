@@ -315,17 +315,17 @@ model SearchLocation {
   @@index([city])
 }
 
-model SearchCriteria {
+ model SearchCriteria {
   id              String       @id @default(cuid())
   searchProfileId String
   propertyType    PropertyType
+  houseSubType     String?
+  apartmentSubType String?
 
-  minPrice        Decimal?     @db.Decimal(12, 2)
-  maxPrice        Decimal?     @db.Decimal(12, 2)
-  minLivingArea   Decimal?     @db.Decimal(10, 2)
-  maxLivingArea   Decimal?     @db.Decimal(10, 2)
-  minRooms        Decimal?     @db.Decimal(4, 1)
-  maxRooms        Decimal?     @db.Decimal(4, 1)
+  maxPrice      Decimal? @db.Decimal(14, 0)
+  minLivingArea Decimal? @db.Decimal(10, 2)
+  maxLivingArea Decimal? @db.Decimal(10, 2)
+  rooms         Int[] @default([])
 
   locationType    String?
   kindergarten             Preference @default(ANY)

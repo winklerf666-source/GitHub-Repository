@@ -39,8 +39,12 @@ type Contact = {
     propertyTypes: string[];
     criteria: {
       propertyType: string;
+      houseSubType: string | null;
+      apartmentSubType: string | null;
       maxPrice: string | null;
-      minRooms: string | null;
+      minLivingArea: string | null;
+      maxLivingArea: string | null;
+      rooms: number[];
     }[];
   } | null;
 };
@@ -145,33 +149,21 @@ const roleOptions = [
       const matchesFilter =
         filter === "Alle" || contact.roles.includes(filter);
 
-      const criteria = contact.searchProfile?.criteria ?? [];
+            const criteria = contact.searchProfile?.criteria ?? [];
 
-      const matchesPropertyType =
-        !propertyTypeFilter ||
-        criteria.some(
-          (item) => item.propertyType === propertyTypeFilter
-        );
-
-      const matchesRooms =
-        !roomsFilter ||
-        criteria.some(
-          (item) =>
-            item.minRooms === null ||
-            Number(item.minRooms) <= Number(roomsFilter)
-        );
-
-      const matchesPrice =
-        !priceFilter ||
-        criteria.some(
-          (item) =>
-            item.maxPrice === null ||
-            Number(item.maxPrice) >= Number(priceFilter)
-        );
-
-      const matchesProperty =
-        (!propertyTypeFilter && !roomsFilter && !priceFilter) ||
-        (matchesPropertyType && matchesRooms && matchesPrice);
+            const matchesProperty =
+              (!propertyTypeFilter && !roomsFilter && !priceFilter) ||
+              criteria.some(
+                (item) =>
+                  (!propertyTypeFilter ||
+                    item.propertyType === propertyTypeFilter) &&
+                  (!roomsFilter ||
+                    item.rooms.length === 0 ||
+                    item.rooms.includes(Number(roomsFilter))) &&
+                  (!priceFilter ||
+                    item.maxPrice === null ||
+                    Number(item.maxPrice) >= Number(priceFilter))
+              );
 
       return (
         matchesSearch &&

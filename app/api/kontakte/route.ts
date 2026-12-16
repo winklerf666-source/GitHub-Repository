@@ -53,8 +53,12 @@ function formatContact(
           propertyTypes: contact.searchProfile.propertyTypes,
           criteria: contact.searchProfile.criteria.map((criterion) => ({
             propertyType: criterion.propertyType,
+            houseSubType: criterion.houseSubType,
+            apartmentSubType: criterion.apartmentSubType,
             maxPrice: criterion.maxPrice?.toString() ?? null,
-            minRooms: criterion.minRooms?.toString() ?? null,
+            minLivingArea: criterion.minLivingArea?.toString() ?? null,
+            maxLivingArea: criterion.maxLivingArea?.toString() ?? null,
+            rooms: criterion.rooms,
           })),
         }
       : null,
