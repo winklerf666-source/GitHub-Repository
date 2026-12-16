@@ -203,6 +203,13 @@ export async function PATCH(request: Request) {
         notes: body.notes?.trim() || null,
         employeeName: body.employee?.trim() || "Nicht zugewiesen",
       },
+            include: {
+        searchProfile: {
+          include: {
+            criteria: true,
+          },
+        },
+      },
     });
 
     return NextResponse.json(formatContact(contact));
