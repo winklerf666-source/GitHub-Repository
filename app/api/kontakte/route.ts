@@ -23,6 +23,8 @@ function formatContact(
   contact: Prisma.ContactGetPayload<{}>
 ) {
   return {
+    id: contact.id,
+    kind: contact.kind,
     roles: contact.roles ?? [],
     firstName: contact.firstName ?? "",
     lastName: contact.lastName ?? "",
@@ -30,6 +32,7 @@ function formatContact(
     legalForm: contact.legalForm ?? "",
     salutation: contact.salutation ?? "",
     title: contact.title ?? "",
+    dateOfBirth: contact.dateOfBirth,
     email: contact.email ?? "",
     phone: contact.phone ?? "",
     street: contact.street ?? "",
