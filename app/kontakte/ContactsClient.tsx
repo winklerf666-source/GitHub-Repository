@@ -355,7 +355,7 @@ async function addContact(
 function updateSearchCriteria(
   propertyType: string,
   field: string,
-  value: string | number[]
+    value: string | number[] | string[]
 ) {
   setSearchCriteria((current) => ({
     ...current,
