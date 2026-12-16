@@ -303,12 +303,20 @@ async function deleteContact(contact: Contact) {
       <section style={styles.stats}>
         <Stat label="Kontakte gesamt" value={contacts.length} />
         <Stat
-          label="Käufer"
-          value={contacts.filter((c) => c.type === "Käufer").length}
+          label="Interessenten"
+          value={contacts.filter((c) =>
+            c.roles.some((role) =>
+              ["INTERESTED", "INTERESTED_FEMALE"].includes(role)
+            )
+          ).length}
         />
         <Stat
-          label="Verkäufer"
-          value={contacts.filter((c) => c.type === "Verkäufer").length}
+          label="Eigentümer"
+          value={contacts.filter((c) =>
+            c.roles.some((role) =>
+              ["OWNER", "OWNER_FEMALE", "HEIR_COMMUNITY", "OWNERS_ASSOCIATION"].includes(role)
+            )
+          ).length}
         />
         <Stat
           label="Nicht zugewiesen"
