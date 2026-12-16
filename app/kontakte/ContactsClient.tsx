@@ -743,8 +743,8 @@ async function deleteContact(contact: Contact) {
                             LAND: "Grundstück",
                             OTHER: "Sonstige",
                           } as Record<string, string>)[criterion.propertyType] || criterion.propertyType}
-                          {criterion.minRooms
-                            ? ` · ${criterion.minRooms} Zi.`
+                          {criterion.rooms?.length
+                            ? ` · ${criterion.rooms.join("/")} Zi.`
                             : ""}
                           {criterion.maxPrice
                             ? ` · bis ${Number(criterion.maxPrice).toLocaleString("de-DE")} €`
