@@ -20,7 +20,15 @@ const typeToDisplay: Record<ContactType, string> = {
 };
 
 function formatContact(
-  contact: Prisma.ContactGetPayload<{}>
+  contact: Prisma.ContactGetPayload<{
+    include: {
+      searchProfile: {
+        include: {
+          criteria: true,
+        },
+      },
+    },
+  }>
 ) {
   return {
     id: contact.id,
@@ -40,6 +48,16 @@ function formatContact(
     city: contact.city ?? "",
     employee: contact.employeeName,
     notes: contact.notes ?? "",
+    searchProfile: contact.searchProfile
+      ? {
+          propertyTypes: contact.searchProfile.propertyTypes,
+          criteria: contact.searchProfile.criteria.map((criterion) => ({
+            propertyType: criterion.propertyType,
+            maxPrice: criterion.maxPrice?.toString() ?? null,
+            minRooms: criterion.minRooms?.toString() ?? null,
+          })),
+        }
+      : null,
     type: typeToDisplay[contact.type],
   };
 }
@@ -57,6 +75,13 @@ export async function GET() {
     
     const contacts = await prisma.contact.findMany({
       orderBy: { createdAt: "desc" },
+      include: {
+        searchProfile: {
+          include: {
+            criteria: true,
+          },
+        },
+      },
     });
 
     return NextResponse.json(contacts.map(formatContact));

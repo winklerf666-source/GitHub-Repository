@@ -35,6 +35,14 @@ type Contact = {
   city: string;
   employee: string;
   notes: string;
+  searchProfile: {
+    propertyTypes: string[];
+    criteria: {
+      propertyType: string;
+      maxPrice: string | null;
+      minRooms: string | null;
+    }[];
+  } | null;
 };
 
 const employees = [
@@ -67,6 +75,9 @@ const emptyForm = {
 export default function ContactClient() {
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [search, setSearch] = useState("");
+  const [propertyTypeFilter, setPropertyTypeFilter] = useState("");
+  const [roomsFilter, setRoomsFilter] = useState("");
+  const [priceFilter, setPriceFilter] = useState("");
   const [filter, setFilter] = useState("Alle");
   const [showForm, setShowForm] = useState(false);
   const [editingContactId, setEditingContactId] = useState<string | null>(null);
@@ -130,12 +141,52 @@ const roleOptions = [
         .toLowerCase();
 
       const matchesSearch = text.includes(search.toLowerCase());
+
       const matchesFilter =
         filter === "Alle" || contact.roles.includes(filter);
 
-      return matchesSearch && matchesFilter;
+      const criteria = contact.searchProfile?.criteria ?? [];
+
+      const matchesPropertyType =
+        !propertyTypeFilter ||
+        criteria.some(
+          (item) => item.propertyType === propertyTypeFilter
+        );
+
+      const matchesRooms =
+        !roomsFilter ||
+        criteria.some(
+          (item) =>
+            item.minRooms === null ||
+            Number(item.minRooms) <= Number(roomsFilter)
+        );
+
+      const matchesPrice =
+        !priceFilter ||
+        criteria.some(
+          (item) =>
+            item.maxPrice === null ||
+            Number(item.maxPrice) >= Number(priceFilter)
+        );
+
+      const matchesProperty =
+        (!propertyTypeFilter && !roomsFilter && !priceFilter) ||
+        (matchesPropertyType && matchesRooms && matchesPrice);
+
+      return (
+        matchesSearch &&
+        matchesFilter &&
+        matchesProperty
+      );
     });
-  }, [contacts, search, filter]);
+  }, [
+    contacts,
+    search,
+    filter,
+    propertyTypeFilter,
+    roomsFilter,
+    priceFilter,
+  ]);
 
 async function addContact(
   event: FormEvent<HTMLFormElement>
@@ -588,7 +639,13 @@ async function deleteContact(contact: Contact) {
   )}
 
       <section style={styles.panel}>
-        <div style={styles.toolbar}>
+        <div style={{
+          ...styles.toolbar,
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          gap: 10
+        }}>
           <input
             placeholder="Name, E-Mail oder Telefonnummer suchen ..."
             value={search}
@@ -605,6 +662,47 @@ async function deleteContact(contact: Contact) {
             {roleOptions.map((role) => (
               <option key={role.value} value={role.value}>
                 {role.label}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={propertyTypeFilter}
+            onChange={(e) => setPropertyTypeFilter(e.target.value)}
+            style={{ ...styles.input, maxWidth: 190 }}
+          >
+            <option value="">Immobilienart</option>
+            <option value="APARTMENT">Wohnung</option>
+            <option value="HOUSE">Haus</option>
+            <option value="MIXED_USE">Wohn- und Geschäftshaus</option>
+            <option value="COMMERCIAL">Gewerbe</option>
+            <option value="AGRICULTURAL">Landwirtschaft</option>
+            <option value="LAND">Grundstück</option>
+            <option value="OTHER">Sonstige</option>
+          </select>
+
+          <select
+            value={roomsFilter}
+            onChange={(e) => setRoomsFilter(e.target.value)}
+            style={{ ...styles.input, maxWidth: 140 }}
+          >
+            <option value="">Zimmeranzahl</option>
+            {Array.from({ length: 11 }, (_, i) => (i + 2) / 2).map((rooms) => (
+              <option key={rooms} value={String(rooms)}>
+                {rooms} Zimmer
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={priceFilter}
+            onChange={(e) => setPriceFilter(e.target.value)}
+            style={{ ...styles.input, maxWidth: 160 }}
+          >
+            <option value="">Kaufpreis bis</option>
+            {[100000, 150000, 200000, 250000, 300000, 350000, 400000, 450000, 500000, 600000, 750000, 1000000].map((price) => (
+              <option key={price} value={String(price)}>
+                {price.toLocaleString("de-DE")} €
               </option>
             ))}
           </select>
@@ -639,6 +737,28 @@ async function deleteContact(contact: Contact) {
                           ? contact.companyName
                           : `${contact.salutation ? contact.salutation + " " : ""}${contact.title ? contact.title + " " : ""}${contact.firstName} ${contact.lastName}`}
                       </strong>
+                      {contact.searchProfile?.criteria.map((criterion, index) => (
+                        <div
+                          key={index}
+                          style={{ ...styles.muted, marginTop: 4 }}
+                        >
+                          {({
+                            APARTMENT: "Wohnung",
+                            HOUSE: "Haus",
+                            MIXED_USE: "Wohn- und Geschäftshaus",
+                            COMMERCIAL: "Gewerbe",
+                            AGRICULTURAL: "Landwirtschaft",
+                            LAND: "Grundstück",
+                            OTHER: "Sonstige",
+                          } as Record<string, string>)[criterion.propertyType] || criterion.propertyType}
+                          {criterion.minRooms
+                            ? ` · ${criterion.minRooms} Zi.`
+                            : ""}
+                          {criterion.maxPrice
+                            ? ` · bis ${Number(criterion.maxPrice).toLocaleString("de-DE")} €`
+                            : ""}
+                        </div>
+                      ))}
                     </td>
 
                     <td style={styles.td}>
