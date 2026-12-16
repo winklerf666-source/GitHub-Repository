@@ -4,10 +4,16 @@ import { useEffect, useMemo, useState } from "react";
 import type { FormEvent, ReactNode, CSSProperties } from "react";
 
 type ContactType =
-  | "Käufer"
-  | "Verkäufer"
+  | "Interessent"
+  | "Interessentin"
+  | "Eigentümer"
+  | "Eigentümerin"
+  | "Erbengemeinschaft"
+  | "Eigentümergemeinschaft"
   | "Vermieter"
   | "Mieter"
+  | "Kapitalanleger"
+  | "Investor"
   | "Sonstige";
 
 type Contact = {
@@ -21,6 +27,7 @@ type Contact = {
   title: string;
   dateOfBirth: string | null;
   type: ContactType;
+  roles: string[];
   email: string;
   phone: string;
   street: string;
@@ -47,6 +54,7 @@ const emptyForm = {
   title: "",
   dateOfBirth: "",
   type: "Käufer" as ContactType,
+  roles: [] as string[],
   email: "",
   phone: "",
   street: "",
@@ -91,13 +99,19 @@ export default function ContactClient() {
     loadContacts();
   }, []);
 
-  const types: ContactType[] = [
-    "Käufer",
-    "Verkäufer",
-    "Vermieter",
-    "Mieter",
-    "Sonstige",
-  ];
+const roleOptions = [
+  { value: "INTERESTED", label: "Interessent" },
+  { value: "INTERESTED_FEMALE", label: "Interessentin" },
+  { value: "OWNER", label: "Eigentümer" },
+  { value: "OWNER_FEMALE", label: "Eigentümerin" },
+  { value: "HEIR_COMMUNITY", label: "Erbengemeinschaft" },
+  { value: "OWNERS_ASSOCIATION", label: "Eigentümergemeinschaft" },
+  { value: "LANDLORD", label: "Vermieter" },
+  { value: "TENANT", label: "Mieter" },
+  { value: "CAPITAL_INVESTOR", label: "Kapitalanleger" },
+  { value: "INVESTOR", label: "Investor" },
+  { value: "OTHER", label: "Sonstige" },
+];
   
   const filteredContacts = useMemo(() => {
     return contacts.filter((contact) => {
@@ -187,6 +201,7 @@ async function addContact(
       ? contact.dateOfBirth.slice(0, 10)
       : "",
     type: contact.type,
+    roles: contact.roles || [],
     email: contact.email || "",
     phone: contact.phone || "",
     street: contact.street || "",
@@ -419,22 +434,40 @@ async function deleteContact(contact: Contact) {
             </Field>            
           </>
         )}
-
-        <Field label="Kontaktart">
-          <select
-            value={form.type}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                type: e.target.value as ContactType,
-              })
-            }
-            style={styles.input}
-          >
-            {types.map((type) => (
-              <option key={type}>{type}</option>
+        
+        <Field label="Kontaktrollen">
+          <div style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+            gap: "12px",
+          }}>
+            {roleOptions.map((role) => (
+              <label
+                key={role.value}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "9px",
+                  fontSize: "15px",
+                  cursor: "pointer",
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={form.roles.includes(role.value)}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      roles: e.target.checked
+                        ? [...form.roles, role.value]
+                        : form.roles.filter((item) => item !== role.value),
+                    })
+                  }
+                />
+                {role.label}
+              </label>
             ))}
-          </select>
+          </div>
         </Field>
 
         <Field label="E-Mail">
@@ -603,7 +636,11 @@ async function deleteContact(contact: Contact) {
                         {contact.kind === "COMPANY" ? "Unternehmen" : "Privatperson"}
                       </span>
                       <div style={styles.muted}>
-                        {contact.type}
+                        {contact.roles
+                          .map((role) =>
+                            roleOptions.find((option) => option.value === role)?.label || role
+                          )
+                          .join(", ")}
                       </div>
                     </td>
 

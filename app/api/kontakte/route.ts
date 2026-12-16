@@ -19,9 +19,11 @@ const typeToDisplay: Record<ContactType, string> = {
   OTHER: "Sonstige",
 };
 
-function formatContact(contact: Prisma.ContactGetPayload<{}>) {
+function formatContact(
+  contact: Prisma.ContactGetPayload<{}>
+) {
   return {
-    ...contact,
+    roles: contact.roles ?? [],
     firstName: contact.firstName ?? "",
     lastName: contact.lastName ?? "",
     companyName: contact.companyName ?? "",
@@ -52,6 +54,7 @@ export async function GET() {
     
     const contacts = await prisma.contact.findMany({
       orderBy: { createdAt: "desc" },
+      include: { roles: true },
     });
 
     return NextResponse.json(contacts.map(formatContact));
@@ -90,7 +93,8 @@ export async function POST(request: Request) {
           title: body.title?.trim() || null,
           dateOfBirth: body.dateOfBirth ? new Date(body.dateOfBirth) : null,
           type: typeToDatabase[body.type],
-          email: body.email?.trim() || null,
+          roles: body.roles || [],
+          email: body.email?.trim() || null,          
           phone: body.phone?.trim() || null,
           street: body.street?.trim() || null,
           postalCode: body.postalCode?.trim() || null,
@@ -103,6 +107,76 @@ export async function POST(request: Request) {
       return tx.contact.findUniqueOrThrow({
         where: { id: newContact.id },
       });
+    });
+
+    return NextResponse.json(formatContact(contact));
+  } catch (error) {
+    console.error("Fehler beim Bearbeiten des Kontakts:", error);
+
+    return NextResponse.json(
+      { error: "Kontakt konnte nicht bearbeitet werden." },
+      { status: 500 }
+    );
+  }
+}
+
+export async function PATCH(request: Request) {
+  try {
+    const user = await getCurrentUser();
+
+    if (!user) {
+      return NextResponse.json(
+        { error: "Bitte zuerst anmelden." },
+        { status: 401 }
+      );
+    }
+
+    const body = await request.json();
+
+    if (!body.id) {
+      return NextResponse.json(
+        { error: "Kontakt-ID fehlt." },
+        { status: 400 }
+      );
+    }
+
+    const existingContact = await prisma.contact.findUnique({
+      where: { id: body.id },
+    });
+
+    if (!existingContact) {
+      return NextResponse.json(
+        { error: "Kontakt wurde nicht gefunden." },
+        { status: 404 }
+      );
+    }
+
+    const kind = body.kind === "COMPANY" ? "COMPANY" : "PERSON";
+
+    const contact = await prisma.contact.update({
+      where: { id: body.id },
+      data: {
+        kind,
+        firstName: kind === "PERSON" ? body.firstName.trim() : null,
+        lastName: kind === "PERSON" ? body.lastName.trim() : null,
+        companyName: kind === "COMPANY" ? body.companyName.trim() : null,
+        legalForm: body.legalForm?.trim() || null,
+        salutation: body.salutation?.trim() || null,
+        title: body.title?.trim() || null,
+        dateOfBirth: body.dateOfBirth
+          ? new Date(body.dateOfBirth)
+          : null,
+        type: typeToDatabase[body.type],
+        roles: body.roles || [],
+        email: body.email?.trim() || null,
+        phone: body.phone?.trim() || null,
+        street: body.street?.trim() || null,
+        postalCode: body.postalCode?.trim() || null,
+        city: body.city?.trim() || null,
+        notes: body.notes?.trim() || null,
+        employeeName: body.employee?.trim() || "Nicht zugewiesen",
+      },
+      include: { roles: true },
     });
 
     return NextResponse.json(formatContact(contact));

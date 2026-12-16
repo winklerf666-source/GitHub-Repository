@@ -21,6 +21,20 @@ enum ContactType {
   OTHER
 }
 
+enum ContactRole {
+  INTERESTED
+  INTERESTED_FEMALE
+  OWNER
+  OWNER_FEMALE
+  HEIR_COMMUNITY
+  OWNERS_ASSOCIATION
+  CAPITAL_INVESTOR
+  INVESTOR
+  LANDLORD
+  TENANT
+  OTHER
+}
+
 enum ContactKind {
   PERSON
   COMPANY
@@ -92,6 +106,7 @@ model Employee {
   properties  Property[]
   searchProfiles SearchProfile[]
   prospectActivities ProspectActivity[]
+  roles ContactRole[] @default([])
   propertyInterestActivities PropertyInterestActivity[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -136,6 +151,7 @@ model Contact {
   propertyInterests PropertyInterest[]
   searchProfile SearchProfile?
   prospectActivities ProspectActivity[]
+  roles ContactRole[] @default([])
 
   @@index([lastName, firstName])
   @@index([companyName])
