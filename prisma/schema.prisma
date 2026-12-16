@@ -326,6 +326,7 @@ model SearchLocation {
   minLivingArea Decimal? @db.Decimal(10, 2)
   maxLivingArea Decimal? @db.Decimal(10, 2)
   rooms         Int[] @default([])
+  desiredLocations String[] @default([])
 
   locationType    String?
   kindergarten             Preference @default(ANY)

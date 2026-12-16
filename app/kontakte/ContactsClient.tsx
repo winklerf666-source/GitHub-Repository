@@ -58,6 +58,7 @@ type Contact = {
       minLivingArea: string | null;
       maxLivingArea: string | null;
       rooms: number[];
+      desiredLocations: string[];
       locationType: string | null;
       kindergarten: string;
       daycare: string;
@@ -87,6 +88,55 @@ const employees = [
   "Mitarbeiter 2",
 ];
 
+const apartmentSubTypes = [
+  "Eigentumswohnung",
+  "Etagenwohnung",
+  "Dachgeschosswohnung",
+  "Erdgeschosswohnung",
+  "Maisonettewohnung",
+  "Penthousewohnung",
+  "Loftwohnung",
+  "Souterrainwohnung",
+  "Terrassenwohnung",
+  "Gartenwohnung",
+  "Einliegerwohnung",
+  "Apartment",
+  "Mikroapartment",
+  "Studentenwohnung",
+  "Seniorenwohnung",
+  "Ferienwohnung",
+  "Serviced Apartment",
+  "Luxuswohnung",
+  "Sozialwohnung",
+  "Wohngemeinschaft (WG)",
+  "Barrierefreie Wohnung",
+];
+
+const houseSubTypes = [
+  "Einfamilienhaus",
+  "Zweifamilienhaus",
+  "Mehrfamilienhaus",
+  "Doppelhaushälfte",
+  "Reihenendhaus",
+  "Reihenmittelhaus",
+  "Reihenhaus",
+  "Bungalow",
+  "Villa",
+  "Landhaus",
+  "Bauernhaus",
+  "Fachwerkhaus",
+  "Stadthaus",
+  "Architektenhaus",
+  "Passivhaus",
+  "Niedrigenergiehaus",
+  "Ferienhaus",
+  "Wochenendhaus",
+  "Chalet",
+  "Mehrgenerationenhaus",
+  "Resthof",
+  "Schwedenhaus",
+  "Tiny House",
+];
 
 const emptyForm = {
   kind: "PERSON" as "PERSON" | "COMPANY",
@@ -117,7 +167,6 @@ const emptyForm = {
   searchRadius: "",
   propertyTypes: [] as string[],
 };
-
 
 export default function ContactClient() {
   const [contacts, setContacts] = useState<Contact[]>([]);
@@ -302,6 +351,45 @@ async function addContact(
   }
 }
 
+function updateSearchCriteria(
+  propertyType: string,
+  field: string,
+  value: string | number[]
+) {
+  setSearchCriteria((current) => ({
+    ...current,
+    [propertyType]: {
+      maxPrice: "",
+      minLivingArea: "",
+      maxLivingArea: "",
+      rooms: [],
+      desiredLocations: [],
+      houseSubType: "",
+      apartmentSubType: "",
+      locationType: "",
+      kindergarten: "ANY",
+      daycare: "ANY",
+      primarySchool: "ANY",
+      secondarySchools: "ANY",
+      garage: "ANY",
+      parkingSpace: "ANY",
+      balcony: "ANY",
+      terrace: "ANY",
+      barrierFree: "ANY",
+      publicTransport: "ANY",
+      convenientTraffic: "ANY",
+      garden: "ANY",
+      playground: "ANY",
+      leisureActivities: "ANY",
+      doctors: "ANY",
+      pharmacies: "ANY",
+      dailyNeeds: "ANY",
+      ...current[propertyType],
+      [field]: value,
+    },
+  }));
+}
+
   function startEdit(contact: Contact) {
   setError("");
 
@@ -346,6 +434,7 @@ async function addContact(
           minLivingArea: item.minLivingArea || "",
           maxLivingArea: item.maxLivingArea || "",
           rooms: item.rooms || [],
+          desiredLocations: item.desiredLocations || [],
           houseSubType: item.houseSubType || "",
           apartmentSubType: item.apartmentSubType || "",
           locationType: item.locationType || "",
@@ -638,6 +727,380 @@ async function deleteContact(contact: Contact) {
           </div>
         </Field>
 
+        {form.roles.some((role) =>
+          ["INTERESTED", "INTERESTED_FEMALE", "CAPITAL_INVESTOR", "INVESTOR"].includes(role)
+        ) && (
+          <>
+            <h3 style={styles.sectionHeading}>Suchprofil</h3>
+
+            <Field label="Gesuchte Immobilienarten">
+              <div style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+                gap: "12px",
+              }}>
+                {[
+                  { value: "APARTMENT", label: "Wohnung" },
+                  { value: "HOUSE", label: "Haus" },
+                  { value: "MIXED_USE", label: "Gemischt genutzte Immobilie" },
+                  { value: "COMMERCIAL", label: "Gewerbeimmobilie" },
+                  { value: "AGRICULTURAL", label: "Landwirtschaftliche Immobilie" },
+                  { value: "LAND", label: "Grundstück" },
+                  { value: "OTHER", label: "Sonstige" },
+                ].map((item) => (
+                  <label key={item.value} style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "9px",
+                    fontSize: "15px",
+                    cursor: "pointer",
+                  }}>
+                    <input
+                      type="checkbox"
+                      checked={form.propertyTypes.includes(item.value)}
+                      onChange={(e) =>
+                        setForm({
+                          ...form,
+                          propertyTypes: e.target.checked
+                            ? [...form.propertyTypes, item.value]
+                            : form.propertyTypes.filter((value) => value !== item.value),
+                        })
+                      }
+                    />
+                    {item.label}
+                  </label>
+                ))}
+              </div>
+            </Field>
+            {form.propertyTypes.map((propertyType) => (
+              <div key={propertyType} style={{
+                gridColumn: "1 / -1",
+                border: "1px solid #ddd",
+                borderRadius: "10px",
+                padding: "16px",
+                marginTop: "12px",
+              }}>
+                <h4 style={styles.sectionHeading}>
+                  {propertyType === "APARTMENT" ? "Wohnung" :
+                  propertyType === "HOUSE" ? "Haus" :
+                  propertyType === "MIXED_USE" ? "Gemischt genutzte Immobilie" :
+                  propertyType === "COMMERCIAL" ? "Gewerbeimmobilie" :
+                  propertyType === "AGRICULTURAL" ? "Landwirtschaftliche Immobilie" :
+                  propertyType === "LAND" ? "Grundstück" : "Sonstige"}
+                </h4>
+
+                <div style={styles.formGrid}>
+                  <Field label="Kaufpreis bis (€)">
+                    <select
+                      value={searchCriteria[propertyType]?.maxPrice || ""}
+                      onChange={(e) =>
+                        updateSearchCriteria(propertyType, "maxPrice", e.target.value)
+                      }
+                      style={styles.input}
+                    >
+                      <option value="">Keine Preisgrenze</option>
+                      {Array.from({ length: 200 }, (_, i) => (i + 1) * 50000).map((price) => (
+                        <option key={price} value={String(price)}>
+                          {price.toLocaleString("de-DE")} €
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+
+                  {propertyType === "APARTMENT" && (
+                    <Field label="Wohnungstyp">
+                      <select
+                        value={searchCriteria[propertyType]?.apartmentSubType || ""}
+                        onChange={(e) =>
+                          updateSearchCriteria(
+                            propertyType,
+                            "apartmentSubType",
+                            e.target.value
+                          )
+                        }
+                        style={styles.input}
+                      >
+                        <option value="">Alle Wohnungstypen</option>
+                        {apartmentSubTypes.map((subType) => (
+                          <option key={subType} value={subType}>
+                            {subType}
+                          </option>
+                        ))}
+                      </select>
+                    </Field>
+                  )}
+
+                  {propertyType === "HOUSE" && (
+                    <Field label="Haustyp">
+                      <select
+                        value={searchCriteria[propertyType]?.houseSubType || ""}
+                        onChange={(e) =>
+                          updateSearchCriteria(
+                            propertyType,
+                            "houseSubType",
+                            e.target.value
+                          )
+                        }
+                        style={styles.input}
+                      >
+                        <option value="">Alle Haustypen</option>
+                        {houseSubTypes.map((subType) => (
+                          <option key={subType} value={subType}>
+                            {subType}
+                          </option>
+                        ))}
+                      </select>
+                    </Field>
+                  )}
+               
+                  <Field label="Wohnfläche von (m²)">
+                    <input
+                      type="number"
+                      min="0"
+                      value={searchCriteria[propertyType]?.minLivingArea || ""}
+                      onChange={(e) =>
+                        updateSearchCriteria(propertyType, "minLivingArea", e.target.value)
+                      }
+                      style={styles.input}
+                    />
+                  </Field>
+
+                  <Field label="Wohnfläche bis (m²)">
+                    <input
+                      type="number"
+                      min="0"
+                      value={searchCriteria[propertyType]?.maxLivingArea || ""}
+                      onChange={(e) =>
+                        updateSearchCriteria(propertyType, "maxLivingArea", e.target.value)
+                      }
+                      style={styles.input}
+                    />
+                  </Field>
+
+                  <Field label="Bevorzugte Wohnlage">
+                    <div style={{
+                      display: "grid",
+                      gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+                      gap: "10px",
+                    }}>
+                      {[
+                        "Innenstadt",
+                        "Zentrumsnah",
+                        "Stadtrand",
+                        "Wohngebiet",
+                        "Ruhige Wohnlage",
+                        "Ländlich",
+                        "Ortsrand",
+                        "Alleinlage",
+                        "Am See",
+                        "Am Wasser",
+                        "Berglage",
+                        "Beliebig",
+                      ].map((location) => (
+                        <label key={location} style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "8px",
+                        }}>
+                          <input
+                            type="checkbox"
+                            checked={(searchCriteria[propertyType]?.desiredLocations || []).includes(location)}
+                            onChange={(e) => {
+                              const current = searchCriteria[propertyType]?.desiredLocations || [];
+                              updateSearchCriteria(
+                                propertyType,
+                                "desiredLocations",
+                                e.target.checked
+                                  ? [...current, location]
+                                  : current.filter((item) => item !== location)
+                              );
+                            }}
+                          />
+                          {location}
+                        </label>
+                      ))}
+                    </div>
+                  </Field>
+
+                  <Field label="Zimmeranzahl (Mehrfachauswahl)">
+                    <select
+                      multiple
+                      size={5}
+                      value={(searchCriteria[propertyType]?.rooms || []).map(String)}
+                      onChange={(e) =>
+                        updateSearchCriteria(
+                          propertyType,
+                          "rooms",
+                          Array.from(e.target.selectedOptions, (option) => Number(option.value))
+                        )
+                      }
+                      style={styles.input}
+                    >
+                      {Array.from({ length: 50 }, (_, i) => i + 1).map((rooms) => (
+                        <option key={rooms} value={rooms}>
+                          {rooms} Zimmer
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                </div>
+              </div>
+            ))}
+          </>
+        )}
+
+        <Field label="Suchorte">
+          <input
+            type="text"
+            placeholder="Ort eingeben und Enter drücken"
+            style={styles.input}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                const city = e.currentTarget.value.trim();
+                if (city && !form.searchCities.includes(city)) {
+                  setForm({
+                    ...form,
+                    searchCities: [...form.searchCities, city],
+                  });
+                }
+                e.currentTarget.value = "";
+              }
+            }}
+          />
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginTop: "10px" }}>
+            {form.searchCities.map((city) => (
+              <button
+                key={city}
+                type="button"
+                onClick={() =>
+                  setForm({
+                    ...form,
+                    searchCities: form.searchCities.filter((item) => item !== city),
+                  })
+                }
+                style={styles.buttonSecondary}
+              >
+                {city} ×
+              </button>
+            ))}
+          </div>
+        </Field>
+
+        <Field label="Suchradius">
+          <select
+            value={form.searchRadius}
+            onChange={(e) => setForm({ ...form, searchRadius: e.target.value })}
+            style={styles.input}
+          >
+            <option value="">Kein Umkreis</option>
+            {[5, 10, 15, 20, 25, 30, 40, 50, 75, 100].map((km) => (
+              <option key={km} value={km}>{km} km</option>
+            ))}
+          </select>
+        </Field>
+
+        <Field label="Finanzierung geprüft">
+          <select
+            value={form.financingChecked}
+            onChange={(e) =>
+              setForm({ ...form, financingChecked: e.target.value })
+            }
+            style={styles.input}
+          >
+            <option value="PENDING">Noch nicht geprüft</option>
+            <option value="YES">Ja</option>
+            <option value="NO">Nein</option>
+          </select>
+        </Field>
+
+        <Field label="Finanzierungsberatung gewünscht">
+          <select
+            value={form.financingInquiryWanted ? "YES" : "NO"}
+            onChange={(e) =>
+              setForm({
+                ...form,
+                financingInquiryWanted: e.target.value === "YES",
+              })
+            }
+            style={styles.input}
+          >
+            <option value="YES">Ja</option>
+            <option value="NO">Nein</option>
+          </select>
+        </Field>
+
+        <Field label="Eigenkapital vorhanden">
+          <select
+            value={form.equityUsed ? "YES" : "NO"}
+            onChange={(e) =>
+              setForm({ ...form, equityUsed: e.target.value === "YES" })
+            }
+            style={styles.input}
+          >
+            <option value="YES">Ja</option>
+            <option value="NO">Nein</option>
+          </select>
+        </Field>
+
+        {form.equityUsed && (
+          <Field label="Eigenkapital in €">
+            <input
+              type="number"
+              min="0"
+              step="1000"
+              value={form.equityAmount}
+              onChange={(e) =>
+                setForm({ ...form, equityAmount: e.target.value })
+              }
+              style={styles.input}
+            />
+          </Field>
+        )}
+
+        <Field label="Haushaltsgröße">
+          <input
+            type="number"
+            min="1"
+            step="1"
+            value={form.householdSize}
+            onChange={(e) =>
+              setForm({ ...form, householdSize: e.target.value })
+            }
+            style={styles.input}
+          />
+        </Field>
+
+        <Field label="Anzahl Kinder">
+          <input
+            type="number"
+            min="0"
+            step="1"
+            value={form.childrenCount}
+            onChange={(e) =>
+              setForm({ ...form, childrenCount: e.target.value })
+            }
+            style={styles.input}
+          />
+        </Field>
+
+        <Field label="Gewünschter Einzugstermin">
+          <select
+            value={form.moveInTime}
+            onChange={(e) =>
+              setForm({ ...form, moveInTime: e.target.value })
+            }
+            style={styles.input}
+          >
+            <option value="">Bitte auswählen</option>
+            <option value="IMMEDIATELY">Sofort</option>
+            <option value="WITHIN_3_MONTHS">Innerhalb 3 Monate</option>
+            <option value="WITHIN_6_MONTHS">Innerhalb 6 Monate</option>
+            <option value="LATER">Später</option>
+            <option value="FLEXIBLE">Flexibel</option>
+          </select>
+        </Field>
+
         <Field label="E-Mail">
           <input
             type="email"
@@ -894,7 +1357,11 @@ async function deleteContact(contact: Contact) {
                     </td>
 
                     <td style={styles.td}>
-                      {contact.employee}
+                      {contact.employee || "–"}
+                    </td>
+
+                    <td style={styles.td}>
+                      {contact.employee || "–"}
                     </td>
 
                     <td style={styles.td}>

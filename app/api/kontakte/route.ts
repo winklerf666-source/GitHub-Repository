@@ -74,6 +74,7 @@ searchProfile: contact.searchProfile
         minLivingArea: criterion.minLivingArea?.toString() ?? null,
         maxLivingArea: criterion.maxLivingArea?.toString() ?? null,
         rooms: criterion.rooms,
+        desiredLocations: criterion.desiredLocations,
         locationType: criterion.locationType,
         kindergarten: criterion.kindergarten,
         daycare: criterion.daycare,
@@ -202,6 +203,7 @@ export async function POST(request: Request) {
                     ? Number(criterion.maxLivingArea)
                     : null,
                   rooms: criterion.rooms || [],
+                  desiredLocations: criterion.desiredLocations || [],
                   houseSubType: criterion.houseSubType || null,
                   apartmentSubType: criterion.apartmentSubType || null,
                   locationType: criterion.locationType || null,
