@@ -131,12 +131,12 @@ const roleOptions = [
 
       const matchesSearch = text.includes(search.toLowerCase());
       const matchesFilter =
-        filter === "Alle" || contact.type === filter;
+        filter === "Alle" || contact.roles.includes(filter);
 
       return matchesSearch && matchesFilter;
     });
   }, [contacts, search, filter]);
-  
+
 async function addContact(
   event: FormEvent<HTMLFormElement>
 ) {
@@ -602,8 +602,10 @@ async function deleteContact(contact: Contact) {
             style={{ ...styles.input, maxWidth: 190 }}
           >
             <option>Alle</option>
-            {types.map((type) => (
-              <option key={type}>{type}</option>
+            {roleOptions.map((role) => (
+              <option key={role.value} value={role.value}>
+                {role.label}
+              </option>
             ))}
           </select>
         </div>
