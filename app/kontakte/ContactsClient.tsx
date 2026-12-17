@@ -1275,7 +1275,7 @@ async function deleteContact(contact: Contact) {
                   />
                 </Field>
 
-                <Field label="Körperliche Einschränkungen vorhanden?">
+                <Field label="Körperliche Einschränkungen">
                   <select
                     value={form.physicalLimitations ? "YES" : "NO"}
                     onChange={(e) =>
