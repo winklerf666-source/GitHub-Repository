@@ -692,47 +692,60 @@ async function deleteContact(contact: Contact) {
             </Field>            
           </>
         )}
-       
+               
           <Field label="Kundenstatus">
-            <div style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-              columnGap: "20px",
-              rowGap: "14px",
-              width: "100%",
-            }}>
-              {roleOptions.map((role) => (
-                <label
-                  key={role.value}
-                  style={{
+            <details style={{ position: "relative" }}>
+              <summary style={{
+                ...styles.input,
+                cursor: "pointer",
+                listStyle: "none",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+              }}>
+                <span>
+                  {form.roles.length > 0
+                    ? `${form.roles.length} ausgewählt`
+                    : "Kundenstatus auswählen"}
+                </span>
+                <span>▾</span>
+              </summary>
+
+              <div style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+                gap: "12px",
+                padding: "14px",
+                border: "1px solid #ddd",
+                borderRadius: "8px",
+                marginTop: "5px",
+                background: "#fff",
+              }}>
+                {roleOptions.map((role) => (
+                  <label key={role.value} style={{
                     display: "flex",
-                    alignItems: "flex-start",
+                    alignItems: "center",
                     gap: "9px",
                     fontSize: "15px",
-                    lineHeight: "1.4",
                     cursor: "pointer",
-                    minWidth: 0,
-                  }}
-                >
-                  <input
-                    type="checkbox"
-                    checked={form.roles.includes(role.value)}
-                    onChange={(e) =>
-                      setForm({
-                        ...form,
-                        roles: e.target.checked
-                          ? [...form.roles, role.value]
-                          : form.roles.filter((item) => item !== role.value),
-                      })
-                    }
-                    style={{ flexShrink: 0, marginTop: "3px" }}
-                  />
-                  <span style={{ minWidth: 0, overflowWrap: "break-word" }}>
+                  }}>
+                    <input
+                      type="checkbox"
+                      checked={form.roles.includes(role.value)}
+                      onChange={(e) =>
+                        setForm({
+                          ...form,
+                          roles: e.target.checked
+                            ? [...form.roles, role.value]
+                            : form.roles.filter((item) => item !== role.value),
+                        })
+                      }
+                    />
                     {role.label}
-                  </span>
-                </label>
-              ))}
-            </div>
+                  </label>
+                ))}
+              </div>
+            </details>
           </Field>
 
         {form.roles.some((role) =>
@@ -740,56 +753,74 @@ async function deleteContact(contact: Contact) {
         ) && (
           <>
             <h3 style={styles.sectionHeading}>Suchprofil</h3>
-            
-          <Field label="Immobilie">
-            <div style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-              columnGap: "20px",
-              rowGap: "14px",
-              width: "100%",
-            }}>
-              {[
-                { value: "APARTMENT", label: "Wohnung" },
-                { value: "HOUSE", label: "Haus" },
-                { value: "MIXED_USE", label: "Gemischt genutzte Immobilie" },
-                { value: "COMMERCIAL", label: "Gewerbeimmobilie" },
-                { value: "AGRICULTURAL", label: "Landwirtschaftliche Immobilie" },
-                { value: "LAND", label: "Grundstück" },
-                { value: "OTHER", label: "Sonstige" },
-              ].map((item) => (
-                <label
-                  key={item.value}
-                  style={{
-                    display: "flex",
-                    alignItems: "flex-start",
-                    gap: "9px",
-                    fontSize: "15px",
-                    lineHeight: "1.4",
-                    cursor: "pointer",
-                    minWidth: 0,
-                  }}
-                >
-                  <input
-                    type="checkbox"
-                    checked={form.propertyTypes.includes(item.value)}
-                    onChange={(e) =>
-                      setForm({
-                        ...form,
-                        propertyTypes: e.target.checked
-                          ? [...form.propertyTypes, item.value]
-                          : form.propertyTypes.filter((value) => value !== item.value),
-                      })
-                    }
-                    style={{ flexShrink: 0, marginTop: "3px" }}
-                  />
-                  <span style={{ minWidth: 0, overflowWrap: "break-word" }}>
-                    {item.label}
+           
+            <Field label="Immobilie">
+              <details style={{ position: "relative" }}>
+                <summary style={{
+                  ...styles.input,
+                  cursor: "pointer",
+                  listStyle: "none",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                }}>
+                  <span>
+                    {form.propertyTypes.length > 0
+                      ? `${form.propertyTypes.length} ausgewählt`
+                      : "Immobilie auswählen"}
                   </span>
-                </label>
-              ))}
-            </div>
-          </Field>
+                  <span>▾</span>
+                </summary>
+
+                <div style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+                  gap: "12px",
+                  padding: "14px",
+                  border: "1px solid #ddd",
+                  borderRadius: "8px",
+                  marginTop: "5px",
+                  background: "#fff",
+                }}>
+                  {[
+                    { value: "APARTMENT", label: "Wohnung" },
+                    { value: "HOUSE", label: "Haus" },
+                    { value: "MIXED_USE", label: "Gemischt genutzte Immobilie" },
+                    { value: "COMMERCIAL", label: "Gewerbeimmobilie" },
+                    { value: "AGRICULTURAL", label: "Landwirtschaftliche Immobilie" },
+                    { value: "LAND", label: "Grundstück" },
+                    { value: "OTHER", label: "Sonstige" },
+                  ].map((item) => (
+                    <label key={item.value} style={{
+                      display: "flex",
+                      alignItems: "flex-start",
+                      gap: "9px",
+                      fontSize: "15px",
+                      lineHeight: "1.4",
+                      cursor: "pointer",
+                      minWidth: 0,
+                    }}>
+                      <input
+                        type="checkbox"
+                        checked={form.propertyTypes.includes(item.value)}
+                        onChange={(e) =>
+                          setForm({
+                            ...form,
+                            propertyTypes: e.target.checked
+                              ? [...form.propertyTypes, item.value]
+                              : form.propertyTypes.filter((value) => value !== item.value),
+                          })
+                        }
+                        style={{ flexShrink: 0, marginTop: "3px" }}
+                      />
+                      <span style={{ minWidth: 0, overflowWrap: "break-word" }}>
+                        {item.label}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </details>
+            </Field>
 
             {form.propertyTypes.map((propertyType) => (
               <div key={propertyType} style={{
@@ -895,32 +926,50 @@ async function deleteContact(contact: Contact) {
                       style={styles.input}
                     />
                   </Field>
-
+                  
                   <Field label="Wohnlage">
-                    <div style={{
-                      display: "grid",
-                      gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-                      columnGap: "20px",
-                      rowGap: "14px",
-                      width: "100%",
-                    }}>
-                      {[
-                        "Innenstadt",
-                        "Zentrumsnah",
-                        "Stadtrand",
-                        "Wohngebiet",
-                        "Ruhige Wohnlage",
-                        "Ländlich",
-                        "Ortsrand",
-                        "Alleinlage",
-                        "Am See",
-                        "Am Wasser",
-                        "Berglage",
-                        "Beliebig",
-                      ].map((location) => (
-                        <label
-                          key={location}
-                          style={{
+                    <details style={{ position: "relative" }}>
+                      <summary style={{
+                        ...styles.input,
+                        cursor: "pointer",
+                        listStyle: "none",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                      }}>
+                        <span>
+                          {(searchCriteria[propertyType]?.desiredLocations || []).length > 0
+                            ? `${searchCriteria[propertyType].desiredLocations.length} ausgewählt`
+                            : "Wohnlage auswählen"}
+                        </span>
+                        <span>▾</span>
+                      </summary>
+
+                      <div style={{
+                        display: "grid",
+                        gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+                        gap: "12px",
+                        padding: "14px",
+                        border: "1px solid #ddd",
+                        borderRadius: "8px",
+                        marginTop: "5px",
+                        background: "#fff",
+                      }}>
+                        {[
+                          "Innenstadt",
+                          "Zentrumsnah",
+                          "Stadtrand",
+                          "Wohngebiet",
+                          "Ruhige Wohnlage",
+                          "Ländlich",
+                          "Ortsrand",
+                          "Alleinlage",
+                          "Am See",
+                          "Am Wasser",
+                          "Berglage",
+                          "Beliebig",
+                        ].map((location) => (
+                          <label key={location} style={{
                             display: "flex",
                             alignItems: "flex-start",
                             gap: "9px",
@@ -928,29 +977,29 @@ async function deleteContact(contact: Contact) {
                             lineHeight: "1.4",
                             cursor: "pointer",
                             minWidth: 0,
-                          }}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={(searchCriteria[propertyType]?.desiredLocations || []).includes(location)}
-                            onChange={(e) => {
-                              const current = searchCriteria[propertyType]?.desiredLocations || [];
-                              updateSearchCriteria(
-                                propertyType,
-                                "desiredLocations",
-                                e.target.checked
-                                  ? [...current, location]
-                                  : current.filter((item) => item !== location)
-                              );
-                            }}
-                            style={{ flexShrink: 0, marginTop: "3px" }}
-                          />
-                          <span style={{ minWidth: 0, overflowWrap: "break-word" }}>
-                            {location}
-                          </span>
-                        </label>
-                      ))}
-                    </div>
+                          }}>
+                            <input
+                              type="checkbox"
+                              checked={(searchCriteria[propertyType]?.desiredLocations || []).includes(location)}
+                              onChange={(e) => {
+                                const current = searchCriteria[propertyType]?.desiredLocations || [];
+                                updateSearchCriteria(
+                                  propertyType,
+                                  "desiredLocations",
+                                  e.target.checked
+                                    ? [...current, location]
+                                    : current.filter((item) => item !== location)
+                                );
+                              }}
+                              style={{ flexShrink: 0, marginTop: "3px" }}
+                            />
+                            <span style={{ minWidth: 0, overflowWrap: "break-word" }}>
+                              {location}
+                            </span>
+                          </label>
+                        ))}
+                      </div>
+                    </details>
                   </Field>
 
                   <Field label="Zimmeranzahl (Mehrfachauswahl)">
@@ -980,55 +1029,22 @@ async function deleteContact(contact: Contact) {
           </>
         )}
 
-        <Field label="Suchorte">
+        <Field label="Orte">
           <input
             type="text"
-            placeholder="Ort eingeben und Enter drücken"
+            placeholder="z. B. Fellbach, Waiblingen, Remseck"
+            value={form.searchCities.join(", ")}
+            onChange={(e) =>
+              setForm({
+                ...form,
+                searchCities: e.target.value
+                  .split(",")
+                  .map((city) => city.trim())
+                  .filter(Boolean),
+              })
+            }
             style={styles.input}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                const city = e.currentTarget.value.trim();
-                if (city && !form.searchCities.includes(city)) {
-                  setForm({
-                    ...form,
-                    searchCities: [...form.searchCities, city],
-                  });
-                }
-                e.currentTarget.value = "";
-              }
-            }}
           />
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginTop: "10px" }}>
-            {form.searchCities.map((city) => (
-              <button
-                key={city}
-                type="button"
-                onClick={() =>
-                  setForm({
-                    ...form,
-                    searchCities: form.searchCities.filter((item) => item !== city),
-                  })
-                }
-                style={styles.buttonSecondary}
-              >
-                {city} ×
-              </button>
-            ))}
-          </div>
-        </Field>
-
-        <Field label="Suchradius">
-          <select
-            value={form.searchRadius}
-            onChange={(e) => setForm({ ...form, searchRadius: e.target.value })}
-            style={styles.input}
-          >
-            <option value="">Kein Umkreis</option>
-            {[5, 10, 15, 20, 25, 30, 40, 50, 75, 100].map((km) => (
-              <option key={km} value={km}>{km} km</option>
-            ))}
-          </select>
         </Field>
 
         <Field label="Finanzierung geprüft">
