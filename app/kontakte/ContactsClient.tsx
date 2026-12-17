@@ -692,6 +692,20 @@ async function deleteContact(contact: Contact) {
             </Field>            
           </>
         )}
+
+          <Field label="Zuständiger Mitarbeiter">
+            <select
+              value={form.employee}
+              onChange={(e) =>
+                setForm({ ...form, employee: e.target.value })
+              }
+              style={styles.input}
+            >
+              {employees.map((employee) => (
+                <option key={employee}>{employee}</option>
+              ))}
+            </select>
+          </Field>
                
           <Field label="Kundenstatus">
             <details style={{ position: "relative" }}>
@@ -748,7 +762,9 @@ async function deleteContact(contact: Contact) {
             </details>
           </Field>
 
-        {form.roles.some((role) =>
+        {form.roles.length > 0 && (
+          <>
+            {form.roles.some((role) =>    
           ["INTERESTED", "INTERESTED_FEMALE", "CAPITAL_INVESTOR", "INVESTOR"].includes(role)
         ) && (
           <>
@@ -1153,6 +1169,8 @@ async function deleteContact(contact: Contact) {
             <option value="FLEXIBLE">Flexibel</option>
           </select>
         </Field>
+          </>
+        )}
 
         <Field label="E-Mail">
           <input
@@ -1203,21 +1221,7 @@ async function deleteContact(contact: Contact) {
             }
             style={styles.input}
           />
-        </Field>
-
-        <Field label="Zuständiger Mitarbeiter">
-          <select
-            value={form.employee}
-            onChange={(e) =>
-              setForm({ ...form, employee: e.target.value })
-            }
-            style={styles.input}
-          >
-            {employees.map((employee) => (
-              <option key={employee}>{employee}</option>
-            ))}
-          </select>
-        </Field>
+        </Field>        
       </div>
 
       <Field label="Notizen">
