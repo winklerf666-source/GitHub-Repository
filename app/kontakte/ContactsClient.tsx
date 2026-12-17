@@ -713,7 +713,7 @@ async function deleteContact(contact: Contact) {
 
               <div style={{
                 display: "grid",
-                gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+                gridTemplateColumns: "1fr",
                 gap: "12px",
                 padding: "14px",
                 border: "1px solid #ddd",
@@ -774,7 +774,7 @@ async function deleteContact(contact: Contact) {
 
                 <div style={{
                   display: "grid",
-                  gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+                  gridTemplateColumns: "1fr",
                   gap: "12px",
                   padding: "14px",
                   border: "1px solid #ddd",
@@ -947,7 +947,7 @@ async function deleteContact(contact: Contact) {
 
                       <div style={{
                         display: "grid",
-                        gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+                        gridTemplateColumns: "1fr",
                         gap: "12px",
                         padding: "14px",
                         border: "1px solid #ddd",
