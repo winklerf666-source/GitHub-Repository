@@ -752,7 +752,13 @@ async function deleteContact(contact: Contact) {
           ["INTERESTED", "INTERESTED_FEMALE", "CAPITAL_INVESTOR", "INVESTOR"].includes(role)
         ) && (
           <>
-            <h3 style={styles.sectionHeading}>Suchprofil</h3>
+            <h3 style={{
+              ...styles.sectionHeading,
+              gridColumn: "1 / -1",
+              width: "100%",
+            }}>
+              Suchprofil
+            </h3>
            
             <Field label="Immobilie">
               <details style={{ position: "relative" }}>
