@@ -1162,27 +1162,64 @@ async function deleteContact(contact: Contact) {
                       </div>
                     </details>
                   </Field>
+                  
+                  <Field label="Zimmeranzahl">
+                    <details style={{ position: "relative" }}>
+                      <summary style={{
+                        ...styles.input,
+                        cursor: "pointer",
+                        listStyle: "none",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                      }}>
+                        <span>
+                          {(searchCriteria[propertyType]?.rooms || []).length > 0
+                            ? `${searchCriteria[propertyType].rooms.length} ausgewählt`
+                            : "Zimmeranzahl auswählen"}
+                        </span>
+                        <span>▾</span>
+                      </summary>
 
-                  <Field label="Zimmeranzahl (Mehrfachauswahl)">
-                    <select
-                      multiple
-                      size={5}
-                      value={(searchCriteria[propertyType]?.rooms || []).map(String)}
-                      onChange={(e) =>
-                        updateSearchCriteria(
-                          propertyType,
-                          "rooms",
-                          Array.from(e.target.selectedOptions, (option) => Number(option.value))
-                        )
-                      }
-                      style={styles.input}
-                    >
-                      {Array.from({ length: 50 }, (_, i) => i + 1).map((rooms) => (
-                        <option key={rooms} value={rooms}>
-                          {rooms} Zimmer
-                        </option>
-                      ))}
-                    </select>
+                      <div style={{
+                        display: "grid",
+                        gridTemplateColumns: "1fr",
+                        gap: "12px",
+                        padding: "14px",
+                        border: "1px solid #ddd",
+                        borderRadius: "8px",
+                        marginTop: "5px",
+                        background: "#fff",
+                        maxHeight: "240px",
+                        overflowY: "auto",
+                      }}>
+                        {Array.from({ length: 50 }, (_, i) => i + 1).map((rooms) => (
+                          <label key={rooms} style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "9px",
+                            fontSize: "15px",
+                            cursor: "pointer",
+                          }}>
+                            <input
+                              type="checkbox"
+                              checked={(searchCriteria[propertyType]?.rooms || []).includes(rooms)}
+                              onChange={(e) => {
+                                const currentRooms = searchCriteria[propertyType]?.rooms || [];
+                                updateSearchCriteria(
+                                  propertyType,
+                                  "rooms",
+                                  e.target.checked
+                                    ? [...currentRooms, rooms]
+                                    : currentRooms.filter((room) => room !== rooms)
+                                );
+                              }}
+                            />
+                            {rooms} Zimmer
+                          </label>
+                        ))}
+                      </div>
+                    </details>
                   </Field>
                 </div>
               </div>
