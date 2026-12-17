@@ -1243,7 +1243,12 @@ async function deleteContact(contact: Contact) {
             }}>
               <h3 style={styles.sectionHeading}>Personen & Einzug</h3>
 
-              <div style={styles.formGrid}>
+              <div style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+                gap: 16,
+                marginBottom: 16,
+              }}>
                 <Field label="Haushaltsgröße">
                   <input
                     type="number"
@@ -1335,7 +1340,12 @@ async function deleteContact(contact: Contact) {
             }}>
               <h3 style={styles.sectionHeading}>Finanzen</h3>
 
-              <div style={styles.formGrid}>
+              <div style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+                gap: 16,
+                marginBottom: 16,
+              }}>
                 <Field label="Finanzierung geprüft">
                   <select
                     value={form.financingChecked}
