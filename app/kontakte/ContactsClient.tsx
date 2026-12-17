@@ -1803,7 +1803,7 @@ const styles: Record<string, CSSProperties> = {
   borderRadius: 12,
   border: "1px solid #dbe3ed",
   marginBottom: 24,
-},S
+},
   sectionHeading: {
     marginTop: 0,
     fontSize: 20,
