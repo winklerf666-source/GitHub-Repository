@@ -18,7 +18,7 @@ type ContactType =
 
 type Contact = {
   id: string;
-  kind: "PERSON" | "COMPANY";
+  kind: "PERSON" | "CAPITAL_INVESTOR" | "INVESTOR" | "COMPANY";
   firstName: string;
   lastName: string;
   companyName: string;
@@ -142,7 +142,7 @@ const houseSubTypes = [
 ];
 
 const emptyForm = {
-  kind: "PERSON" as "PERSON" | "COMPANY",
+  kind: "PERSON" as "PERSON" | "CAPITAL_INVESTOR" | "INVESTOR" | "COMPANY",
   firstName: "",
   lastName: "",
   companyName: "",
@@ -625,17 +625,23 @@ async function deleteContact(contact: Contact) {
             onChange={(e) =>
               setForm({
                 ...form,
-                kind: e.target.value as "PERSON" | "COMPANY",
+                kind: e.target.value as
+                  | "PERSON"
+                  | "CAPITAL_INVESTOR"
+                  | "INVESTOR"
+                  | "COMPANY",
               })
             }
             style={styles.input}
           >
             <option value="PERSON">Privatperson</option>
+            <option value="CAPITAL_INVESTOR">Kapitalanleger</option>
+            <option value="INVESTOR">Investor</option>
             <option value="COMPANY">Unternehmen</option>
           </select>
         </Field>
 
-        {form.kind === "PERSON" ? (
+        {form.kind !== "COMPANY" ? (
           <>
             <Field label="Anrede">
               <select
