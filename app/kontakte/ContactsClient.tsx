@@ -693,7 +693,127 @@ async function deleteContact(contact: Contact) {
           </>
         )}
 
-        {form.roles.length > 0 && (
+        <Field label="E-Mail">
+          <input
+            type="email"
+            value={form.email}
+            onChange={(e) =>
+              setForm({ ...form, email: e.target.value })
+            }
+            style={styles.input}
+          />
+        </Field>
+
+        <Field label="Telefon">
+          <input
+            value={form.phone}
+            onChange={(e) =>
+              setForm({ ...form, phone: e.target.value })
+            }
+            style={styles.input}
+          />
+        </Field>
+
+        <Field label="Straße und Hausnummer">
+          <input
+            value={form.street}
+            onChange={(e) =>
+              setForm({ ...form, street: e.target.value })
+            }
+            style={styles.input}
+          />
+        </Field>
+
+        <Field label="Postleitzahl">
+          <input
+            value={form.postalCode}
+            onChange={(e) =>
+              setForm({ ...form, postalCode: e.target.value })
+            }
+            style={styles.input}
+          />
+        </Field>
+
+        <Field label="Ort">
+          <input
+            value={form.city}
+            onChange={(e) =>
+              setForm({ ...form, city: e.target.value })
+            }
+            style={styles.input}
+          />
+        </Field>
+
+        <Field label="Zuständiger Mitarbeiter">
+            <select
+              value={form.employee}
+              onChange={(e) =>
+                setForm({ ...form, employee: e.target.value })
+              }
+              style={styles.input}
+            >
+              {employees.map((employee) => (
+                <option key={employee}>{employee}</option>
+              ))}
+            </select>
+          </Field>
+               
+          <Field label="Kundenstatus">
+            <details style={{ position: "relative" }}>
+              <summary style={{
+                ...styles.input,
+                cursor: "pointer",
+                listStyle: "none",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+              }}>
+                <span>
+                  {form.roles.length > 0
+                    ? `${form.roles.length} ausgewählt`
+                    : "Kundenstatus auswählen"}
+                </span>
+                <span>▾</span>
+              </summary>
+
+              <div style={{
+                display: "grid",
+                gridTemplateColumns: "1fr",
+                gap: "12px",
+                padding: "14px",
+                border: "1px solid #ddd",
+                borderRadius: "8px",
+                marginTop: "5px",
+                background: "#fff",
+              }}>
+                {roleOptions.map((role) => (
+                  <label key={role.value} style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "9px",
+                    fontSize: "15px",
+                    cursor: "pointer",
+                  }}>
+                    <input
+                      type="checkbox"
+                      checked={form.roles.includes(role.value)}
+                      onChange={(e) =>
+                        setForm({
+                          ...form,
+                          roles: e.target.checked
+                            ? [...form.roles, role.value]
+                            : form.roles.filter((item) => item !== role.value),
+                        })
+                      }
+                    />
+                    {role.label}
+                  </label>
+                ))}
+              </div>
+            </details>
+          </Field>
+
+            {form.roles.length > 0 && (
           <>
             {form.roles.some((role) =>    
           ["INTERESTED", "INTERESTED_FEMALE", "CAPITAL_INVESTOR", "INVESTOR"].includes(role)
@@ -1101,127 +1221,7 @@ async function deleteContact(contact: Contact) {
           </select>
         </Field>
           </>
-        )}
-
-        <Field label="E-Mail">
-          <input
-            type="email"
-            value={form.email}
-            onChange={(e) =>
-              setForm({ ...form, email: e.target.value })
-            }
-            style={styles.input}
-          />
-        </Field>
-
-        <Field label="Telefon">
-          <input
-            value={form.phone}
-            onChange={(e) =>
-              setForm({ ...form, phone: e.target.value })
-            }
-            style={styles.input}
-          />
-        </Field>
-
-        <Field label="Straße und Hausnummer">
-          <input
-            value={form.street}
-            onChange={(e) =>
-              setForm({ ...form, street: e.target.value })
-            }
-            style={styles.input}
-          />
-        </Field>
-
-        <Field label="Postleitzahl">
-          <input
-            value={form.postalCode}
-            onChange={(e) =>
-              setForm({ ...form, postalCode: e.target.value })
-            }
-            style={styles.input}
-          />
-        </Field>
-
-        <Field label="Ort">
-          <input
-            value={form.city}
-            onChange={(e) =>
-              setForm({ ...form, city: e.target.value })
-            }
-            style={styles.input}
-          />
-        </Field>
-
-        <Field label="Zuständiger Mitarbeiter">
-            <select
-              value={form.employee}
-              onChange={(e) =>
-                setForm({ ...form, employee: e.target.value })
-              }
-              style={styles.input}
-            >
-              {employees.map((employee) => (
-                <option key={employee}>{employee}</option>
-              ))}
-            </select>
-          </Field>
-               
-          <Field label="Kundenstatus">
-            <details style={{ position: "relative" }}>
-              <summary style={{
-                ...styles.input,
-                cursor: "pointer",
-                listStyle: "none",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-              }}>
-                <span>
-                  {form.roles.length > 0
-                    ? `${form.roles.length} ausgewählt`
-                    : "Kundenstatus auswählen"}
-                </span>
-                <span>▾</span>
-              </summary>
-
-              <div style={{
-                display: "grid",
-                gridTemplateColumns: "1fr",
-                gap: "12px",
-                padding: "14px",
-                border: "1px solid #ddd",
-                borderRadius: "8px",
-                marginTop: "5px",
-                background: "#fff",
-              }}>
-                {roleOptions.map((role) => (
-                  <label key={role.value} style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "9px",
-                    fontSize: "15px",
-                    cursor: "pointer",
-                  }}>
-                    <input
-                      type="checkbox"
-                      checked={form.roles.includes(role.value)}
-                      onChange={(e) =>
-                        setForm({
-                          ...form,
-                          roles: e.target.checked
-                            ? [...form.roles, role.value]
-                            : form.roles.filter((item) => item !== role.value),
-                        })
-                      }
-                    />
-                    {role.label}
-                  </label>
-                ))}
-              </div>
-            </details>
-          </Field>
+        )}  
       </div>
 
       <Field label="Notizen">
