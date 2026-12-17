@@ -1284,9 +1284,9 @@ async function deleteContact(contact: Contact) {
             <option value="FLEXIBLE">Flexibel</option>
           </select>
         </Field>
-          </>
-        )}  
       </div>
+          </>
+        )}     
 
       <Field label="Notizen">
         <textarea
