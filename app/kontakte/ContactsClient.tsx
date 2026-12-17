@@ -1228,108 +1228,134 @@ async function deleteContact(contact: Contact) {
       </>
     )}
 
-        <Field label="Finanzierung geprüft">
-          <select
-            value={form.financingChecked}
-            onChange={(e) =>
-              setForm({ ...form, financingChecked: e.target.value })
-            }
-            style={styles.input}
-          >
-            <option value="PENDING">Noch nicht geprüft</option>
-            <option value="YES">Ja</option>
-            <option value="NO">Nein</option>
-          </select>
-        </Field>
+        
+            <div style={{
+              gridColumn: "1 / -1",
+              border: "1px solid #e5e7eb",
+              borderRadius: "12px",
+              padding: "20px",
+              marginTop: "12px",
+            }}>
+              <h3 style={styles.sectionHeading}>Finanzen</h3>
 
-        <Field label="Finanzierungsberatung gewünscht">
-          <select
-            value={form.financingInquiryWanted ? "YES" : "NO"}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                financingInquiryWanted: e.target.value === "YES",
-              })
-            }
-            style={styles.input}
-          >
-            <option value="YES">Ja</option>
-            <option value="NO">Nein</option>
-          </select>
-        </Field>
+              <div style={styles.formGrid}>
+                <Field label="Finanzierung geprüft">
+                  <select
+                    value={form.financingChecked}
+                    onChange={(e) =>
+                      setForm({ ...form, financingChecked: e.target.value })
+                    }
+                    style={styles.input}
+                  >
+                    <option value="PENDING">Noch nicht geprüft</option>
+                    <option value="YES">Ja</option>
+                    <option value="NO">Nein</option>
+                  </select>
+                </Field>
 
-        <Field label="Eigenkapital vorhanden">
-          <select
-            value={form.equityUsed ? "YES" : "NO"}
-            onChange={(e) =>
-              setForm({ ...form, equityUsed: e.target.value === "YES" })
-            }
-            style={styles.input}
-          >
-            <option value="YES">Ja</option>
-            <option value="NO">Nein</option>
-          </select>
-        </Field>
+                <Field label="Finanzierungsberatung gewünscht">
+                  <select
+                    value={form.financingInquiryWanted ? "YES" : "NO"}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        financingInquiryWanted: e.target.value === "YES",
+                      })
+                    }
+                    style={styles.input}
+                  >
+                    <option value="YES">Ja</option>
+                    <option value="NO">Nein</option>
+                  </select>
+                </Field>
 
-        {form.equityUsed && (
-          <Field label="Eigenkapital in €">
-            <input
-              type="number"
-              min="0"
-              step="1000"
-              value={form.equityAmount}
-              onChange={(e) =>
-                setForm({ ...form, equityAmount: e.target.value })
-              }
-              style={styles.input}
-            />
-          </Field>
+                <Field label="Eigenkapital vorhanden">
+                  <select
+                    value={form.equityUsed ? "YES" : "NO"}
+                    onChange={(e) =>
+                      setForm({ ...form, equityUsed: e.target.value === "YES" })
+                    }
+                    style={styles.input}
+                  >
+                    <option value="YES">Ja</option>
+                    <option value="NO">Nein</option>
+                  </select>
+                </Field>
+
+                {form.equityUsed && (
+                  <Field label="Eigenkapital in €">
+                    <input
+                      type="number"
+                      min="0"
+                      step="1000"
+                      value={form.equityAmount}
+                      onChange={(e) =>
+                        setForm({ ...form, equityAmount: e.target.value })
+                      }
+                      style={styles.input}
+                    />
+                  </Field>
+                )}
+              </div>
+            </div>
+
+            <div style={{
+              gridColumn: "1 / -1",
+              border: "1px solid #e5e7eb",
+              borderRadius: "12px",
+              padding: "20px",
+              marginTop: "12px",
+            }}>
+              <h3 style={styles.sectionHeading}>Personen & Einzug</h3>
+
+              <div style={styles.formGrid}>
+                <Field label="Haushaltsgröße">
+                  <input
+                    type="number"
+                    min="1"
+                    step="1"
+                    value={form.householdSize}
+                    onChange={(e) =>
+                      setForm({ ...form, householdSize: e.target.value })
+                    }
+                    style={styles.input}
+                  />
+                </Field>
+
+                <Field label="Anzahl Kinder">
+                  <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={form.childrenCount}
+                    onChange={(e) =>
+                      setForm({ ...form, childrenCount: e.target.value })
+                    }
+                    style={styles.input}
+                  />
+                </Field>
+
+                <Field label="Gewünschter Einzugstermin">
+                  <select
+                    value={form.moveInTime}
+                    onChange={(e) =>
+                      setForm({ ...form, moveInTime: e.target.value })
+                    }
+                    style={styles.input}
+                  >
+                    <option value="">Bitte auswählen</option>
+                    <option value="IMMEDIATELY">Sofort</option>
+                    <option value="WITHIN_3_MONTHS">Innerhalb 3 Monate</option>
+                    <option value="WITHIN_6_MONTHS">Innerhalb 6 Monate</option>
+                    <option value="LATER">Später</option>
+                    <option value="FLEXIBLE">Flexibel</option>
+                  </select>
+                </Field>
+              </div>
+            </div>
+          </>
         )}
 
-        <Field label="Haushaltsgröße">
-          <input
-            type="number"
-            min="1"
-            step="1"
-            value={form.householdSize}
-            onChange={(e) =>
-              setForm({ ...form, householdSize: e.target.value })
-            }
-            style={styles.input}
-          />
-        </Field>
-
-        <Field label="Anzahl Kinder">
-          <input
-            type="number"
-            min="0"
-            step="1"
-            value={form.childrenCount}
-            onChange={(e) =>
-              setForm({ ...form, childrenCount: e.target.value })
-            }
-            style={styles.input}
-          />
-        </Field>
-
-        <Field label="Gewünschter Einzugstermin">
-          <select
-            value={form.moveInTime}
-            onChange={(e) =>
-              setForm({ ...form, moveInTime: e.target.value })
-            }
-            style={styles.input}
-          >
-            <option value="">Bitte auswählen</option>
-            <option value="IMMEDIATELY">Sofort</option>
-            <option value="WITHIN_3_MONTHS">Innerhalb 3 Monate</option>
-            <option value="WITHIN_6_MONTHS">Innerhalb 6 Monate</option>
-            <option value="LATER">Später</option>
-            <option value="FLEXIBLE">Flexibel</option>
-          </select>
-        </Field>
-          </>
-        )}     
 
       <Field label="Notizen">
         <textarea
