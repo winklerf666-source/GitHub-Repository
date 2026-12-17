@@ -132,6 +132,7 @@ model Contact {
   email        String?
   phone        String?
   street       String?
+  houseNumber  String?
   postalCode   String?
   city         String?
   notes        String?

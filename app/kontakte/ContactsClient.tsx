@@ -31,6 +31,7 @@ type Contact = {
   email: string;
   phone: string;
   street: string;
+  houseNumber: string;
   postalCode: string;
   city: string;
   employee: string;
@@ -152,6 +153,7 @@ const emptyForm = {
   email: "",
   phone: "",
   street: "",
+  houseNumber: "",
   postalCode: "",
   city: "",
   employee: "Nicht zugewiesen",
@@ -410,6 +412,7 @@ function updateSearchCriteria(
       email: contact.email || "",
       phone: contact.phone || "",
       street: contact.street || "",
+      houseNumber: contact.houseNumber || "",
       postalCode: contact.postalCode || "",
       city: contact.city || "",
       employee: contact.employee || "Nicht zugewiesen",
@@ -589,6 +592,25 @@ async function deleteContact(contact: Contact) {
       <h2 style={styles.sectionHeading}>
         {editingContactId ? "Kontakt bearbeiten" : "Neuen Kontakt anlegen"}
       </h2>
+      
+    <div
+      style={{
+        gridColumn: "1 / -1",
+        border: "1px solid #e5e7eb",
+        borderRadius: "12px",
+        padding: "20px",
+      }}
+    >
+      <h3
+        style={{
+          margin: "0 0 16px",
+          fontSize: "16px",
+          fontWeight: 600,
+          color: "#1f2937",
+        }}
+      >
+        Kontaktdaten
+      </h3>
 
       <div style={styles.formGrid}>
         <Field label="Datensatzart">
@@ -689,32 +711,11 @@ async function deleteContact(contact: Contact) {
                 }
                 style={styles.input}
               />
-            </Field>            
+            </Field>
           </>
         )}
 
-        <Field label="E-Mail">
-          <input
-            type="email"
-            value={form.email}
-            onChange={(e) =>
-              setForm({ ...form, email: e.target.value })
-            }
-            style={styles.input}
-          />
-        </Field>
-
-        <Field label="Telefon">
-          <input
-            value={form.phone}
-            onChange={(e) =>
-              setForm({ ...form, phone: e.target.value })
-            }
-            style={styles.input}
-          />
-        </Field>
-
-        <Field label="Straße und Hausnummer">
+        <Field label="Straße">
           <input
             value={form.street}
             onChange={(e) =>
@@ -724,11 +725,31 @@ async function deleteContact(contact: Contact) {
           />
         </Field>
 
+        <Field label="Hausnummer">
+          <input
+            type="text"
+            inputMode="numeric"
+            value={form.houseNumber}
+            onChange={(e) =>
+              setForm({
+                ...form,
+                houseNumber: e.target.value.replace(/\D/g, ""),
+              })
+            }
+            style={styles.input}
+          />
+        </Field>
+
         <Field label="Postleitzahl">
           <input
+            type="text"
+            inputMode="numeric"
             value={form.postalCode}
             onChange={(e) =>
-              setForm({ ...form, postalCode: e.target.value })
+              setForm({
+                ...form,
+                postalCode: e.target.value.replace(/\D/g, ""),
+              })
             }
             style={styles.input}
           />
@@ -744,39 +765,64 @@ async function deleteContact(contact: Contact) {
           />
         </Field>
 
+        <Field label="Telefon">
+          <input
+            type="tel"
+            value={form.phone}
+            onChange={(e) =>
+              setForm({ ...form, phone: e.target.value })
+            }
+            style={styles.input}
+          />
+        </Field>
+
+        <Field label="E-Mail">
+          <input
+            type="email"
+            value={form.email}
+            onChange={(e) =>
+              setForm({ ...form, email: e.target.value })
+            }
+            style={styles.input}
+          />
+        </Field>
+
         <Field label="Zuständiger Mitarbeiter">
-            <select
-              value={form.employee}
-              onChange={(e) =>
-                setForm({ ...form, employee: e.target.value })
-              }
-              style={styles.input}
-            >
-              {employees.map((employee) => (
-                <option key={employee}>{employee}</option>
-              ))}
-            </select>
-          </Field>
-               
-          <Field label="Kundenstatus">
-            <details style={{ position: "relative" }}>
-              <summary style={{
+          <select
+            value={form.employee}
+            onChange={(e) =>
+              setForm({ ...form, employee: e.target.value })
+            }
+            style={styles.input}
+          >
+            {employees.map((employee) => (
+              <option key={employee}>{employee}</option>
+            ))}
+          </select>
+        </Field>
+
+        <Field label="Kundenstatus">
+          <details style={{ position: "relative" }}>
+            <summary
+              style={{
                 ...styles.input,
                 cursor: "pointer",
                 listStyle: "none",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
-              }}>
-                <span>
-                  {form.roles.length > 0
-                    ? `${form.roles.length} ausgewählt`
-                    : "Kundenstatus auswählen"}
-                </span>
-                <span>▾</span>
-              </summary>
+              }}
+            >
+              <span>
+                {form.roles.length > 0
+                  ? `${form.roles.length} ausgewählt`
+                  : "Kundenstatus auswählen"}
+              </span>
+              <span>▾</span>
+            </summary>
 
-              <div style={{
+            <div
+              style={{
                 display: "grid",
                 gridTemplateColumns: "1fr",
                 gap: "12px",
@@ -785,33 +831,41 @@ async function deleteContact(contact: Contact) {
                 borderRadius: "8px",
                 marginTop: "5px",
                 background: "#fff",
-              }}>
-                {roleOptions.map((role) => (
-                  <label key={role.value} style={{
+              }}
+            >
+              {roleOptions.map((role) => (
+                <label
+                  key={role.value}
+                  style={{
                     display: "flex",
                     alignItems: "center",
                     gap: "9px",
                     fontSize: "15px",
                     cursor: "pointer",
-                  }}>
-                    <input
-                      type="checkbox"
-                      checked={form.roles.includes(role.value)}
-                      onChange={(e) =>
-                        setForm({
-                          ...form,
-                          roles: e.target.checked
-                            ? [...form.roles, role.value]
-                            : form.roles.filter((item) => item !== role.value),
-                        })
-                      }
-                    />
-                    {role.label}
-                  </label>
-                ))}
-              </div>
-            </details>
-          </Field>
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={form.roles.includes(role.value)}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        roles: e.target.checked
+                          ? [...form.roles, role.value]
+                          : form.roles.filter(
+                              (item) => item !== role.value
+                            ),
+                      })
+                    }
+                  />
+                  {role.label}
+                </label>
+              ))}
+            </div>
+          </details>
+        </Field>
+      </div>
+    </div>
 
             {form.roles.length > 0 && (
           <>
@@ -819,6 +873,15 @@ async function deleteContact(contact: Contact) {
           ["INTERESTED", "INTERESTED_FEMALE", "CAPITAL_INVESTOR", "INVESTOR"].includes(role)
         ) && (
           <>
+
+          <div
+            style={{
+              gridColumn: "1 / -1",
+              border: "1px solid #e5e7eb",
+              borderRadius: "12px",
+              padding: "20px",
+            }}
+          >
             <h3 style={{
               ...styles.sectionHeading,
               gridColumn: "1 / -1",
@@ -1119,6 +1182,7 @@ async function deleteContact(contact: Contact) {
             style={styles.input}
           />
         </Field>
+        </div>
 
         <Field label="Finanzierung geprüft">
           <select
