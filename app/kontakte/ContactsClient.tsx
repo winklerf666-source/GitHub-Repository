@@ -1794,12 +1794,16 @@ const styles: Record<string, CSSProperties> = {
     cursor: "pointer",
   },
   form: {
-    background: "white",
-    padding: 24,
-    borderRadius: 12,
-    border: "1px solid #dbe3ed",
-    marginBottom: 24,
-  },
+  display: "grid",
+  gridTemplateColumns: "1fr",
+  width: "100%",
+  boxSizing: "border-box",
+  background: "white",
+  padding: 24,
+  borderRadius: 12,
+  border: "1px solid #dbe3ed",
+  marginBottom: 24,
+},S
   sectionHeading: {
     marginTop: 0,
     fontSize: 20,
