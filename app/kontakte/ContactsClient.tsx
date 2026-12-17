@@ -619,7 +619,7 @@ async function deleteContact(contact: Contact) {
       </h3>
 
       <div style={styles.formGrid}>
-        <Field label="Datensatzart">
+        <Field label="Kontakt ist">
           <select
             value={form.kind}
             onChange={(e) =>
@@ -653,13 +653,20 @@ async function deleteContact(contact: Contact) {
             </Field>
 
             <Field label="Titel">
-              <input
+              <select
                 value={form.title}
                 onChange={(e) =>
                   setForm({ ...form, title: e.target.value })
                 }
                 style={styles.input}
-              />
+              >
+                <option value="">Kein Titel</option>
+                <option value="Dr.">Dr.</option>
+                <option value="Prof.">Prof.</option>
+                <option value="Prof. Dr.">Prof. Dr.</option>
+                <option value="Dr. Dr.">Dr. Dr.</option>
+                <option value="Dipl.-Ing.">Dipl.-Ing.</option>
+              </select>
             </Field>
 
             <Field label="Vorname">
@@ -761,7 +768,7 @@ async function deleteContact(contact: Contact) {
           />
         </Field>
 
-        <Field label="Ort">
+        <Field label="Wohnort">
           <input
             value={form.city}
             onChange={(e) =>
@@ -1249,7 +1256,7 @@ async function deleteContact(contact: Contact) {
                 gap: 16,
                 marginBottom: 16,
               }}>
-                <Field label="Haushaltsgröße">
+                <Field label="Anzahl Personen">
                   <input
                     type="number"
                     min="1"
@@ -1262,7 +1269,7 @@ async function deleteContact(contact: Contact) {
                   />
                 </Field>
 
-                <Field label="Anzahl Kinder">
+                <Field label="davon Kinder">
                   <input
                     type="number"
                     min="0"
@@ -1312,7 +1319,7 @@ async function deleteContact(contact: Contact) {
                   </Field>
                 )}
 
-                <Field label="Gewünschter Einzugstermin">
+                <Field label="Einzugstermin">
                   <select
                     value={form.moveInTime}
                     onChange={(e) =>
@@ -1321,11 +1328,12 @@ async function deleteContact(contact: Contact) {
                     style={styles.input}
                   >
                     <option value="">Bitte auswählen</option>
-                    <option value="IMMEDIATELY">Sofort</option>
                     <option value="WITHIN_3_MONTHS">Innerhalb 3 Monate</option>
                     <option value="WITHIN_6_MONTHS">Innerhalb 6 Monate</option>
-                    <option value="LATER">Später</option>
+                    <option value="WITHIN_9_MONTHS">Innerhalb 9 Monate</option>
+                    <option value="WITHIN_12_MONTHS">Innerhalb 12 Monate</option>
                     <option value="FLEXIBLE">Flexibel</option>
+                    <option value="LONG_TERM">Langfristig</option>
                   </select>
                 </Field>
               </div>
