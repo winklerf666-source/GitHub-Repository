@@ -889,7 +889,7 @@ async function deleteContact(contact: Contact) {
             }}>
               Suchprofil
             </h3>
-           
+
             <Field label="Immobilie">
               <details style={{ position: "relative" }}>
                 <summary style={{
@@ -956,6 +956,24 @@ async function deleteContact(contact: Contact) {
                   ))}
                 </div>
               </details>
+            </Field>
+
+            <Field label="Orte">
+              <input
+                type="text"
+                placeholder="z. B. Fellbach, Waiblingen, Remseck"
+                value={form.searchCities.join(", ")}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    searchCities: e.target.value
+                      .split(",")
+                      .map((city) => city.trim())
+                      .filter(Boolean),
+                  })
+                }
+                style={styles.input}
+              />
             </Field>
 
             {form.propertyTypes.map((propertyType) => (
@@ -1161,25 +1179,7 @@ async function deleteContact(contact: Contact) {
                   </Field>
                 </div>
               </div>
-            ))}
-          
-        <Field label="Orte">
-          <input
-            type="text"
-            placeholder="z. B. Fellbach, Waiblingen, Remseck"
-            value={form.searchCities.join(", ")}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                searchCities: e.target.value
-                  .split(",")
-                  .map((city) => city.trim())
-                  .filter(Boolean),
-              })
-            }
-            style={styles.input}
-          />
-        </Field>
+            ))}    
         </div>
       </>
     )}
