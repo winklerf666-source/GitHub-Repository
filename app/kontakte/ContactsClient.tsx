@@ -890,6 +890,7 @@ async function deleteContact(contact: Contact) {
               Suchprofil
             </h3>
 
+            <div style={styles.formGrid}>
             <Field label="Immobilie">
               <details style={{ position: "relative" }}>
                 <summary style={{
@@ -975,6 +976,7 @@ async function deleteContact(contact: Contact) {
                 style={styles.input}
               />
             </Field>
+          </div>
 
             {form.propertyTypes.map((propertyType) => (
               <div key={propertyType} style={{
