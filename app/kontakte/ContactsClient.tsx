@@ -1162,9 +1162,7 @@ async function deleteContact(contact: Contact) {
                 </div>
               </div>
             ))}
-          </>
-        )}
-
+          
         <Field label="Orte">
           <input
             type="text"
@@ -1183,6 +1181,8 @@ async function deleteContact(contact: Contact) {
           />
         </Field>
         </div>
+      </>
+    )}
 
         <Field label="Finanzierung geprüft">
           <select
