@@ -377,6 +377,7 @@ export async function PATCH(request: Request) {
                 ? Number(criterion.maxLivingArea)
                 : null,
               rooms: criterion.rooms || [],
+              desiredLocations: criterion.desiredLocations || [],
               houseSubType: criterion.houseSubType || null,
               apartmentSubType: criterion.apartmentSubType || null,
               locationType: criterion.locationType || null,
