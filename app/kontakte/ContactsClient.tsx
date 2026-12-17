@@ -43,6 +43,8 @@ type Contact = {
     equityAmount: string | null;
     householdSize: number | null;
     childrenCount: number | null;
+    physicalLimitations: boolean;
+    physicalLimitationsDetails: string;
     moveInTime: string | null;
     notes: string | null;
     propertyTypes: string[];
@@ -164,6 +166,8 @@ const emptyForm = {
   equityAmount: "",
   householdSize: "",
   childrenCount: "",
+  physicalLimitations: false,
+  physicalLimitationsDetails: "",
   moveInTime: "",
   searchCities: [] as string[],
   searchRadius: "",
@@ -423,6 +427,8 @@ function updateSearchCriteria(
       equityAmount: contact.searchProfile?.equityAmount || "",
       householdSize: contact.searchProfile?.householdSize?.toString() || "",
       childrenCount: contact.searchProfile?.childrenCount?.toString() || "",
+      physicalLimitations: contact.searchProfile?.physicalLimitations ?? false,
+      physicalLimitationsDetails: contact.searchProfile?.physicalLimitationsDetails || "",
       moveInTime: contact.searchProfile?.moveInTime || "",
       searchCities: contact.searchProfile?.locations?.map((location) => location.city) || [],
       searchRadius: contact.searchProfile?.locations?.[0]?.radiusKm?.toString() || "",
@@ -1263,6 +1269,43 @@ async function deleteContact(contact: Contact) {
                     style={styles.input}
                   />
                 </Field>
+
+                <Field label="Körperliche Einschränkungen vorhanden?">
+                  <select
+                    value={form.physicalLimitations ? "YES" : "NO"}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        physicalLimitations: e.target.value === "YES",
+                        physicalLimitationsDetails:
+                          e.target.value === "YES"
+                            ? form.physicalLimitationsDetails
+                            : "",
+                      })
+                    }
+                    style={styles.input}
+                  >
+                    <option value="NO">Nein</option>
+                    <option value="YES">Ja</option>
+                  </select>
+                </Field>
+
+                {form.physicalLimitations && (
+                  <Field label="Art der körperlichen Einschränkung">
+                    <input
+                      type="text"
+                      value={form.physicalLimitationsDetails}
+                      onChange={(e) =>
+                        setForm({
+                          ...form,
+                          physicalLimitationsDetails: e.target.value,
+                        })
+                      }
+                      placeholder="Bitte näher beschreiben"
+                      style={styles.input}
+                    />
+                  </Field>
+                )}
 
                 <Field label="Gewünschter Einzugstermin">
                   <select

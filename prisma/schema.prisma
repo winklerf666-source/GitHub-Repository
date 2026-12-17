@@ -288,6 +288,8 @@ model SearchProfile {
 
   householdSize          Int?
   childrenCount          Int?
+  physicalLimitations        Boolean  @default(false)
+  physicalLimitationsDetails String?
   notes      String?
 
   contact    Contact            @relation(fields: [contactId], references: [id], onDelete: Cascade)
