@@ -1235,7 +1235,8 @@ async function deleteContact(contact: Contact) {
     )}
 
             <div style={{
-              gridColumn: "1 / -1",
+              width: "100%",
+              boxSizing: "border-box",
               border: "1px solid #e5e7eb",
               borderRadius: "12px",
               padding: "20px",
@@ -1326,7 +1327,8 @@ async function deleteContact(contact: Contact) {
             </div>
 
             <div style={{
-              gridColumn: "1 / -1",
+              width: "100%",
+              boxSizing: "border-box",
               border: "1px solid #e5e7eb",
               borderRadius: "12px",
               padding: "20px",
