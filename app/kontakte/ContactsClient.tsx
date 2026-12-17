@@ -890,7 +890,12 @@ async function deleteContact(contact: Contact) {
               Suchprofil
             </h3>
 
-            <div style={styles.formGrid}>
+            <div style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(6, minmax(0, 1fr))",
+              gap: 16,
+              marginBottom: 16,
+            }}>
             <Field label="Immobilie">
               <details style={{ position: "relative" }}>
                 <summary style={{
