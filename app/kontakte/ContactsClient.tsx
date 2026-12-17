@@ -1228,7 +1228,61 @@ async function deleteContact(contact: Contact) {
       </>
     )}
 
-        
+            <div style={{
+              gridColumn: "1 / -1",
+              border: "1px solid #e5e7eb",
+              borderRadius: "12px",
+              padding: "20px",
+              marginTop: "12px",
+            }}>
+              <h3 style={styles.sectionHeading}>Personen & Einzug</h3>
+
+              <div style={styles.formGrid}>
+                <Field label="Haushaltsgröße">
+                  <input
+                    type="number"
+                    min="1"
+                    step="1"
+                    value={form.householdSize}
+                    onChange={(e) =>
+                      setForm({ ...form, householdSize: e.target.value })
+                    }
+                    style={styles.input}
+                  />
+                </Field>
+
+                <Field label="Anzahl Kinder">
+                  <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={form.childrenCount}
+                    onChange={(e) =>
+                      setForm({ ...form, childrenCount: e.target.value })
+                    }
+                    style={styles.input}
+                  />
+                </Field>
+
+                <Field label="Gewünschter Einzugstermin">
+                  <select
+                    value={form.moveInTime}
+                    onChange={(e) =>
+                      setForm({ ...form, moveInTime: e.target.value })
+                    }
+                    style={styles.input}
+                  >
+                    <option value="">Bitte auswählen</option>
+                    <option value="IMMEDIATELY">Sofort</option>
+                    <option value="WITHIN_3_MONTHS">Innerhalb 3 Monate</option>
+                    <option value="WITHIN_6_MONTHS">Innerhalb 6 Monate</option>
+                    <option value="LATER">Später</option>
+                    <option value="FLEXIBLE">Flexibel</option>
+                  </select>
+                </Field>
+              </div>
+            </div>
+
             <div style={{
               gridColumn: "1 / -1",
               border: "1px solid #e5e7eb",
@@ -1297,65 +1351,9 @@ async function deleteContact(contact: Contact) {
                   </Field>
                 )}
               </div>
-            </div>
-
-            <div style={{
-              gridColumn: "1 / -1",
-              border: "1px solid #e5e7eb",
-              borderRadius: "12px",
-              padding: "20px",
-              marginTop: "12px",
-            }}>
-              <h3 style={styles.sectionHeading}>Personen & Einzug</h3>
-
-              <div style={styles.formGrid}>
-                <Field label="Haushaltsgröße">
-                  <input
-                    type="number"
-                    min="1"
-                    step="1"
-                    value={form.householdSize}
-                    onChange={(e) =>
-                      setForm({ ...form, householdSize: e.target.value })
-                    }
-                    style={styles.input}
-                  />
-                </Field>
-
-                <Field label="Anzahl Kinder">
-                  <input
-                    type="number"
-                    min="0"
-                    step="1"
-                    value={form.childrenCount}
-                    onChange={(e) =>
-                      setForm({ ...form, childrenCount: e.target.value })
-                    }
-                    style={styles.input}
-                  />
-                </Field>
-
-                <Field label="Gewünschter Einzugstermin">
-                  <select
-                    value={form.moveInTime}
-                    onChange={(e) =>
-                      setForm({ ...form, moveInTime: e.target.value })
-                    }
-                    style={styles.input}
-                  >
-                    <option value="">Bitte auswählen</option>
-                    <option value="IMMEDIATELY">Sofort</option>
-                    <option value="WITHIN_3_MONTHS">Innerhalb 3 Monate</option>
-                    <option value="WITHIN_6_MONTHS">Innerhalb 6 Monate</option>
-                    <option value="LATER">Später</option>
-                    <option value="FLEXIBLE">Flexibel</option>
-                  </select>
-                </Field>
-              </div>
-            </div>
+            </div>            
           </>
         )}
-
 
       <Field label="Notizen">
         <textarea
