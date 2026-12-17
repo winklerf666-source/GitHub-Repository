@@ -1239,7 +1239,6 @@ async function deleteContact(contact: Contact) {
               border: "1px solid #e5e7eb",
               borderRadius: "12px",
               padding: "20px",
-              marginTop: "12px",
             }}>
               <h3 style={styles.sectionHeading}>Personen & Einzug</h3>
 
@@ -1331,7 +1330,6 @@ async function deleteContact(contact: Contact) {
               border: "1px solid #e5e7eb",
               borderRadius: "12px",
               padding: "20px",
-              marginTop: "12px",
             }}>
               <h3 style={styles.sectionHeading}>Finanzen</h3>
 
