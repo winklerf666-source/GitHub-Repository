@@ -1491,7 +1491,7 @@ async function deleteContact(contact: Contact) {
                     gap: 16,
                     marginTop: 16,
                   }}>
-                    <div style={{ gridColumn: "span 2" }}>
+                    <div style={{ gridColumn: "span 6" }}>
                       <Field label="Anzahl Stellplätze">
                         <input
                           type="number"
