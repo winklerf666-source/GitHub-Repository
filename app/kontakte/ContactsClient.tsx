@@ -1491,7 +1491,7 @@ async function deleteContact(contact: Contact) {
                     </details>
                   </Field>             
                                 
-                    <div style={{ gridColumn: "span 2" }}>
+                    <div style={{ gridColumn: "span 6" }}>
                       <Field label="Anzahl Stellplätze">
                         <input
                           type="number"
@@ -1506,7 +1506,7 @@ async function deleteContact(contact: Contact) {
                       </Field>
                     </div>
 
-                    <div style={{ gridColumn: "span 2" }}>
+                    <div style={{ gridColumn: "span 6" }}>
                       <Field label="Ausstattung">
                         <details style={{ position: "relative" }}>
                           <summary style={{
