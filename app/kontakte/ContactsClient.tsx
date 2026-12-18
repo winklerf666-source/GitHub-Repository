@@ -74,8 +74,30 @@ type Contact = {
       secondarySchools: string;
       garage: string;
       parkingSpace: string;
+      carport: string;
+      undergroundParking: string;
+      duplexParking: string;
+      parkingCount: string;
       balcony: string;
       terrace: string;
+      fittedKitchen: string;
+      elevator: string;
+      basement: string;
+      underfloorHeating: string;
+      airConditioning: string;
+      daylightBathroom: string;
+      guestToilet: string;
+      separateToilet: string;
+      bathTubAndToilet: string;
+      showerAndToilet: string;
+      bathTubAndShower: string;
+      secondBathroom: string;
+      smartHome: string;
+      electricShutters: string;
+      intercom: string;
+      videoIntercom: string;
+      parquet: string;
+      otherEquipment: string;
       barrierFree: string;
       publicTransport: string;
       convenientTraffic: string;
@@ -84,7 +106,7 @@ type Contact = {
       leisureActivities: string;
       doctors: string;
       pharmacies: string;
-      dailyNeeds: string;      
+      dailyNeeds: string;
     }[];
   } | null;
 };
@@ -396,8 +418,30 @@ function updateSearchCriteria(
       secondarySchools: "ANY",
       garage: "ANY",
       parkingSpace: "ANY",
+      carport: "ANY",
+      undergroundParking: "ANY",
+      duplexParking: "ANY",
+      parkingCount: "",
       balcony: "ANY",
       terrace: "ANY",
+      fittedKitchen: "ANY",
+      elevator: "ANY",
+      basement: "ANY",
+      underfloorHeating: "ANY",
+      airConditioning: "ANY",
+      daylightBathroom: "ANY",
+      guestToilet: "ANY",
+      separateToilet: "ANY",
+      bathTubAndToilet: "ANY",
+      showerAndToilet: "ANY",
+      bathTubAndShower: "ANY",
+      secondBathroom: "ANY",
+      smartHome: "ANY",
+      electricShutters: "ANY",
+      intercom: "ANY",
+      videoIntercom: "ANY",
+      parquet: "ANY",
+      otherEquipment: "",
       barrierFree: "ANY",
       publicTransport: "ANY",
       convenientTraffic: "ANY",
@@ -475,8 +519,30 @@ function updateSearchCriteria(
           secondarySchools: item.secondarySchools || "ANY",
           garage: item.garage || "ANY",
           parkingSpace: item.parkingSpace || "ANY",
+          carport: item.carport || "ANY",
+          undergroundParking: item.undergroundParking || "ANY",
+          duplexParking: item.duplexParking || "ANY",
+          parkingCount: item.parkingCount?.toString() || "",
           balcony: item.balcony || "ANY",
           terrace: item.terrace || "ANY",
+          fittedKitchen: item.fittedKitchen || "ANY",
+          elevator: item.elevator || "ANY",
+          basement: item.basement || "ANY",
+          underfloorHeating: item.underfloorHeating || "ANY",
+          airConditioning: item.airConditioning || "ANY",
+          daylightBathroom: item.daylightBathroom || "ANY",
+          guestToilet: item.guestToilet || "ANY",
+          separateToilet: item.separateToilet || "ANY",
+          bathTubAndToilet: item.bathTubAndToilet || "ANY",
+          showerAndToilet: item.showerAndToilet || "ANY",
+          bathTubAndShower: item.bathTubAndShower || "ANY",
+          secondBathroom: item.secondBathroom || "ANY",
+          smartHome: item.smartHome || "ANY",
+          electricShutters: item.electricShutters || "ANY",
+          intercom: item.intercom || "ANY",
+          videoIntercom: item.videoIntercom || "ANY",
+          parquet: item.parquet || "ANY",
+          otherEquipment: item.otherEquipment || "",
           barrierFree: item.barrierFree || "ANY",
           publicTransport: item.publicTransport || "ANY",
           convenientTraffic: item.convenientTraffic || "ANY",
@@ -1339,7 +1405,135 @@ async function deleteContact(contact: Contact) {
                       </div>
                     </details>
                   </Field>
+
+                  <Field label="Parkmöglichkeiten">
+                  <details style={{ position: "relative" }}>
+                    <summary style={{
+                      ...styles.input,
+                      cursor: "pointer",
+                      listStyle: "none",
+                    }}>
+                      Parkmöglichkeiten auswählen ▾
+                    </summary>
+                    <div style={{
+                      display: "grid",
+                      gridTemplateColumns: "1fr",
+                      gap: "12px",
+                      padding: "14px",
+                      border: "1px solid #ddd",
+                      borderRadius: "8px",
+                      marginTop: "5px",
+                      background: "#fff",
+                    }}>
+                      {[
+                        ["garage", "Garage"],
+                        ["parkingSpace", "Stellplatz"],
+                        ["carport", "Carport"],
+                        ["undergroundParking", "Tiefgarage"],
+                        ["duplexParking", "Duplex-Stellplatz"],
+                      ].map(([field, label]) => (
+                        <label key={field}>
+                          {label}
+                          <select
+                            value={searchCriteria[propertyType]?.[field] || "ANY"}
+                            onChange={(e) =>
+                              updateSearchCriteria(propertyType, field, e.target.value)
+                            }
+                            style={styles.input}
+                          >
+                            <option value="ANY">Keine Präferenz</option>
+                            <option value="YES">Ja</option>
+                            <option value="NO">Nein</option>
+                          </select>
+                        </label>
+                      ))}
+                    </div>
+                  </details>
+                </Field>
+
+                <Field label="Anzahl Stellplätze">
+                  <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={searchCriteria[propertyType]?.parkingCount || ""}
+                    onChange={(e) =>
+                      updateSearchCriteria(propertyType, "parkingCount", e.target.value)
+                    }
+                    style={styles.input}
+                  />
+                </Field>
                 </div>
+                <Field label="Ausstattung">
+                  <details style={{ position: "relative" }}>
+                    <summary style={{
+                      ...styles.input,
+                      cursor: "pointer",
+                      listStyle: "none",
+                    }}>
+                      Ausstattungsmerkmale auswählen ▾
+                    </summary>
+
+                    <div style={{
+                      display: "grid",
+                      gridTemplateColumns: "1fr",
+                      gap: "12px",
+                      padding: "14px",
+                      border: "1px solid #ddd",
+                      borderRadius: "8px",
+                      marginTop: "5px",
+                      background: "#fff",
+                    }}>
+                      {[
+                        ["fittedKitchen", "Einbauküche"],
+                        ["elevator", "Aufzug"],
+                        ["basement", "Keller"],
+                        ["underfloorHeating", "Fußbodenheizung"],
+                        ["airConditioning", "Klimaanlage"],
+                        ["daylightBathroom", "Tageslichtbad"],
+                        ["guestToilet", "Gäste-WC"],
+                        ["separateToilet", "Separates WC"],
+                        ["bathTubAndToilet", "Bad mit Wanne und WC"],
+                        ["showerAndToilet", "Bad mit Dusche und WC"],
+                        ["bathTubAndShower", "Bad mit Wanne und Dusche"],
+                        ["secondBathroom", "Zweites Bad"],
+                        ["smartHome", "Smart-Home"],
+                        ["electricShutters", "Elektrische Rollläden"],
+                        ["intercom", "Gegensprechanlage"],
+                        ["videoIntercom", "Gegensprechanlage mit Video"],
+                        ["parquet", "Parkett"],
+                      ].map(([field, label]) => (
+                        <label key={field}>
+                          {label}
+                          <select
+                            value={searchCriteria[propertyType]?.[field] || "ANY"}
+                            onChange={(e) =>
+                              updateSearchCriteria(propertyType, field, e.target.value)
+                            }
+                            style={styles.input}
+                          >
+                            <option value="ANY">Keine Präferenz</option>
+                            <option value="YES">Ja</option>
+                            <option value="NO">Nein</option>
+                          </select>
+                        </label>
+                      ))}
+
+                      <label>
+                        Sonstige Ausstattungsmerkmale
+                        <input
+                          type="text"
+                          placeholder="Weitere Ausstattungswünsche eingeben"
+                          value={searchCriteria[propertyType]?.otherEquipment || ""}
+                          onChange={(e) =>
+                            updateSearchCriteria(propertyType, "otherEquipment", e.target.value)
+                          }
+                          style={styles.input}
+                        />
+                      </label>
+                    </div>
+                  </details>
+                </Field>
               </div>
             ))}    
         </div>
