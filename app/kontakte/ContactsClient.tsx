@@ -1484,8 +1484,7 @@ async function deleteContact(contact: Contact) {
                       </div>
                     </details>
                   </Field>
-                </Field>
-
+                
                 <Field label="Anzahl Stellplätze">
                   <input
                     type="number"
