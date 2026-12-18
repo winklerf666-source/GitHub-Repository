@@ -233,6 +233,7 @@ export default function ContactClient() {
       undergroundParking: string;
       duplexParking: string;
       parkingCount: string;
+      otherEquipment: string;
       balcony: string;
       terrace: string;
       barrierFree: string;
