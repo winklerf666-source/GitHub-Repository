@@ -1412,48 +1412,78 @@ async function deleteContact(contact: Contact) {
                   </Field>
 
                   <Field label="Parkmöglichkeiten">
-                  <details style={{ position: "relative" }}>
-                    <summary style={{
-                      ...styles.input,
-                      cursor: "pointer",
-                      listStyle: "none",
-                    }}>
-                      Parkmöglichkeiten auswählen ▾
-                    </summary>
-                    <div style={{
-                      display: "grid",
-                      gridTemplateColumns: "1fr",
-                      gap: "12px",
-                      padding: "14px",
-                      border: "1px solid #ddd",
-                      borderRadius: "8px",
-                      marginTop: "5px",
-                      background: "#fff",
-                    }}>
-                      {[
-                        ["garage", "Garage"],
-                        ["parkingSpace", "Stellplatz"],
-                        ["carport", "Carport"],
-                        ["undergroundParking", "Tiefgarage"],
-                        ["duplexParking", "Duplex-Stellplatz"],
-                      ].map(([field, label]) => (
-                        <label key={field}>
-                          {label}
-                          <select
-                            value={searchCriteria[propertyType]?.[field] || "ANY"}
-                            onChange={(e) =>
-                              updateSearchCriteria(propertyType, field, e.target.value)
-                            }
-                            style={styles.input}
-                          >
-                            <option value="ANY">Keine Präferenz</option>
-                            <option value="YES">Ja</option>
-                            <option value="NO">Nein</option>
-                          </select>
-                        </label>
-                      ))}
-                    </div>
-                  </details>
+                    <details style={{ position: "relative" }}>
+                      <summary style={{
+                        ...styles.input,
+                        cursor: "pointer",
+                        listStyle: "none",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                      }}>
+                        <span>
+                          {[
+                            "garage",
+                            "parkingSpace",
+                            "carport",
+                            "undergroundParking",
+                            "duplexParking",
+                          ].filter((field) => searchCriteria[propertyType]?.[field] === "YES").length > 0
+                            ? `${
+                                [
+                                  "garage",
+                                  "parkingSpace",
+                                  "carport",
+                                  "undergroundParking",
+                                  "duplexParking",
+                                ].filter((field) => searchCriteria[propertyType]?.[field] === "YES").length
+                              } ausgewählt`
+                            : "Parkmöglichkeiten auswählen"}
+                        </span>
+                        <span>▾</span>
+                      </summary>
+
+                      <div style={{
+                        display: "grid",
+                        gridTemplateColumns: "1fr",
+                        gap: "12px",
+                        padding: "14px",
+                        border: "1px solid #ddd",
+                        borderRadius: "8px",
+                        marginTop: "5px",
+                        background: "#fff",
+                      }}>
+                        {[
+                          ["garage", "Garage"],
+                          ["parkingSpace", "Stellplatz"],
+                          ["carport", "Carport"],
+                          ["undergroundParking", "Tiefgarage"],
+                          ["duplexParking", "Duplex-Stellplatz"],
+                        ].map(([field, label]) => (
+                          <label key={field} style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "9px",
+                            fontSize: "15px",
+                            cursor: "pointer",
+                          }}>
+                            <input
+                              type="checkbox"
+                              checked={searchCriteria[propertyType]?.[field] === "YES"}
+                              onChange={(e) =>
+                                updateSearchCriteria(
+                                  propertyType,
+                                  field,
+                                  e.target.checked ? "YES" : "ANY"
+                                )
+                              }
+                            />
+                            {label}
+                          </label>
+                        ))}
+                      </div>
+                    </details>
+                  </Field>
                 </Field>
 
                 <Field label="Anzahl Stellplätze">
@@ -1469,14 +1499,61 @@ async function deleteContact(contact: Contact) {
                   />
                 </Field>
                 </div>
+                
                 <Field label="Ausstattung">
                   <details style={{ position: "relative" }}>
                     <summary style={{
                       ...styles.input,
                       cursor: "pointer",
                       listStyle: "none",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
                     }}>
-                      Ausstattungsmerkmale auswählen ▾
+                      <span>
+                        {[
+                          "fittedKitchen",
+                          "elevator",
+                          "basement",
+                          "underfloorHeating",
+                          "airConditioning",
+                          "daylightBathroom",
+                          "guestToilet",
+                          "separateToilet",
+                          "bathTubAndToilet",
+                          "showerAndToilet",
+                          "bathTubAndShower",
+                          "secondBathroom",
+                          "smartHome",
+                          "electricShutters",
+                          "intercom",
+                          "videoIntercom",
+                          "parquet",
+                        ].filter((field) => searchCriteria[propertyType]?.[field] === "YES").length > 0
+                          ? `${
+                              [
+                                "fittedKitchen",
+                                "elevator",
+                                "basement",
+                                "underfloorHeating",
+                                "airConditioning",
+                                "daylightBathroom",
+                                "guestToilet",
+                                "separateToilet",
+                                "bathTubAndToilet",
+                                "showerAndToilet",
+                                "bathTubAndShower",
+                                "secondBathroom",
+                                "smartHome",
+                                "electricShutters",
+                                "intercom",
+                                "videoIntercom",
+                                "parquet",
+                              ].filter((field) => searchCriteria[propertyType]?.[field] === "YES").length
+                            } ausgewählt`
+                          : "Ausstattungsmerkmale auswählen"}
+                      </span>
+                      <span>▾</span>
                     </summary>
 
                     <div style={{
@@ -1508,19 +1585,25 @@ async function deleteContact(contact: Contact) {
                         ["videoIntercom", "Gegensprechanlage mit Video"],
                         ["parquet", "Parkett"],
                       ].map(([field, label]) => (
-                        <label key={field}>
-                          {label}
-                          <select
-                            value={searchCriteria[propertyType]?.[field] || "ANY"}
+                        <label key={field} style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "9px",
+                          fontSize: "15px",
+                          cursor: "pointer",
+                        }}>
+                          <input
+                            type="checkbox"
+                            checked={searchCriteria[propertyType]?.[field] === "YES"}
                             onChange={(e) =>
-                              updateSearchCriteria(propertyType, field, e.target.value)
+                              updateSearchCriteria(
+                                propertyType,
+                                field,
+                                e.target.checked ? "YES" : "ANY"
+                              )
                             }
-                            style={styles.input}
-                          >
-                            <option value="ANY">Keine Präferenz</option>
-                            <option value="YES">Ja</option>
-                            <option value="NO">Nein</option>
-                          </select>
+                          />
+                          {label}
                         </label>
                       ))}
 
