@@ -1497,8 +1497,7 @@ async function deleteContact(contact: Contact) {
                           style={styles.input}
                         />
                       </Field>
-                    </div>
-
+                    
                       <Field label="Ausstattung">
                         <details style={{ position: "relative" }}>
                           <summary style={{
@@ -1600,8 +1599,7 @@ async function deleteContact(contact: Contact) {
                             </label>
                           </div>
                         </details>
-                      </Field>
-                    </div>
+                      </Field>                    
                   </div>
                 </div>
               </div>
