@@ -1483,149 +1483,155 @@ async function deleteContact(contact: Contact) {
                         ))}
                       </div>
                     </details>
+                  </Field>                
+                
+                <div style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(6, minmax(0, 1fr))",
+                  gap: 16,
+                  marginTop: 16,
+                }}>
+                  <Field label="Anzahl Stellplätze">
+                    <input
+                      type="number"
+                      min="0"
+                      step="1"
+                      value={searchCriteria[propertyType]?.parkingCount || ""}
+                      onChange={(e) =>
+                        updateSearchCriteria(propertyType, "parkingCount", e.target.value)
+                      }
+                      style={styles.input}
+                    />
                   </Field>
-                
-                <Field label="Anzahl Stellplätze">
-                  <input
-                    type="number"
-                    min="0"
-                    step="1"
-                    value={searchCriteria[propertyType]?.parkingCount || ""}
-                    onChange={(e) =>
-                      updateSearchCriteria(propertyType, "parkingCount", e.target.value)
-                    }
-                    style={styles.input}
-                  />
-                </Field>
-                </div>
-                
-                <Field label="Ausstattung">
-                  <details style={{ position: "relative" }}>
-                    <summary style={{
-                      ...styles.input,
-                      cursor: "pointer",
-                      listStyle: "none",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                    }}>
-                      <span>
+
+                  <Field label="Ausstattung">
+                    <details style={{ position: "relative" }}>
+                      <summary style={{
+                        ...styles.input,
+                        cursor: "pointer",
+                        listStyle: "none",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                      }}>
+                        <span>
+                          {[
+                            "fittedKitchen",
+                            "elevator",
+                            "basement",
+                            "underfloorHeating",
+                            "airConditioning",
+                            "daylightBathroom",
+                            "guestToilet",
+                            "separateToilet",
+                            "bathTubAndToilet",
+                            "showerAndToilet",
+                            "bathTubAndShower",
+                            "secondBathroom",
+                            "smartHome",
+                            "electricShutters",
+                            "intercom",
+                            "videoIntercom",
+                            "parquet",
+                          ].filter((field) => searchCriteria[propertyType]?.[field] === "YES").length > 0
+                            ? `${
+                                [
+                                  "fittedKitchen",
+                                  "elevator",
+                                  "basement",
+                                  "underfloorHeating",
+                                  "airConditioning",
+                                  "daylightBathroom",
+                                  "guestToilet",
+                                  "separateToilet",
+                                  "bathTubAndToilet",
+                                  "showerAndToilet",
+                                  "bathTubAndShower",
+                                  "secondBathroom",
+                                  "smartHome",
+                                  "electricShutters",
+                                  "intercom",
+                                  "videoIntercom",
+                                  "parquet",
+                                ].filter((field) => searchCriteria[propertyType]?.[field] === "YES").length
+                              } ausgewählt`
+                            : "Ausstattungsmerkmale auswählen"}
+                        </span>
+                        <span>▾</span>
+                      </summary>
+
+                      <div style={{
+                        display: "grid",
+                        gridTemplateColumns: "1fr",
+                        gap: "12px",
+                        padding: "14px",
+                        border: "1px solid #ddd",
+                        borderRadius: "8px",
+                        marginTop: "5px",
+                        background: "#fff",
+                      }}>
                         {[
-                          "fittedKitchen",
-                          "elevator",
-                          "basement",
-                          "underfloorHeating",
-                          "airConditioning",
-                          "daylightBathroom",
-                          "guestToilet",
-                          "separateToilet",
-                          "bathTubAndToilet",
-                          "showerAndToilet",
-                          "bathTubAndShower",
-                          "secondBathroom",
-                          "smartHome",
-                          "electricShutters",
-                          "intercom",
-                          "videoIntercom",
-                          "parquet",
-                        ].filter((field) => searchCriteria[propertyType]?.[field] === "YES").length > 0
-                          ? `${
-                              [
-                                "fittedKitchen",
-                                "elevator",
-                                "basement",
-                                "underfloorHeating",
-                                "airConditioning",
-                                "daylightBathroom",
-                                "guestToilet",
-                                "separateToilet",
-                                "bathTubAndToilet",
-                                "showerAndToilet",
-                                "bathTubAndShower",
-                                "secondBathroom",
-                                "smartHome",
-                                "electricShutters",
-                                "intercom",
-                                "videoIntercom",
-                                "parquet",
-                              ].filter((field) => searchCriteria[propertyType]?.[field] === "YES").length
-                            } ausgewählt`
-                          : "Ausstattungsmerkmale auswählen"}
-                      </span>
-                      <span>▾</span>
-                    </summary>
+                          ["fittedKitchen", "Einbauküche"],
+                          ["elevator", "Aufzug"],
+                          ["basement", "Keller"],
+                          ["underfloorHeating", "Fußbodenheizung"],
+                          ["airConditioning", "Klimaanlage"],
+                          ["daylightBathroom", "Tageslichtbad"],
+                          ["guestToilet", "Gäste-WC"],
+                          ["separateToilet", "Separates WC"],
+                          ["bathTubAndToilet", "Bad mit Wanne und WC"],
+                          ["showerAndToilet", "Bad mit Dusche und WC"],
+                          ["bathTubAndShower", "Bad mit Wanne und Dusche"],
+                          ["secondBathroom", "Zweites Bad"],
+                          ["smartHome", "Smart-Home"],
+                          ["electricShutters", "Elektrische Rollläden"],
+                          ["intercom", "Gegensprechanlage"],
+                          ["videoIntercom", "Gegensprechanlage mit Video"],
+                          ["parquet", "Parkett"],
+                        ].map(([field, label]) => (
+                          <label key={field} style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "9px",
+                            fontSize: "15px",
+                            cursor: "pointer",
+                          }}>
+                            <input
+                              type="checkbox"
+                              checked={searchCriteria[propertyType]?.[field] === "YES"}
+                              onChange={(e) =>
+                                updateSearchCriteria(
+                                  propertyType,
+                                  field,
+                                  e.target.checked ? "YES" : "ANY"
+                                )
+                              }
+                            />
+                            {label}
+                          </label>
+                        ))}
 
-                    <div style={{
-                      display: "grid",
-                      gridTemplateColumns: "1fr",
-                      gap: "12px",
-                      padding: "14px",
-                      border: "1px solid #ddd",
-                      borderRadius: "8px",
-                      marginTop: "5px",
-                      background: "#fff",
-                    }}>
-                      {[
-                        ["fittedKitchen", "Einbauküche"],
-                        ["elevator", "Aufzug"],
-                        ["basement", "Keller"],
-                        ["underfloorHeating", "Fußbodenheizung"],
-                        ["airConditioning", "Klimaanlage"],
-                        ["daylightBathroom", "Tageslichtbad"],
-                        ["guestToilet", "Gäste-WC"],
-                        ["separateToilet", "Separates WC"],
-                        ["bathTubAndToilet", "Bad mit Wanne und WC"],
-                        ["showerAndToilet", "Bad mit Dusche und WC"],
-                        ["bathTubAndShower", "Bad mit Wanne und Dusche"],
-                        ["secondBathroom", "Zweites Bad"],
-                        ["smartHome", "Smart-Home"],
-                        ["electricShutters", "Elektrische Rollläden"],
-                        ["intercom", "Gegensprechanlage"],
-                        ["videoIntercom", "Gegensprechanlage mit Video"],
-                        ["parquet", "Parkett"],
-                      ].map(([field, label]) => (
-                        <label key={field} style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "9px",
-                          fontSize: "15px",
-                          cursor: "pointer",
-                        }}>
+                        <label>
+                          Sonstige Ausstattungsmerkmale
                           <input
-                            type="checkbox"
-                            checked={searchCriteria[propertyType]?.[field] === "YES"}
+                            type="text"
+                            placeholder="Weitere Ausstattungswünsche eingeben"
+                            value={searchCriteria[propertyType]?.otherEquipment || ""}
                             onChange={(e) =>
-                              updateSearchCriteria(
-                                propertyType,
-                                field,
-                                e.target.checked ? "YES" : "ANY"
-                              )
+                              updateSearchCriteria(propertyType, "otherEquipment", e.target.value)
                             }
+                            style={styles.input}
                           />
-                          {label}
                         </label>
-                      ))}
-
-                      <label>
-                        Sonstige Ausstattungsmerkmale
-                        <input
-                          type="text"
-                          placeholder="Weitere Ausstattungswünsche eingeben"
-                          value={searchCriteria[propertyType]?.otherEquipment || ""}
-                          onChange={(e) =>
-                            updateSearchCriteria(propertyType, "otherEquipment", e.target.value)
-                          }
-                          style={styles.input}
-                        />
-                      </label>
-                    </div>
-                  </details>
-                </Field>
-              </div>
-            ))}    
+                      </div>
+                    </details>
+                  </Field>
+                </div>
+              ))}
         </div>
       </>
     )}
+
 
             <div style={{
               width: "100%",
