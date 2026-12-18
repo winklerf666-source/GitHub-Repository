@@ -74,6 +74,10 @@ searchProfile: contact.searchProfile
         houseSubType: criterion.houseSubType,
         apartmentSubType: criterion.apartmentSubType,
         mixedUseSubType: criterion.mixedUseSubType,
+        socialRooms: criterion.socialRooms,
+        separateToilets: criterion.separateToilets,
+        storageArea: criterion.storageArea?.toString() ?? null,
+        totalUsableArea: criterion.totalUsableArea?.toString() ?? null,
         maxPrice: criterion.maxPrice?.toString() ?? null,
         minLivingArea: criterion.minLivingArea?.toString() ?? null,
         maxLivingArea: criterion.maxLivingArea?.toString() ?? null,
@@ -216,6 +220,14 @@ export async function POST(request: Request) {
                   houseSubType: criterion.houseSubType || null,
                   apartmentSubType: criterion.apartmentSubType || null,
                   mixedUseSubType: criterion.mixedUseSubType || null,
+                  socialRooms: criterion.socialRooms || "ANY",
+                  separateToilets: criterion.separateToilets || null,
+                  storageArea: criterion.storageArea
+                    ? new Prisma.Decimal(criterion.storageArea)
+                    : null,
+                  totalUsableArea: criterion.totalUsableArea
+                    ? new Prisma.Decimal(criterion.totalUsableArea)
+                    : null,
                   locationType: criterion.locationType || null,
                   kindergarten: criterion.kindergarten || "ANY",
                   daycare: criterion.daycare || "ANY",
