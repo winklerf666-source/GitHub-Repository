@@ -927,7 +927,7 @@ async function deleteContact(contact: Contact) {
               <span>
                 {form.roles.length > 0
                   ? `${form.roles.length} ausgewählt`
-                  : "Kundenstatus auswählen"}
+                  : "Auswahl"}
               </span>
               <span>▾</span>
             </summary>
@@ -1020,7 +1020,7 @@ async function deleteContact(contact: Contact) {
                   <span>
                     {form.propertyTypes.length > 0
                       ? `${form.propertyTypes.length} ausgewählt`
-                      : "Immobilie auswählen"}
+                      : "Auswahl"}
                   </span>
                   <span>▾</span>
                 </summary>
@@ -1290,7 +1290,7 @@ async function deleteContact(contact: Contact) {
                         <span>
                           {(searchCriteria[propertyType]?.desiredLocations || []).length > 0
                             ? `${searchCriteria[propertyType].desiredLocations.length} ausgewählt`
-                            : "Wohnlage auswählen"}
+                            : "Auswahl"}
                         </span>
                         <span>▾</span>
                       </summary>
@@ -1365,7 +1365,7 @@ async function deleteContact(contact: Contact) {
                         <span>
                           {(searchCriteria[propertyType]?.rooms || []).length > 0
                             ? `${searchCriteria[propertyType].rooms.length} ausgewählt`
-                            : "Zimmeranzahl auswählen"}
+                            : "Auswahl"}
                         </span>
                         <span>▾</span>
                       </summary>
@@ -1438,7 +1438,7 @@ async function deleteContact(contact: Contact) {
                                   "duplexParking",
                                 ].filter((field) => searchCriteria[propertyType]?.[field] === "YES").length
                               } ausgewählt`
-                            : "Parkmöglichkeiten auswählen"}
+                            : "Auswahl"}
                         </span>
                         <span>▾</span>
                       </summary>
@@ -1529,7 +1529,7 @@ async function deleteContact(contact: Contact) {
                                       "videoIntercom", "parquet",
                                     ].filter((field) => searchCriteria[propertyType]?.[field] === "YES").length
                                   } ausgewählt`
-                                : "Ausstattungsmerkmale auswählen"}
+                                : "Auswahl"}
                             </span>
                             <span>▾</span>
                           </summary>
