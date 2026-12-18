@@ -85,6 +85,10 @@ type Contact = {
       doctors: string;
       pharmacies: string;
       dailyNeeds: string;
+      socialRooms: string;
+      separateToilets: string | null;
+      storageArea: string | null;
+      totalUsableArea: string | null;
     }[];
   } | null;
 };
