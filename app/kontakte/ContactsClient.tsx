@@ -57,6 +57,7 @@ type Contact = {
       propertyType: string;
       houseSubType: string | null;
       apartmentSubType: string | null;
+      mixedUseSubType: string | null;
       maxPrice: string | null;
       minLivingArea: string | null;
       maxLivingArea: string | null;
@@ -373,6 +374,7 @@ function updateSearchCriteria(
       desiredLocations: [],
       houseSubType: "",
       apartmentSubType: "",
+      mixedUseSubType: "",
       locationType: "",
       kindergarten: "ANY",
       daycare: "ANY",
@@ -447,6 +449,7 @@ function updateSearchCriteria(
           desiredLocations: item.desiredLocations || [],
           houseSubType: item.houseSubType || "",
           apartmentSubType: item.apartmentSubType || "",
+          mixedUseSubType: item.mixedUseSubType || "",
           locationType: item.locationType || "",
           kindergarten: item.kindergarten || "ANY",
           daycare: item.daycare || "ANY",
@@ -1079,6 +1082,32 @@ async function deleteContact(contact: Contact) {
                             {subType}
                           </option>
                         ))}
+                      </select>
+                    </Field>
+                  )}
+
+                  {propertyType === "MIXED_USE" && (
+                    <Field label="Mischnutzungstyp">
+                      <select
+                        value={searchCriteria[propertyType]?.mixedUseSubType || ""}
+                        onChange={(e) =>
+                          updateSearchCriteria(
+                            propertyType,
+                            "mixedUseSubType",
+                            e.target.value
+                          )
+                        }
+                        style={styles.input}
+                      >
+                        <option value="">Alle Mischnutzungstypen</option>
+                        <option value="Wohn- und Geschäftshaus">Wohn- und Geschäftshaus</option>
+                        <option value="Mehrfamilienhaus mit Gewerbeanteil">Mehrfamilienhaus mit Gewerbeanteil</option>
+                        <option value="Wohn- und Bürogebäude">Wohn- und Bürogebäude</option>
+                        <option value="Wohn- und Gastronomiegebäude">Wohn- und Gastronomiegebäude</option>
+                        <option value="Wohn- und Hotelgebäude">Wohn- und Hotelgebäude</option>
+                        <option value="Wohn- und Geschäftshaus mit Ladengeschäft">Wohn- und Geschäftshaus mit Ladengeschäft</option>
+                        <option value="Wohn- und Einzelhandelsgebäude">Wohn- und Einzelhandelsgebäude</option>
+                        <option value="Sonstige Mischnutzung">Sonstige Mischnutzung</option>
                       </select>
                     </Field>
                   )}
