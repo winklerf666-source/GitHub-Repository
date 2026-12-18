@@ -1601,8 +1601,7 @@ async function deleteContact(contact: Contact) {
                         </details>
                       </Field>                    
                   </div>
-                </div>
-              </div>
+                </div>              
             ))}
         </div>
       </>
