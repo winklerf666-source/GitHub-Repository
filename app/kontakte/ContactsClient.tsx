@@ -175,7 +175,7 @@ const emptyForm = {
   propertyTypes: [] as string[],
 };
 
-export default function ContactClient() {
+export default function ContactClient() {  
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [search, setSearch] = useState("");
   const [propertyTypeFilter, setPropertyTypeFilter] = useState("");
@@ -185,7 +185,8 @@ export default function ContactClient() {
   const [showForm, setShowForm] = useState(false);
   const [editingContactId, setEditingContactId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
-  const [searchCriteria, setSearchCriteria] = useState<
+  const [searchCriteria, setSearchCriteria]
+   = useState<
     Record<string, {
       maxPrice: string;
       minLivingArea: string;
@@ -194,6 +195,7 @@ export default function ContactClient() {
       desiredLocations: string[];
       houseSubType: string;
       apartmentSubType: string;
+      mixedUseSubType: string;
       locationType: string;
       kindergarten: string;
       daycare: string;
