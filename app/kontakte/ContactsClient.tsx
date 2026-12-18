@@ -84,11 +84,7 @@ type Contact = {
       leisureActivities: string;
       doctors: string;
       pharmacies: string;
-      dailyNeeds: string;
-      socialRooms: string;
-      separateToilets: string | null;
-      storageArea: string | null;
-      totalUsableArea: string | null;
+      dailyNeeds: string;      
     }[];
   } | null;
 };
@@ -222,6 +218,10 @@ export default function ContactClient() {
       doctors: string;
       pharmacies: string;
       dailyNeeds: string;
+      socialRooms: string;
+      separateToilets: string | null;
+      storageArea: string | null;
+      totalUsableArea: string | null;
     }>
   >({});
   const [loading, setLoading] = useState(true);
