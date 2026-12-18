@@ -1411,6 +1411,12 @@ async function deleteContact(contact: Contact) {
                     </details>
                   </Field>
 
+                  <div style={{
+                      display: "grid",
+                      gridTemplateColumns: "repeat(6, minmax(0, 1fr))",
+                      gap: 16,
+                      marginTop: 16,
+                    }}>  
                   <Field label="Parkmöglichkeiten">
                     <details style={{ position: "relative" }}>
                       <summary style={{
@@ -1483,15 +1489,9 @@ async function deleteContact(contact: Contact) {
                         ))}
                       </div>
                     </details>
-                  </Field>              
+                  </Field>             
                                 
-                  <div style={{
-                    display: "grid",
-                    gridTemplateColumns: "repeat(6, minmax(0, 1fr))",
-                    gap: 16,
-                    marginTop: 16,
-                  }}>
-                    <div style={{ gridColumn: "span 6" }}>
+                    <div style={{ gridColumn: "span 2" }}>
                       <Field label="Anzahl Stellplätze">
                         <input
                           type="number"
@@ -1506,7 +1506,7 @@ async function deleteContact(contact: Contact) {
                       </Field>
                     </div>
 
-                    <div style={{ gridColumn: "span 4" }}>
+                    <div style={{ gridColumn: "span 2" }}>
                       <Field label="Ausstattung">
                         <details style={{ position: "relative" }}>
                           <summary style={{
