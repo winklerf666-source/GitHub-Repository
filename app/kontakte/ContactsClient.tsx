@@ -758,7 +758,7 @@ async function deleteContact(contact: Contact) {
                 }
                 style={styles.input}
               >
-                <option value="">Kein Titel</option>
+                <option value="">Auswahl</option>
                 <option value="Dr.">Dr.</option>
                 <option value="Prof.">Prof.</option>
                 <option value="Prof. Dr.">Prof. Dr.</option>
@@ -1120,7 +1120,7 @@ async function deleteContact(contact: Contact) {
                       }
                       style={styles.input}
                     >
-                      <option value="">Keine Preisgrenze</option>
+                      <option value="">Auswahl</option>
                       {Array.from({ length: 200 }, (_, i) => (i + 1) * 50000).map((price) => (
                         <option key={price} value={String(price)}>
                           {price.toLocaleString("de-DE")} €
@@ -1142,7 +1142,7 @@ async function deleteContact(contact: Contact) {
                         }
                         style={styles.input}
                       >
-                        <option value="">Alle Wohnungstypen</option>
+                        <option value="">Auswahl</option>
                         {apartmentSubTypes.map((subType) => (
                           <option key={subType} value={subType}>
                             {subType}
@@ -1165,7 +1165,7 @@ async function deleteContact(contact: Contact) {
                         }
                         style={styles.input}
                       >
-                        <option value="">Alle Haustypen</option>
+                        <option value="">Auswahl</option>
                         {houseSubTypes.map((subType) => (
                           <option key={subType} value={subType}>
                             {subType}
@@ -1185,7 +1185,7 @@ async function deleteContact(contact: Contact) {
                           }
                           style={styles.input}
                         >
-                          <option value="">Alle Mischnutzungstypen</option>
+                          <option value="">Auswahl</option>
                           <option value="Wohn- und Geschäftshaus">Wohn- und Geschäftshaus</option>
                           <option value="Mehrfamilienhaus mit Gewerbeanteil">Mehrfamilienhaus mit Gewerbeanteil</option>
                           <option value="Wohn- und Bürogebäude">Wohn- und Bürogebäude</option>
@@ -1693,7 +1693,7 @@ async function deleteContact(contact: Contact) {
                     }
                     style={styles.input}
                   >
-                    <option value="">Bitte auswählen</option>
+                    <option value="">Auswahl</option>
                     <option value="WITHIN_3_MONTHS">Innerhalb 3 Monate</option>
                     <option value="WITHIN_6_MONTHS">Innerhalb 6 Monate</option>
                     <option value="WITHIN_9_MONTHS">Innerhalb 9 Monate</option>
@@ -1728,9 +1728,9 @@ async function deleteContact(contact: Contact) {
                     }
                     style={styles.input}
                   >
-                    <option value="PENDING">Noch nicht geprüft</option>
-                    <option value="YES">Ja</option>
                     <option value="NO">Nein</option>
+                    <option value="YES">Ja</option>
+                    <option value="PENDING">Noch nicht geprüft</option>
                   </select>
                 </Field>
 
