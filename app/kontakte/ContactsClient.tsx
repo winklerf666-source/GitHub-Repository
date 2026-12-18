@@ -229,6 +229,10 @@ export default function ContactClient() {
       secondarySchools: string;
       garage: string;
       parkingSpace: string;
+      carport: string;
+      undergroundParking: string;
+      duplexParking: string;
+      parkingCount: string;
       balcony: string;
       terrace: string;
       barrierFree: string;
