@@ -1613,7 +1613,6 @@ async function deleteContact(contact: Contact) {
                   </div>
                 </div>
               </div>
-            </div>
           ))}
         </div>
       </>
