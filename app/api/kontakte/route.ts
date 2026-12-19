@@ -125,6 +125,9 @@ searchProfile: contact.searchProfile
         maxPrice: criterion.maxPrice?.toString() ?? null,
         minLivingArea: criterion.minLivingArea?.toString() ?? null,
         maxLivingArea: criterion.maxLivingArea?.toString() ?? null,
+        commercialUsableArea: criterion.commercialUsableArea?.toString() ?? null,
+        commercialProductionArea: criterion.commercialProductionArea?.toString() ?? null,
+        commercialStorageArea: criterion.commercialStorageArea?.toString() ?? null,
         rooms: criterion.rooms,
         desiredLocations: criterion.desiredLocations,
         locationType: criterion.locationType,
@@ -281,24 +284,15 @@ export async function POST(request: Request) {
                   maxLivingArea: criterion.maxLivingArea
                     ? Number(criterion.maxLivingArea)
                     : null,
-                  commercialMinUsableArea: criterion.commercialMinUsableArea
-                    ? Number(criterion.commercialMinUsableArea)
+                  commercialUsableArea: criterion.commercialUsableArea
+                    ? Number(criterion.commercialUsableArea)
                     : null,
-                  commercialMaxUsableArea: criterion.commercialMaxUsableArea
-                    ? Number(criterion.commercialMaxUsableArea)
+                  commercialProductionArea: criterion.commercialProductionArea
+                    ? Number(criterion.commercialProductionArea)
                     : null,
-                  commercialMinProductionArea: criterion.commercialMinProductionArea
-                    ? Number(criterion.commercialMinProductionArea)
+                  commercialStorageArea: criterion.commercialStorageArea
+                    ? Number(criterion.commercialStorageArea)
                     : null,
-                  commercialMaxProductionArea: criterion.commercialMaxProductionArea
-                    ? Number(criterion.commercialMaxProductionArea)
-                    : null,
-                  commercialMinStorageArea: criterion.commercialMinStorageArea
-                    ? Number(criterion.commercialMinStorageArea)
-                    : null,
-                  commercialMaxStorageArea: criterion.commercialMaxStorageArea
-                    ? Number(criterion.commercialMaxStorageArea)
-                    : null,  
                   rooms: criterion.rooms || [],
                   desiredLocations: criterion.desiredLocations || [],
                   houseSubType: criterion.houseSubType || null,
@@ -552,26 +546,14 @@ export async function PATCH(request: Request) {
               minLivingArea: criterion.minLivingArea
                 ? Number(criterion.minLivingArea)
                 : null,
-              maxLivingArea: criterion.maxLivingArea
-                ? Number(criterion.maxLivingArea)
+              commercialUsableArea: criterion.commercialUsableArea
+                ? Number(criterion.commercialUsableArea)
                 : null,
-              commercialMinUsableArea: criterion.commercialMinUsableArea
-                ? Number(criterion.commercialMinUsableArea)
+              commercialProductionArea: criterion.commercialProductionArea
+                ? Number(criterion.commercialProductionArea)
                 : null,
-              commercialMaxUsableArea: criterion.commercialMaxUsableArea
-                ? Number(criterion.commercialMaxUsableArea)
-                : null,
-              commercialMinProductionArea: criterion.commercialMinProductionArea
-                ? Number(criterion.commercialMinProductionArea)
-                : null,
-              commercialMaxProductionArea: criterion.commercialMaxProductionArea
-                ? Number(criterion.commercialMaxProductionArea)
-                : null,
-              commercialMinStorageArea: criterion.commercialMinStorageArea
-                ? Number(criterion.commercialMinStorageArea)
-                : null,
-              commercialMaxStorageArea: criterion.commercialMaxStorageArea
-                ? Number(criterion.commercialMaxStorageArea)
+              commercialStorageArea: criterion.commercialStorageArea
+                ? Number(criterion.commercialStorageArea)
                 : null,
               rooms: criterion.rooms || [],
               desiredLocations: criterion.desiredLocations || [],

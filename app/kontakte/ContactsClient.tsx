@@ -59,12 +59,9 @@ type Contact = {
       apartmentSubType: string | null;
       mixedUseSubType: string | null;
       commercialSubType: string | null;
-      commercialMinUsableArea: string;
-      commercialMaxUsableArea: string;
-      commercialMinProductionArea: string;
-      commercialMaxProductionArea: string;
-      commercialMinStorageArea: string;
-      commercialMaxStorageArea: string;
+      commercialUsableArea: string;
+      commercialProductionArea: string;
+      commercialStorageArea: string;
       commercialOffice: string;
       commercialAdministration: string;
       commercialMeetingRooms: string;
@@ -273,12 +270,9 @@ export default function ContactClient() {
       apartmentSubType: string;
       mixedUseSubType: string;
       commercialSubType: string;
-      commercialMinUsableArea: string;
-      commercialMaxUsableArea: string;
-      commercialMinProductionArea: string;
-      commercialMaxProductionArea: string;
-      commercialMinStorageArea: string;
-      commercialMaxStorageArea: string;
+      commercialUsableArea: "",
+      commercialProductionArea: "",
+      commercialStorageArea: "",
       commercialOffice: string;
       commercialAdministration: string;
       commercialMeetingRooms: string;
@@ -513,12 +507,9 @@ function updateSearchCriteria(
       apartmentSubType: "",
       mixedUseSubType: "",
       commercialSubType: "",
-      commercialMinUsableArea: "",
-      commercialMaxUsableArea: "",
-      commercialMinProductionArea: "",
-      commercialMaxProductionArea: "",
-      commercialMinStorageArea: "",
-      commercialMaxStorageArea: "",
+      commercialUsableArea: "",
+      commercialProductionArea: "",
+      commercialStorageArea: "",
       commercialOffice: "ANY",
       commercialAdministration: "ANY",
       commercialMeetingRooms: "ANY",
@@ -664,12 +655,9 @@ function updateSearchCriteria(
           apartmentSubType: item.apartmentSubType || "",
           mixedUseSubType: item.mixedUseSubType || "",
           commercialSubType: item.commercialSubType || "",
-          commercialMinUsableArea: item.commercialMinUsableArea?.toString() || "",
-          commercialMaxUsableArea: item.commercialMaxUsableArea?.toString() || "",
-          commercialMinProductionArea: item.commercialMinProductionArea?.toString() || "",
-          commercialMaxProductionArea: item.commercialMaxProductionArea?.toString() || "",
-          commercialMinStorageArea: item.commercialMinStorageArea?.toString() || "",
-          commercialMaxStorageArea: item.commercialMaxStorageArea?.toString() || "",
+          commercialUsableArea: item.commercialUsableArea?.toString() || "",
+          commercialProductionArea: item.commercialProductionArea?.toString() || "",
+          commercialStorageArea: item.commercialStorageArea?.toString() || "",
           commercialOffice: item.commercialOffice || "ANY",
           commercialAdministration: item.commercialAdministration || "ANY",
           commercialMeetingRooms: item.commercialMeetingRooms || "ANY",
@@ -1480,73 +1468,153 @@ async function deleteContact(contact: Contact) {
                         </select>
                       </Field>
 
-                      <Field label="Nutzfläche von (m²)">
+                      <Field label="Lage">
+                        <details style={{ position: "relative" }}>
+                          <summary style={{
+                            ...styles.input,
+                            cursor: "pointer",
+                            listStyle: "none",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                          }}>
+                            <span>
+                              {(searchCriteria[propertyType]?.desiredLocations || []).length > 0
+                                ? `${searchCriteria[propertyType].desiredLocations.length} ausgewählt`
+                                : "Auswahl"}
+                            </span>
+                            <span>▾</span>
+                          </summary>
+
+                          <div style={{
+                            display: "grid",
+                            gridTemplateColumns: "1fr",
+                            gap: "12px",
+                            padding: "14px",
+                            border: "1px solid #ddd",
+                            borderRadius: "8px",
+                            marginTop: "5px",
+                            background: "#fff",
+                          }}>
+                            {["Zentrale Lage", "Randlage", "Industriegebiet"].map((location) => (
+                              <label key={location} style={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: "9px",
+                                fontSize: "15px",
+                                cursor: "pointer",
+                              }}>
+                                <input
+                                  type="checkbox"
+                                  checked={(searchCriteria[propertyType]?.desiredLocations || []).includes(location)}
+                                  onChange={(e) => {
+                                    const current = searchCriteria[propertyType]?.desiredLocations || [];
+                                    updateSearchCriteria(
+                                      propertyType,
+                                      "desiredLocations",
+                                      e.target.checked
+                                        ? [...current, location]
+                                        : current.filter((item) => item !== location)
+                                    );
+                                  }}
+                                />
+                                {location}
+                              </label>
+                            ))}
+                          </div>
+                        </details>
+                      </Field>
+
+                      <Field label="Büroräume">
+                        <details style={{ position: "relative" }}>
+                          <summary style={{
+                            ...styles.input,
+                            cursor: "pointer",
+                            listStyle: "none",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                          }}>
+                            <span>
+                              {(searchCriteria[propertyType]?.rooms || []).length > 0
+                                ? `${searchCriteria[propertyType].rooms.length} ausgewählt`
+                                : "Auswahl"}
+                            </span>
+                            <span>▾</span>
+                          </summary>
+
+                          <div style={{
+                            display: "grid",
+                            gridTemplateColumns: "1fr",
+                            gap: "12px",
+                            padding: "14px",
+                            border: "1px solid #ddd",
+                            borderRadius: "8px",
+                            marginTop: "5px",
+                            background: "#fff",
+                            maxHeight: "240px",
+                            overflowY: "auto",
+                          }}>
+                            {Array.from({ length: 50 }, (_, i) => i + 1).map((rooms) => (
+                              <label key={rooms} style={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: "9px",
+                                fontSize: "15px",
+                                cursor: "pointer",
+                              }}>
+                                <input
+                                  type="checkbox"
+                                  checked={(searchCriteria[propertyType]?.rooms || []).includes(rooms)}
+                                  onChange={(e) => {
+                                    const currentRooms = searchCriteria[propertyType]?.rooms || [];
+                                    updateSearchCriteria(
+                                      propertyType,
+                                      "rooms",
+                                      e.target.checked
+                                        ? [...currentRooms, rooms]
+                                        : currentRooms.filter((room) => room !== rooms)
+                                    );
+                                  }}
+                                />
+                                {rooms} Büroräume
+                              </label>
+                            ))}
+                          </div>
+                        </details>
+                      </Field>
+
+                      <Field label="Nutzfläche (m²)">
                         <input
                           type="number"
                           min="0"
-                          value={searchCriteria[propertyType]?.commercialMinUsableArea || ""}
+                          value={searchCriteria[propertyType]?.commercialUsableArea || ""}
                           onChange={(e) =>
-                            updateSearchCriteria(propertyType, "commercialMinUsableArea", e.target.value)
+                            updateSearchCriteria(propertyType, "commercialUsableArea", e.target.value)
                           }
                           style={styles.input}
                         />
                       </Field>
 
-                      <Field label="Nutzfläche bis (m²)">
+                      <Field label="Produktionsfläche (m²)">
                         <input
                           type="number"
                           min="0"
-                          value={searchCriteria[propertyType]?.commercialMaxUsableArea || ""}
+                          value={searchCriteria[propertyType]?.commercialProductionArea || ""}
                           onChange={(e) =>
-                            updateSearchCriteria(propertyType, "commercialMaxUsableArea", e.target.value)
+                            updateSearchCriteria(propertyType, "commercialProductionArea", e.target.value)
                           }
                           style={styles.input}
                         />
                       </Field>
 
-                      <Field label="Produktionsfläche von (m²)">
+                      <Field label="Lagerfläche (m²)">
                         <input
                           type="number"
                           min="0"
-                          value={searchCriteria[propertyType]?.commercialMinProductionArea || ""}
+                          value={searchCriteria[propertyType]?.commercialStorageArea || ""}
                           onChange={(e) =>
-                            updateSearchCriteria(propertyType, "commercialMinProductionArea", e.target.value)
-                          }
-                          style={styles.input}
-                        />
-                      </Field>
-
-                      <Field label="Produktionsfläche bis (m²)">
-                        <input
-                          type="number"
-                          min="0"
-                          value={searchCriteria[propertyType]?.commercialMaxProductionArea || ""}
-                          onChange={(e) =>
-                            updateSearchCriteria(propertyType, "commercialMaxProductionArea", e.target.value)
-                          }
-                          style={styles.input}
-                        />
-                      </Field>
-
-                      <Field label="Lagerfläche von (m²)">
-                        <input
-                          type="number"
-                          min="0"
-                          value={searchCriteria[propertyType]?.commercialMinStorageArea || ""}
-                          onChange={(e) =>
-                            updateSearchCriteria(propertyType, "commercialMinStorageArea", e.target.value)
-                          }
-                          style={styles.input}
-                        />
-                      </Field>
-
-                      <Field label="Lagerfläche bis (m²)">
-                        <input
-                          type="number"
-                          min="0"
-                          value={searchCriteria[propertyType]?.commercialMaxStorageArea || ""}
-                          onChange={(e) =>
-                            updateSearchCriteria(propertyType, "commercialMaxStorageArea", e.target.value)
+                            updateSearchCriteria(propertyType, "commercialStorageArea", e.target.value)
                           }
                           style={styles.input}
                         />
@@ -1774,67 +1842,9 @@ async function deleteContact(contact: Contact) {
                     </details>
                   </Field>
                   )}
-
-                  {propertyType === "COMMERCIAL" && (
-                    <Field label="Lage">
-                      <details style={{ position: "relative" }}>
-                        <summary style={{
-                          ...styles.input,
-                          cursor: "pointer",
-                          listStyle: "none",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "space-between",
-                        }}>
-                          <span>
-                            {(searchCriteria[propertyType]?.desiredLocations || []).length > 0
-                              ? `${searchCriteria[propertyType].desiredLocations.length} ausgewählt`
-                              : "Auswahl"}
-                          </span>
-                          <span>▾</span>
-                        </summary>
-
-                        <div style={{
-                          display: "grid",
-                          gridTemplateColumns: "1fr",
-                          gap: "12px",
-                          padding: "14px",
-                          border: "1px solid #ddd",
-                          borderRadius: "8px",
-                          marginTop: "5px",
-                          background: "#fff",
-                        }}>
-                          {["Zentrale Lage", "Randlage", "Industriegebiet"].map((location) => (
-                            <label key={location} style={{
-                              display: "flex",
-                              alignItems: "center",
-                              gap: "9px",
-                              fontSize: "15px",
-                              cursor: "pointer",
-                            }}>
-                              <input
-                                type="checkbox"
-                                checked={(searchCriteria[propertyType]?.desiredLocations || []).includes(location)}
-                                onChange={(e) => {
-                                  const current = searchCriteria[propertyType]?.desiredLocations || [];
-                                  updateSearchCriteria(
-                                    propertyType,
-                                    "desiredLocations",
-                                    e.target.checked
-                                      ? [...current, location]
-                                      : current.filter((item) => item !== location)
-                                  );
-                                }}
-                              />
-                              {location}
-                            </label>
-                          ))}
-                        </div>
-                      </details>
-                    </Field>
-                  )}
-                  
-                  <Field label={propertyType === "COMMERCIAL" ? "Büroräume" : "Zimmeranzahl"}>
+                                   
+                {propertyType !== "COMMERCIAL" && (
+                  <Field label="Zimmeranzahl">
                     <details style={{ position: "relative" }}>
                       <summary style={{
                         ...styles.input,
@@ -1892,6 +1902,7 @@ async function deleteContact(contact: Contact) {
                       </div>
                     </details>
                   </Field>
+                )}
 
                   <Field label="Parkmöglichkeiten">
                     <details style={{ position: "relative" }}>
