@@ -187,7 +187,7 @@ const emptyForm = {
   city: "",
   employee: "Nicht zugewiesen",
   notes: "",
-  financingChecked: "PENDING",
+  financingChecked: "NO",
   financingInquiryWanted: false,
   equityUsed: false,
   equityAmount: "",
