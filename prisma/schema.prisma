@@ -325,6 +325,7 @@ model SearchLocation {
   houseSubType     String?
   apartmentSubType String?
   mixedUseSubType String?
+  commercialSubType String?
   socialRooms     Preference @default(ANY)
   separateToilets String?
   storageArea     Decimal?   @db.Decimal(10, 2)

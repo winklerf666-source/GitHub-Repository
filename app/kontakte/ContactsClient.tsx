@@ -58,6 +58,7 @@ type Contact = {
       houseSubType: string | null;
       apartmentSubType: string | null;
       mixedUseSubType: string | null;
+      commercialSubType: string | null;
       socialRooms: string;
       separateToilets: string | null;
       storageArea: string | null;
@@ -222,6 +223,7 @@ export default function ContactClient() {
       houseSubType: string;
       apartmentSubType: string;
       mixedUseSubType: string;
+      commercialSubType: string;
       locationType: string;
       kindergarten: string;
       daycare: string;
@@ -412,6 +414,7 @@ function updateSearchCriteria(
       houseSubType: "",
       apartmentSubType: "",
       mixedUseSubType: "",
+      commercialSubType: "",
       socialRooms: "ANY",
       separateToilets: "",
       storageArea: "",
@@ -513,6 +516,7 @@ function updateSearchCriteria(
           houseSubType: item.houseSubType || "",
           apartmentSubType: item.apartmentSubType || "",
           mixedUseSubType: item.mixedUseSubType || "",
+          commercialSubType: item.commercialSubType || "",
           socialRooms: item.socialRooms || "ANY",
           separateToilets: item.separateToilets || "",
           storageArea: item.storageArea || "",
@@ -1249,6 +1253,35 @@ async function deleteContact(contact: Contact) {
                           }
                           style={styles.input}
                         />
+                      </Field>
+                    </>
+                  )}
+
+                  {propertyType === "COMMERCIAL" && (
+                    <>
+                      <Field label="Gewerbetyp">
+                        <select
+                          value={searchCriteria[propertyType]?.commercialSubType || ""}
+                          onChange={(e) =>
+                            updateSearchCriteria(propertyType, "commercialSubType", e.target.value)
+                          }
+                          style={styles.input}
+                        >
+                          <option value="">Auswahl</option>
+                          <option value="Büro">Büro</option>
+                          <option value="Praxis">Praxis</option>
+                          <option value="Ladenlokal">Ladenlokal</option>
+                          <option value="Einzelhandel">Einzelhandel</option>
+                          <option value="Gastronomie">Gastronomie</option>
+                          <option value="Hotel">Hotel</option>
+                          <option value="Pension">Pension</option>
+                          <option value="Lager">Lager</option>
+                          <option value="Logistik">Logistik</option>
+                          <option value="Produktionsgebäude">Produktionsgebäude</option>
+                          <option value="Industriegebäude">Industriegebäude</option>
+                          <option value="Werkstatt">Werkstatt</option>
+                          <option value="Sonstige Gewerbeimmobilie">Sonstige Gewerbeimmobilie</option>
+                        </select>
                       </Field>
                     </>
                   )}

@@ -74,6 +74,7 @@ searchProfile: contact.searchProfile
         houseSubType: criterion.houseSubType,
         apartmentSubType: criterion.apartmentSubType,
         mixedUseSubType: criterion.mixedUseSubType,
+        commercialSubType: criterion.commercialSubType,
         socialRooms: criterion.socialRooms,
         separateToilets: criterion.separateToilets,
         storageArea: criterion.storageArea?.toString() ?? null,
@@ -242,6 +243,7 @@ export async function POST(request: Request) {
                   houseSubType: criterion.houseSubType || null,
                   apartmentSubType: criterion.apartmentSubType || null,
                   mixedUseSubType: criterion.mixedUseSubType || null,
+                  commercialSubType: criterion.commercialSubType || null,
                   socialRooms: criterion.socialRooms || "ANY",
                   separateToilets: criterion.separateToilets || null,
                   storageArea: criterion.storageArea
