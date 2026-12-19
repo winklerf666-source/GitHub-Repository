@@ -747,7 +747,7 @@ function updateSearchCriteria(
           dailyNeeds: item.dailyNeeds || "ANY",
         },
       ])
-    )
+    ) as typeof searchCriteria
   );
   
    setEditingContactId(contact.id);
