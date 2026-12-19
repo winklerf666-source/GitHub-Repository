@@ -273,6 +273,12 @@ export default function ContactClient() {
       apartmentSubType: string;
       mixedUseSubType: string;
       commercialSubType: string;
+      commercialMinUsableArea: string;
+      commercialMaxUsableArea: string;
+      commercialMinProductionArea: string;
+      commercialMaxProductionArea: string;
+      commercialMinStorageArea: string;
+      commercialMaxStorageArea: string;
       commercialOffice: string;
       commercialAdministration: string;
       commercialMeetingRooms: string;
