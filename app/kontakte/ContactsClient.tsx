@@ -1364,81 +1364,25 @@ async function deleteContact(contact: Contact) {
                   )}
 
                   {propertyType === "MIXED_USE" && (
-                    <>
-                      <Field label="Mischnutzungstyp">
-                        <select
-                          value={searchCriteria[propertyType]?.mixedUseSubType || ""}
-                          onChange={(e) =>
-                            updateSearchCriteria(propertyType, "mixedUseSubType", e.target.value)
-                          }
-                          style={styles.input}
-                        >
-                          <option value="">Auswahl</option>
-                          <option value="Wohn- und Geschäftshaus">Wohn- und Geschäftshaus</option>
-                          <option value="Mehrfamilienhaus mit Gewerbeanteil">Mehrfamilienhaus mit Gewerbeanteil</option>
-                          <option value="Wohn- und Bürogebäude">Wohn- und Bürogebäude</option>
-                          <option value="Wohn- und Gastronomiegebäude">Wohn- und Gastronomiegebäude</option>
-                          <option value="Wohn- und Hotelgebäude">Wohn- und Hotelgebäude</option>
-                          <option value="Wohn- und Geschäftshaus mit Ladengeschäft">Wohn- und Geschäftshaus mit Ladengeschäft</option>
-                          <option value="Wohn- und Einzelhandelsgebäude">Wohn- und Einzelhandelsgebäude</option>
-                          <option value="Sonstige Mischnutzung">Sonstige Mischnutzung</option>
-                        </select>
-                      </Field>
-
-                      <Field label="Sozialräume">
-                        <select
-                          value={searchCriteria[propertyType]?.socialRooms || "ANY"}
-                          onChange={(e) =>
-                            updateSearchCriteria(propertyType, "socialRooms", e.target.value)
-                          }
-                          style={styles.input}
-                        >
-                          <option value="YES">Vorhanden</option>
-                          <option value="NO">Nicht vorhanden</option>
-                          <option value="ANY">Keine Präferenz</option>
-                        </select>
-                      </Field>
-
-                      <Field label="Toiletten">
-                        <select
-                          value={searchCriteria[propertyType]?.separateToilets || ""}
-                          onChange={(e) =>
-                            updateSearchCriteria(propertyType, "separateToilets", e.target.value)
-                          }
-                          style={styles.input}
-                        >
-                          <option value="">Keine Präferenz</option>
-                          <option value="UNISEX">Unisex</option>
-                          <option value="SEPARATE">Getrennt Frau / Mann</option>
-                        </select>
-                      </Field>
-
-                      <Field label="Lagerfläche (m²)">
-                        <input
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          value={searchCriteria[propertyType]?.storageArea || ""}
-                          onChange={(e) =>
-                            updateSearchCriteria(propertyType, "storageArea", e.target.value)
-                          }
-                          style={styles.input}
-                        />
-                      </Field>
-
-                      <Field label="Nutzfläche gesamt (m²)">
-                        <input
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          value={searchCriteria[propertyType]?.totalUsableArea || ""}
-                          onChange={(e) =>
-                            updateSearchCriteria(propertyType, "totalUsableArea", e.target.value)
-                          }
-                          style={styles.input}
-                        />
-                      </Field>
-                    </>
+                    <Field label="Mischnutzungstyp">
+                      <select
+                        value={searchCriteria[propertyType]?.mixedUseSubType || ""}
+                        onChange={(e) =>
+                          updateSearchCriteria(propertyType, "mixedUseSubType", e.target.value)
+                        }
+                        style={styles.input}
+                      >
+                        <option value="">Auswahl</option>
+                        <option value="Wohn- und Geschäftshaus">Wohn- und Geschäftshaus</option>
+                        <option value="Mehrfamilienhaus mit Gewerbeanteil">Mehrfamilienhaus mit Gewerbeanteil</option>
+                        <option value="Wohn- und Bürogebäude">Wohn- und Bürogebäude</option>
+                        <option value="Wohn- und Gastronomiegebäude">Wohn- und Gastronomiegebäude</option>
+                        <option value="Wohn- und Hotelgebäude">Wohn- und Hotelgebäude</option>
+                        <option value="Wohn- und Geschäftshaus mit Ladengeschäft">Wohn- und Geschäftshaus mit Ladengeschäft</option>
+                        <option value="Wohn- und Einzelhandelsgebäude">Wohn- und Einzelhandelsgebäude</option>
+                        <option value="Sonstige Mischnutzung">Sonstige Mischnutzung</option>
+                      </select>
+                    </Field>
                   )}
                   
                   {propertyType === "COMMERCIAL" && (
@@ -1847,7 +1791,9 @@ async function deleteContact(contact: Contact) {
                   </Field>
                   )}
                                    
-                {propertyType !== "COMMERCIAL" && (
+                {(propertyType === "APARTMENT" ||
+                  propertyType === "HOUSE" ||
+                  propertyType === "MIXED_USE") && (
                   <Field label="Zimmeranzahl">
                     <details style={{ position: "relative" }}>
                       <summary style={{
@@ -1906,6 +1852,64 @@ async function deleteContact(contact: Contact) {
                       </div>
                     </details>
                   </Field>
+                )}
+
+                {propertyType === "MIXED_USE" && (
+                  <>
+                    <Field label="Sozialräume">
+                      <select
+                        value={searchCriteria[propertyType]?.socialRooms || "ANY"}
+                        onChange={(e) =>
+                          updateSearchCriteria(propertyType, "socialRooms", e.target.value)
+                        }
+                        style={styles.input}
+                      >
+                        <option value="YES">Vorhanden</option>
+                        <option value="NO">Nicht vorhanden</option>
+                        <option value="ANY">Keine Präferenz</option>
+                      </select>
+                    </Field>
+
+                    <Field label="Toiletten">
+                      <select
+                        value={searchCriteria[propertyType]?.separateToilets || ""}
+                        onChange={(e) =>
+                          updateSearchCriteria(propertyType, "separateToilets", e.target.value)
+                        }
+                        style={styles.input}
+                      >
+                        <option value="">Keine Präferenz</option>
+                        <option value="UNISEX">Unisex</option>
+                        <option value="SEPARATE">Getrennt Frau / Mann</option>
+                      </select>
+                    </Field>
+
+                    <Field label="Nutzfläche gesamt (m²)">
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={searchCriteria[propertyType]?.totalUsableArea || ""}
+                        onChange={(e) =>
+                          updateSearchCriteria(propertyType, "totalUsableArea", e.target.value)
+                        }
+                        style={styles.input}
+                      />
+                    </Field>
+
+                    <Field label="Lagerfläche (m²)">
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={searchCriteria[propertyType]?.storageArea || ""}
+                        onChange={(e) =>
+                          updateSearchCriteria(propertyType, "storageArea", e.target.value)
+                        }
+                        style={styles.input}
+                      />
+                    </Field>
+                  </>
                 )}
 
                   <Field label="Parkmöglichkeiten">
