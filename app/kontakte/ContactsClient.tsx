@@ -743,7 +743,7 @@ async function deleteContact(contact: Contact) {
                 }
                 style={styles.input}
               >
-                <option value="">Bitte auswählen</option>
+                <option value="">Auswahl</option>
                 <option value="Herr">Herr</option>
                 <option value="Frau">Frau</option>
                 <option value="Divers">Divers</option>
@@ -1729,8 +1729,8 @@ async function deleteContact(contact: Contact) {
                     style={styles.input}
                   >
                     <option value="NO">Nein</option>
-                    <option value="YES">Ja</option>
                     <option value="PENDING">Noch nicht geprüft</option>
+                    <option value="YES">Ja</option>                                        
                   </select>
                 </Field>
 
