@@ -59,6 +59,49 @@ type Contact = {
       apartmentSubType: string | null;
       mixedUseSubType: string | null;
       commercialSubType: string | null;
+      commercialOffice: string;
+      commercialAdministration: string;
+      commercialMeetingRooms: string;
+      commercialReception: string;
+      commercialKitchen: string;
+      commercialCanteen: string;
+      commercialSocialRooms: string;
+      commercialChangingRooms: string;
+      commercialWashrooms: string;
+      commercialShowers: string;
+      commercialStorageRoom: string;
+      commercialBasement: string;
+      commercialServerRoom: string;
+      commercialPassengerElevator: string;
+      commercialFreightElevator: string;
+      commercialLiftingPlatforms: string;
+      commercialOutdoorStorage: string;
+      commercialLoadingRamp: string;
+      commercialGroundLevelDelivery: string;
+      commercialRollerShutterDoors: string;
+      commercialHeavyDutyFloor: string;
+      commercialSalesArea: string;
+      commercialShopWindow: string;
+      commercialAirConditioning: string;
+      commercialVentilation: string;
+      commercialFiberOptic: string;
+      commercialHighVoltage: string;
+      commercialCompressedAir: string;
+      commercialEmergencyPower: string;
+      commercialPhotovoltaics: string;
+      commercialColdRooms: string;
+      commercialFreezerRooms: string;
+      commercialFloorDrains: string;
+      commercialOilSeparator: string;
+      commercialGreaseSeparator: string;
+      commercialSecuritySystem: string;
+      commercialAlarmSystem: string;
+      commercialVideoSurveillance: string;
+      commercialSprinklerSystem: string;
+      commercialFireProtection: string;
+      commercialCrane: string;
+      commercialBridgeCrane: string;
+      commercialSwingCrane: string;      
       socialRooms: string;
       separateToilets: string | null;
       storageArea: string | null;
@@ -224,6 +267,49 @@ export default function ContactClient() {
       apartmentSubType: string;
       mixedUseSubType: string;
       commercialSubType: string;
+      commercialOffice: "ANY",
+      commercialAdministration: "ANY",
+      commercialMeetingRooms: "ANY",
+      commercialReception: "ANY",
+      commercialKitchen: "ANY",
+      commercialCanteen: "ANY",
+      commercialSocialRooms: "ANY",
+      commercialChangingRooms: "ANY",
+      commercialWashrooms: "ANY",
+      commercialShowers: "ANY",
+      commercialStorageRoom: "ANY",
+      commercialBasement: "ANY",
+      commercialServerRoom: "ANY",
+      commercialPassengerElevator: "ANY",
+      commercialFreightElevator: "ANY",
+      commercialLiftingPlatforms: "ANY",
+      commercialOutdoorStorage: "ANY",
+      commercialLoadingRamp: "ANY",
+      commercialGroundLevelDelivery: "ANY",
+      commercialRollerShutterDoors: "ANY",
+      commercialHeavyDutyFloor: "ANY",
+      commercialSalesArea: "ANY",
+      commercialShopWindow: "ANY",
+      commercialAirConditioning: "ANY",
+      commercialVentilation: "ANY",
+      commercialFiberOptic: "ANY",
+      commercialHighVoltage: "ANY",
+      commercialCompressedAir: "ANY",
+      commercialEmergencyPower: "ANY",
+      commercialPhotovoltaics: "ANY",
+      commercialColdRooms: "ANY",
+      commercialFreezerRooms: "ANY",
+      commercialFloorDrains: "ANY",
+      commercialOilSeparator: "ANY",
+      commercialGreaseSeparator: "ANY",
+      commercialSecuritySystem: "ANY",
+      commercialAlarmSystem: "ANY",
+      commercialVideoSurveillance: "ANY",
+      commercialSprinklerSystem: "ANY",
+      commercialFireProtection: "ANY",
+      commercialCrane: "ANY",
+      commercialBridgeCrane: "ANY",
+      commercialSwingCrane: "ANY",
       locationType: string;
       kindergarten: string;
       daycare: string;
@@ -415,6 +501,49 @@ function updateSearchCriteria(
       apartmentSubType: "",
       mixedUseSubType: "",
       commercialSubType: "",
+      commercialOffice: "ANY",
+      commercialAdministration: "ANY",
+      commercialMeetingRooms: "ANY",
+      commercialReception: "ANY",
+      commercialKitchen: "ANY",
+      commercialCanteen: "ANY",
+      commercialSocialRooms: "ANY",
+      commercialChangingRooms: "ANY",
+      commercialWashrooms: "ANY",
+      commercialShowers: "ANY",
+      commercialStorageRoom: "ANY",
+      commercialBasement: "ANY",
+      commercialServerRoom: "ANY",
+      commercialPassengerElevator: "ANY",
+      commercialFreightElevator: "ANY",
+      commercialLiftingPlatforms: "ANY",
+      commercialOutdoorStorage: "ANY",
+      commercialLoadingRamp: "ANY",
+      commercialGroundLevelDelivery: "ANY",
+      commercialRollerShutterDoors: "ANY",
+      commercialHeavyDutyFloor: "ANY",
+      commercialSalesArea: "ANY",
+      commercialShopWindow: "ANY",
+      commercialAirConditioning: "ANY",
+      commercialVentilation: "ANY",
+      commercialFiberOptic: "ANY",
+      commercialHighVoltage: "ANY",
+      commercialCompressedAir: "ANY",
+      commercialEmergencyPower: "ANY",
+      commercialPhotovoltaics: "ANY",
+      commercialColdRooms: "ANY",
+      commercialFreezerRooms: "ANY",
+      commercialFloorDrains: "ANY",
+      commercialOilSeparator: "ANY",
+      commercialGreaseSeparator: "ANY",
+      commercialSecuritySystem: "ANY",
+      commercialAlarmSystem: "ANY",
+      commercialVideoSurveillance: "ANY",
+      commercialSprinklerSystem: "ANY",
+      commercialFireProtection: "ANY",
+      commercialCrane: "ANY",
+      commercialBridgeCrane: "ANY",
+      commercialSwingCrane: "ANY",
       socialRooms: "ANY",
       separateToilets: "",
       storageArea: "",
@@ -517,6 +646,49 @@ function updateSearchCriteria(
           apartmentSubType: item.apartmentSubType || "",
           mixedUseSubType: item.mixedUseSubType || "",
           commercialSubType: item.commercialSubType || "",
+          commercialOffice: item.commercialOffice || "ANY",
+          commercialAdministration: item.commercialAdministration || "ANY",
+          commercialMeetingRooms: item.commercialMeetingRooms || "ANY",
+          commercialReception: item.commercialReception || "ANY",
+          commercialKitchen: item.commercialKitchen || "ANY",
+          commercialCanteen: item.commercialCanteen || "ANY",
+          commercialSocialRooms: item.commercialSocialRooms || "ANY",
+          commercialChangingRooms: item.commercialChangingRooms || "ANY",
+          commercialWashrooms: item.commercialWashrooms || "ANY",
+          commercialShowers: item.commercialShowers || "ANY",
+          commercialStorageRoom: item.commercialStorageRoom || "ANY",
+          commercialBasement: item.commercialBasement || "ANY",
+          commercialServerRoom: item.commercialServerRoom || "ANY",
+          commercialPassengerElevator: item.commercialPassengerElevator || "ANY",
+          commercialFreightElevator: item.commercialFreightElevator || "ANY",
+          commercialLiftingPlatforms: item.commercialLiftingPlatforms || "ANY",
+          commercialOutdoorStorage: item.commercialOutdoorStorage || "ANY",
+          commercialLoadingRamp: item.commercialLoadingRamp || "ANY",
+          commercialGroundLevelDelivery: item.commercialGroundLevelDelivery || "ANY",
+          commercialRollerShutterDoors: item.commercialRollerShutterDoors || "ANY",
+          commercialHeavyDutyFloor: item.commercialHeavyDutyFloor || "ANY",
+          commercialSalesArea: item.commercialSalesArea || "ANY",
+          commercialShopWindow: item.commercialShopWindow || "ANY",
+          commercialAirConditioning: item.commercialAirConditioning || "ANY",
+          commercialVentilation: item.commercialVentilation || "ANY",
+          commercialFiberOptic: item.commercialFiberOptic || "ANY",
+          commercialHighVoltage: item.commercialHighVoltage || "ANY",
+          commercialCompressedAir: item.commercialCompressedAir || "ANY",
+          commercialEmergencyPower: item.commercialEmergencyPower || "ANY",
+          commercialPhotovoltaics: item.commercialPhotovoltaics || "ANY",
+          commercialColdRooms: item.commercialColdRooms || "ANY",
+          commercialFreezerRooms: item.commercialFreezerRooms || "ANY",
+          commercialFloorDrains: item.commercialFloorDrains || "ANY",
+          commercialOilSeparator: item.commercialOilSeparator || "ANY",
+          commercialGreaseSeparator: item.commercialGreaseSeparator || "ANY",
+          commercialSecuritySystem: item.commercialSecuritySystem || "ANY",
+          commercialAlarmSystem: item.commercialAlarmSystem || "ANY",
+          commercialVideoSurveillance: item.commercialVideoSurveillance || "ANY",
+          commercialSprinklerSystem: item.commercialSprinklerSystem || "ANY",
+          commercialFireProtection: item.commercialFireProtection || "ANY",
+          commercialCrane: item.commercialCrane || "ANY",
+          commercialBridgeCrane: item.commercialBridgeCrane || "ANY",
+          commercialSwingCrane: item.commercialSwingCrane || "ANY",
           socialRooms: item.socialRooms || "ANY",
           separateToilets: item.separateToilets || "",
           storageArea: item.storageArea || "",
@@ -1256,7 +1428,7 @@ async function deleteContact(contact: Contact) {
                       </Field>
                     </>
                   )}
-
+                  
                   {propertyType === "COMMERCIAL" && (
                     <>
                       <Field label="Gewerbetyp">
@@ -1283,6 +1455,122 @@ async function deleteContact(contact: Contact) {
                           <option value="Sonstige Gewerbeimmobilie">Sonstige Gewerbeimmobilie</option>
                         </select>
                       </Field>
+
+                      <div style={{ gridColumn: "1 / -1", marginTop: 16 }}>
+                        <details>
+                          <summary style={{ cursor: "pointer", fontWeight: 600, padding: "12px 0" }}>
+                            Gewerbe-Ausstattung
+                          </summary>
+
+                          <div style={{
+                            display: "grid",
+                            gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+                            gap: 20,
+                            padding: 12,
+                          }}>
+                            {[
+                              {
+                                title: "Räume und Aufenthaltsbereiche",
+                                items: [
+                                  ["commercialOffice", "Büro"],
+                                  ["commercialAdministration", "Verwaltungsräume"],
+                                  ["commercialMeetingRooms", "Besprechungsräume"],
+                                  ["commercialReception", "Empfangsbereich"],
+                                  ["commercialKitchen", "Küche"],
+                                  ["commercialCanteen", "Kantine"],
+                                  ["commercialSocialRooms", "Sozialräume"],
+                                  ["commercialChangingRooms", "Umkleideräume"],
+                                  ["commercialWashrooms", "Waschräume"],
+                                  ["commercialShowers", "Duschen"],
+                                  ["commercialStorageRoom", "Abstellraum"],
+                                  ["commercialBasement", "Keller"],
+                                  ["commercialServerRoom", "Serverraum"],
+                                ],
+                              },
+                              {
+                                title: "Aufzüge und Hebetechnik",
+                                items: [
+                                  ["commercialPassengerElevator", "Personenaufzug"],
+                                  ["commercialFreightElevator", "Lastenaufzug"],
+                                  ["commercialLiftingPlatforms", "Hebebühnen"],
+                                  ["commercialCrane", "Kran"],
+                                  ["commercialBridgeCrane", "Brückenkran"],
+                                  ["commercialSwingCrane", "Schwenkkran"],
+                                ],
+                              },
+                              {
+                                title: "Lager, Lieferung und Flächen",
+                                items: [
+                                  ["commercialOutdoorStorage", "Außenlagerfläche"],
+                                  ["commercialLoadingRamp", "Laderampe"],
+                                  ["commercialGroundLevelDelivery", "Ebenerdige Anlieferung"],
+                                  ["commercialRollerShutterDoors", "Rolltore"],
+                                  ["commercialHeavyDutyFloor", "Schwerlastboden"],
+                                  ["commercialSalesArea", "Verkaufsfläche"],
+                                  ["commercialShopWindow", "Schaufenster"],
+                                ],
+                              },
+                              {
+                                title: "Technische Ausstattung",
+                                items: [
+                                  ["commercialAirConditioning", "Klimaanlage"],
+                                  ["commercialVentilation", "Lüftungsanlage"],
+                                  ["commercialFiberOptic", "Glasfaseranschluss"],
+                                  ["commercialHighVoltage", "Starkstromanschluss"],
+                                  ["commercialCompressedAir", "Druckluftanschluss"],
+                                  ["commercialEmergencyPower", "Notstromversorgung"],
+                                  ["commercialPhotovoltaics", "Photovoltaikanlage"],
+                                ],
+                              },
+                              {
+                                title: "Kühlung, Produktion und Entsorgung",
+                                items: [
+                                  ["commercialColdRooms", "Kühlräume"],
+                                  ["commercialFreezerRooms", "Tiefkühlräume"],
+                                  ["commercialFloorDrains", "Bodenabläufe"],
+                                  ["commercialOilSeparator", "Ölabscheider"],
+                                  ["commercialGreaseSeparator", "Fettabscheider"],
+                                ],
+                              },
+                              {
+                                title: "Sicherheit und Brandschutz",
+                                items: [
+                                  ["commercialSecuritySystem", "Sicherheitssystem"],
+                                  ["commercialAlarmSystem", "Alarmanlage"],
+                                  ["commercialVideoSurveillance", "Videoüberwachung"],
+                                  ["commercialSprinklerSystem", "Sprinkleranlage"],
+                                  ["commercialFireProtection", "Brandschutzanlage"],
+                                ],
+                              },
+                            ].map((group) => (
+                              <div key={group.title}>
+                                <h4 style={styles.sectionHeading}>{group.title}</h4>
+                                <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
+                                  {group.items.map(([field, label]) => (
+                                    <label
+                                      key={field}
+                                      style={{ display: "flex", alignItems: "center", gap: 8 }}
+                                    >
+                                      <input
+                                        type="checkbox"
+                                        checked={searchCriteria[propertyType]?.[field] === "YES"}
+                                        onChange={(e) =>
+                                          updateSearchCriteria(
+                                            propertyType,
+                                            field,
+                                            e.target.checked ? "YES" : "ANY"
+                                          )
+                                        }
+                                      />
+                                      {label}
+                                    </label>
+                                  ))}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </details>
+                      </div>
                     </>
                   )}
                
