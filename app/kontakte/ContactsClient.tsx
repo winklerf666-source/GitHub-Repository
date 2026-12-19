@@ -1738,7 +1738,9 @@ async function deleteContact(contact: Contact) {
                     </>
                   )}
                
-                  {propertyType !== "COMMERCIAL" && (
+                  {(propertyType === "APARTMENT" ||
+                    propertyType === "HOUSE" ||
+                    propertyType === "MIXED_USE") && (
                     <>
                       <Field label="Wohnfläche von (m²)">
                         <input
@@ -1766,7 +1768,9 @@ async function deleteContact(contact: Contact) {
                     </>
                   )}
 
-                  {propertyType !== "COMMERCIAL" && (
+                  {(propertyType === "APARTMENT" ||
+                    propertyType === "HOUSE" ||
+                    propertyType === "MIXED_USE") && (
                   <Field label="Wohnlage">
                     <details style={{ position: "relative" }}>
                       <summary style={{
