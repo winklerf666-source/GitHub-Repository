@@ -2247,7 +2247,7 @@ async function deleteContact(contact: Contact) {
                       </Field>
                     )}
 
-                    {propertyType !== "COMMERCIAL" && propertyType !== "LAND" && (
+                    {propertyType !== "COMMERCIAL" && propertyType !== "LAND" && (                      
                       <Field label="Ausstattung">
                         <details style={{ position: "relative" }}>
                           <summary style={{
@@ -2293,7 +2293,7 @@ async function deleteContact(contact: Contact) {
                             borderRadius: "8px",
                             marginTop: "5px",
                             background: "#fff",
-                          }}>                            
+                          }}>
                             {[
                               ["fittedKitchen", "Einbauküche"],
                               ["elevator", "Aufzug"],
@@ -2334,8 +2334,6 @@ async function deleteContact(contact: Contact) {
                                 {label}
                               </label>
                             ))}
-                            </div>                   
-                         
                           </div>
                         </details>
                       </Field>
