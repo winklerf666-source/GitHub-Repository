@@ -1403,7 +1403,7 @@ async function deleteContact(contact: Contact) {
                         <option value="Sonstige Mischnutzung">Sonstige Mischnutzung</option>
                       </select>
                     </Field>
-                  )}
+                  )}                  
                   
                   {propertyType === "COMMERCIAL" && (
                     <>
@@ -1416,29 +1416,18 @@ async function deleteContact(contact: Contact) {
                           style={styles.input}
                         >
                           <option value="">Auswahl</option>
-                          <option value="Büro">Büro</option>
-                          <option value="Praxis">Praxis</option>
-                          <option value="Ladenlokal">Ladenlokal</option>
-                          <option value="Einzelhandel">Einzelhandel</option>
-                          <option value="Gastronomie">Gastronomie</option>
-                          <option value="Hotel">Hotel</option>
-                          <option value="Pension">Pension</option>
-                          <option value="Lager">Lager</option>
-                          <option value="Logistik">Logistik</option>
-                          <option value="Produktionsgebäude">Produktionsgebäude</option>
-                          <option value="Industriegebäude">Industriegebäude</option>
-                          <option value="Werkstatt">Werkstatt</option>
-                          <option value="Sonstige Gewerbeimmobilie">Sonstige Gewerbeimmobilie</option>
+                          {[
+                            "Büro", "Praxis", "Ladenlokal", "Einzelhandel",
+                            "Gastronomie", "Hotel", "Pension", "Lager",
+                            "Logistik", "Produktionsgebäude", "Industriegebäude",
+                            "Werkstatt", "Sonstige Gewerbeimmobilie",
+                          ].map((item) => <option key={item} value={item}>{item}</option>)}
                         </select>
                       </Field>
 
                       <Field label="Lage">
-                        <details style={{ position: "relative" }}>
-                          <summary style={{
-                            ...styles.input,
-                            cursor: "pointer",
-                            listStyle: "none",
-                          }}>
+                        <details>
+                          <summary style={{ ...styles.input, cursor: "pointer", listStyle: "none" }}>
                             Lage auswählen
                           </summary>
                           <div style={{ padding: 12, border: "1px solid #ddd", borderRadius: 8 }}>
@@ -1466,12 +1455,8 @@ async function deleteContact(contact: Contact) {
                       </Field>
 
                       <Field label="Büroräume">
-                        <details style={{ position: "relative" }}>
-                          <summary style={{
-                            ...styles.input,
-                            cursor: "pointer",
-                            listStyle: "none",
-                          }}>
+                        <details>
+                          <summary style={{ ...styles.input, cursor: "pointer", listStyle: "none" }}>
                             Büroräume auswählen
                           </summary>
                           <div style={{
@@ -1481,6 +1466,8 @@ async function deleteContact(contact: Contact) {
                             display: "grid",
                             gridTemplateColumns: "1fr",
                             gap: 8,
+                            maxHeight: 240,
+                            overflowY: "auto",
                           }}>
                             {Array.from({ length: 50 }, (_, i) => i + 1).map((rooms) => (
                               <label key={rooms}>
@@ -1506,19 +1493,11 @@ async function deleteContact(contact: Contact) {
                       </Field>
 
                       <Field label="Sozialräume">
-                        <details style={{ position: "relative" }}>
-                          <summary style={{
-                            ...styles.input,
-                            cursor: "pointer",
-                            listStyle: "none",
-                          }}>
+                        <details>
+                          <summary style={{ ...styles.input, cursor: "pointer", listStyle: "none" }}>
                             Sozialräume auswählen
                           </summary>
-                          <div style={{
-                            padding: 12,
-                            border: "1px solid #ddd",
-                            borderRadius: 8,
-                          }}>
+                          <div style={{ padding: 12, border: "1px solid #ddd", borderRadius: 8 }}>
                             {[
                               ["commercialBreakRoom", "Pausenraum"],
                               ["commercialLounge", "Aufenthaltsraum"],
@@ -1532,11 +1511,7 @@ async function deleteContact(contact: Contact) {
                                   type="checkbox"
                                   checked={searchCriteria[propertyType]?.[field] === "YES"}
                                   onChange={(e) =>
-                                    updateSearchCriteria(
-                                      propertyType,
-                                      field,
-                                      e.target.checked ? "YES" : "ANY"
-                                    )
+                                    updateSearchCriteria(propertyType, field, e.target.checked ? "YES" : "ANY")
                                   }
                                 />
                                 {" "}{label}
@@ -1549,10 +1524,9 @@ async function deleteContact(contact: Contact) {
                       <Field label="Nutzfläche (m²)">
                         <input
                           type="number"
+                          min="0"
                           value={searchCriteria[propertyType]?.commercialUsableArea || ""}
-                          onChange={(e) =>
-                            updateSearchCriteria(propertyType, "commercialUsableArea", e.target.value)
-                          }
+                          onChange={(e) => updateSearchCriteria(propertyType, "commercialUsableArea", e.target.value)}
                           style={styles.input}
                         />
                       </Field>
@@ -1560,10 +1534,9 @@ async function deleteContact(contact: Contact) {
                       <Field label="Produktionsfläche (m²)">
                         <input
                           type="number"
+                          min="0"
                           value={searchCriteria[propertyType]?.commercialProductionArea || ""}
-                          onChange={(e) =>
-                            updateSearchCriteria(propertyType, "commercialProductionArea", e.target.value)
-                          }
+                          onChange={(e) => updateSearchCriteria(propertyType, "commercialProductionArea", e.target.value)}
                           style={styles.input}
                         />
                       </Field>
@@ -1571,25 +1544,81 @@ async function deleteContact(contact: Contact) {
                       <Field label="Lagerfläche (m²)">
                         <input
                           type="number"
+                          min="0"
                           value={searchCriteria[propertyType]?.commercialStorageArea || ""}
-                          onChange={(e) =>
-                            updateSearchCriteria(propertyType, "commercialStorageArea", e.target.value)
-                          }
+                          onChange={(e) => updateSearchCriteria(propertyType, "commercialStorageArea", e.target.value)}
                           style={styles.input}
                         />
                       </Field>
 
-                      <div style={{ gridColumn: "1 / -1", marginTop: 16 }}>
+                      <Field label="Parkmöglichkeiten">
                         <details>
-                          <summary style={{ cursor: "pointer", fontWeight: 600, padding: "12px 0" }}>
-                            Gewerbe-Ausstattung
+                          <summary style={{
+                            ...styles.input,
+                            cursor: "pointer",
+                            listStyle: "none",
+                          }}>
+                            Auswahl
+                          </summary>
+                          <div style={{
+                            padding: 12,
+                            border: "1px solid #ddd",
+                            borderRadius: 8,
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: 12,
+                          }}>
+                            {[
+                              ["garage", "Garage"],
+                              ["parkingSpace", "Stellplatz"],
+                              ["carport", "Carport"],
+                              ["undergroundParking", "Tiefgarage"],
+                              ["duplexParking", "Duplex-Stellplatz"],
+                            ].map(([field, label]) => (
+                              <label key={field}>
+                                <input
+                                  type="checkbox"
+                                  checked={searchCriteria[propertyType]?.[field] === "YES"}
+                                  onChange={(e) =>
+                                    updateSearchCriteria(propertyType, field, e.target.checked ? "YES" : "ANY")
+                                  }
+                                />
+                                {" "}{label}
+                              </label>
+                            ))}
+                          </div>
+                        </details>
+                      </Field>
+
+                      <Field label="Anzahl Stellplätze">
+                        <input
+                          type="number"
+                          min="0"
+                          step="1"
+                          value={searchCriteria[propertyType]?.parkingCount || ""}
+                          onChange={(e) => updateSearchCriteria(propertyType, "parkingCount", e.target.value)}
+                          style={styles.input}
+                        />
+                      </Field>
+
+                      <Field label="Ausstattung">
+                        <details>
+                          <summary style={{
+                            ...styles.input,
+                            cursor: "pointer",
+                            listStyle: "none",
+                          }}>
+                            Ausstattung auswählen
                           </summary>
 
                           <div style={{
-                            display: "grid",
-                            gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-                            gap: 20,
-                            padding: 12,
+                            padding: 14,
+                            border: "1px solid #ddd",
+                            borderRadius: 8,
+                            marginTop: 5,
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: 18,
                           }}>
                             {[
                               {
@@ -1666,19 +1695,12 @@ async function deleteContact(contact: Contact) {
                                 <h4 style={styles.sectionHeading}>{group.title}</h4>
                                 <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
                                   {group.items.map(([field, label]) => (
-                                    <label
-                                      key={field}
-                                      style={{ display: "flex", alignItems: "center", gap: 8 }}
-                                    >
+                                    <label key={field} style={{ display: "flex", alignItems: "center", gap: 8 }}>
                                       <input
                                         type="checkbox"
                                         checked={searchCriteria[propertyType]?.[field] === "YES"}
                                         onChange={(e) =>
-                                          updateSearchCriteria(
-                                            propertyType,
-                                            field,
-                                            e.target.checked ? "YES" : "ANY"
-                                          )
+                                          updateSearchCriteria(propertyType, field, e.target.checked ? "YES" : "ANY")
                                         }
                                       />
                                       {label}
@@ -1689,9 +1711,10 @@ async function deleteContact(contact: Contact) {
                             ))}
                           </div>
                         </details>
-                      </div>
+                      </Field>
                     </>
                   )}
+
                
                   {(propertyType === "APARTMENT" ||
                     propertyType === "HOUSE" ||
@@ -1923,6 +1946,7 @@ async function deleteContact(contact: Contact) {
                   </>
                 )}
 
+                {propertyType !== "COMMERCIAL" && (
                   <Field label="Parkmöglichkeiten">
                     <details style={{ position: "relative" }}>
                       <summary style={{
@@ -1996,7 +2020,9 @@ async function deleteContact(contact: Contact) {
                       </div>
                     </details>
                   </Field>
+                )}
 
+                    {propertyType !== "COMMERCIAL" && (
                       <Field label="Anzahl Stellplätze">
                         <input
                           type="number"
@@ -2009,7 +2035,9 @@ async function deleteContact(contact: Contact) {
                           style={styles.input}
                         />
                       </Field>
-                    
+                    )}
+
+                    {propertyType !== "COMMERCIAL" && (
                       <Field label="Ausstattung">
                         <details style={{ position: "relative" }}>
                           <summary style={{
@@ -2111,7 +2139,8 @@ async function deleteContact(contact: Contact) {
                             </label>
                           </div>
                         </details>
-                      </Field>                    
+                      </Field>
+                    )}                    
                   </div>
                 </div>              
             ))}
