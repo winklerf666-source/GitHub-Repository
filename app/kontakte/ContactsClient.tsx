@@ -1523,7 +1523,7 @@ async function deleteContact(contact: Contact) {
                       <Field label="Sozialräume">
                         <details>
                           <summary style={{ ...styles.input, cursor: "pointer", listStyle: "none" }}>
-                            Sozialräume auswählen
+                            Auswahl
                           </summary>
                           <div style={{ padding: 12, border: "1px solid #ddd", borderRadius: 8 }}>
                             {[
@@ -2170,7 +2170,7 @@ async function deleteContact(contact: Contact) {
                     <Field label="Sozialräume">
                       <details>
                         <summary style={{ ...styles.input, cursor: "pointer", listStyle: "none" }}>
-                          Sozialräume auswählen
+                          Auswahl
                         </summary>
                         <div style={{ padding: 12, border: "1px solid #ddd", borderRadius: 8 }}>
                           {[
