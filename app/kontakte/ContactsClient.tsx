@@ -68,6 +68,9 @@ type Contact = {
       commercialReception: string;
       commercialKitchen: string;
       commercialCanteen: string;
+      commercialBreakRoom: string;
+      commercialLounge: string;
+      commercialToilets: string;
       commercialSocialRooms: string;
       commercialChangingRooms: string;
       commercialWashrooms: string;
