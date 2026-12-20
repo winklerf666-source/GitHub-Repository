@@ -1457,7 +1457,7 @@ async function deleteContact(contact: Contact) {
                       <Field label="Büroräume">
                         <details>
                           <summary style={{ ...styles.input, cursor: "pointer", listStyle: "none" }}>
-                            Büroräume auswählen
+                            Auswählen                            
                           </summary>
                           <div style={{
                             padding: 12,
