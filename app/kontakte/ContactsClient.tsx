@@ -1342,8 +1342,8 @@ async function deleteContact(contact: Contact) {
                 <h4 style={styles.sectionHeading}>
                   {propertyType === "APARTMENT" ? "Wohnung" :
                   propertyType === "HOUSE" ? "Haus" :
-                  propertyType === "MIXED_USE" ? "Wohn- und Geschäftsimmobilie" :
-                  propertyType === "COMMERCIAL" ? "Gewerbeimmobilie" :
+                  propertyType === "MIXED_USE" ? "Wohn- und Geschäftshaus" :
+                  propertyType === "COMMERCIAL" ? "Gewerbe" :
                   propertyType === "LAND" ? "Grundstück" : ""}
                 </h4>
 
@@ -2164,35 +2164,36 @@ async function deleteContact(contact: Contact) {
                       </Field>
                     </>
                   )}
-
+                
                 {propertyType === "MIXED_USE" && (
                   <>
                     <Field label="Sozialräume">
-                      <select
-                        value={searchCriteria[propertyType]?.socialRooms || "ANY"}
-                        onChange={(e) =>
-                          updateSearchCriteria(propertyType, "socialRooms", e.target.value)
-                        }
-                        style={styles.input}
-                      >
-                        <option value="YES">Vorhanden</option>
-                        <option value="NO">Nicht vorhanden</option>
-                        <option value="ANY">Keine Präferenz</option>
-                      </select>
-                    </Field>
-
-                    <Field label="Toiletten">
-                      <select
-                        value={searchCriteria[propertyType]?.separateToilets || ""}
-                        onChange={(e) =>
-                          updateSearchCriteria(propertyType, "separateToilets", e.target.value)
-                        }
-                        style={styles.input}
-                      >
-                        <option value="">Keine Präferenz</option>
-                        <option value="UNISEX">Unisex</option>
-                        <option value="SEPARATE">Getrennt Frau / Mann</option>
-                      </select>
+                      <details>
+                        <summary style={{ ...styles.input, cursor: "pointer", listStyle: "none" }}>
+                          Sozialräume auswählen
+                        </summary>
+                        <div style={{ padding: 12, border: "1px solid #ddd", borderRadius: 8 }}>
+                          {[
+                            ["commercialBreakRoom", "Pausenraum"],
+                            ["commercialLounge", "Aufenthaltsraum"],
+                            ["commercialChangingRooms", "Umkleideraum"],
+                            ["commercialToilets", "Toiletten"],
+                            ["commercialWashrooms", "Waschraum"],
+                            ["commercialShowers", "Dusche"],
+                          ].map(([field, label]) => (
+                            <label key={field} style={{ display: "block", marginBottom: 8 }}>
+                              <input
+                                type="checkbox"
+                                checked={searchCriteria[propertyType]?.[field] === "YES"}
+                                onChange={(e) =>
+                                  updateSearchCriteria(propertyType, field, e.target.checked ? "YES" : "ANY")
+                                }
+                              />
+                              {" "}{label}
+                            </label>
+                          ))}
+                        </div>
+                      </details>
                     </Field>
 
                     <Field label="Nutzfläche gesamt (m²)">
@@ -2222,6 +2223,7 @@ async function deleteContact(contact: Contact) {
                     </Field>
                   </>
                 )}
+
 
                 {propertyType !== "COMMERCIAL" && propertyType !== "LAND" && (
                   <Field label="Parkmöglichkeiten">
