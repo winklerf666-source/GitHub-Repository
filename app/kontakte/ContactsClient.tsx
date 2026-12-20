@@ -1692,7 +1692,7 @@ async function deleteContact(contact: Contact) {
                               },
                             ].map((group) => (
                               <div key={group.title}>
-                                <h4 style={styles.sectionHeading}>{group.title}</h4>
+                                <h4 style={{ ...styles.sectionHeading, fontSize: 13 }}>{group.title}</h4>
                                 <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
                                   {group.items.map(([field, label]) => (
                                     <label key={field} style={{ display: "flex", alignItems: "center", gap: 8 }}>
