@@ -1479,7 +1479,7 @@ async function deleteContact(contact: Contact) {
                             border: "1px solid #ddd",
                             borderRadius: 8,
                             display: "grid",
-                            gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+                            gridTemplateColumns: "1fr",
                             gap: 8,
                           }}>
                             {Array.from({ length: 50 }, (_, i) => i + 1).map((rooms) => (
