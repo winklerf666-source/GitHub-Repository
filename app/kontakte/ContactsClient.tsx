@@ -2097,53 +2097,74 @@ async function deleteContact(contact: Contact) {
                           </div>
                         </details>
                       </Field>
-
+                      
                       <Field label="Umfeld">
-                        <div style={{
-                          display: "grid",
-                          gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-                          gap: "10px",
-                        }}>
-                          {[
-                            ["kindergarten", "Kindergarten"],
-                            ["daycare", "Kindertagesstätte"],
-                            ["primarySchool", "Grundschule"],
-                            ["secondarySchools", "Weiterführende Schulen"],
-                            ["publicTransport", "Öffentliche Verkehrsmittel"],
-                            ["convenientTraffic", "Gute Verkehrsanbindung"],
-                            ["garden", "Garten"],
-                            ["playground", "Spielplatz"],
-                            ["leisureActivities", "Freizeitmöglichkeiten"],
-                            ["doctors", "Ärzte"],
-                            ["pharmacies", "Apotheken"],
-                            ["dailyNeeds", "Einkaufsmöglichkeiten / täglicher Bedarf"],
-                          ].map(([field, label]) => (
-                            <label key={field} style={{
-                              display: "flex",
-                              alignItems: "center",
-                              gap: "8px",
-                              fontSize: "14px",
-                              cursor: "pointer",
-                            }}>
-                              <input
-                                type="checkbox"
-                                checked={searchCriteria[propertyType]?.[field] === "YES"}
-                                onChange={(e) =>
-                                  updateSearchCriteria(
-                                    propertyType,
-                                    field,
-                                    e.target.checked ? "YES" : "ANY"
-                                  )
-                                }
-                              />
-                              {label}
-                            </label>
-                          ))}
-                        </div>
+                        <details style={{ position: "relative" }}>
+                          <summary style={{
+                            ...styles.input,
+                            cursor: "pointer",
+                            listStyle: "none",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                          }}>
+                            <span>Auswahl</span>
+                            <span>▾</span>
+                          </summary>
+
+                          <div style={{
+                            display: "grid",
+                            gridTemplateColumns: "1fr",
+                            gap: "12px",
+                            padding: "14px",
+                            border: "1px solid #ddd",
+                            borderRadius: "8px",
+                            marginTop: "5px",
+                            background: "#fff",
+                            maxHeight: "240px",
+                            overflowY: "auto",
+                          }}>
+                            {[
+                              ["kindergarten", "Kindergarten"],
+                              ["daycare", "Kindertagesstätte"],
+                              ["primarySchool", "Grundschule"],
+                              ["secondarySchools", "Weiterführende Schulen"],
+                              ["publicTransport", "Öffentliche Verkehrsmittel"],
+                              ["convenientTraffic", "Gute Verkehrsanbindung"],
+                              ["garden", "Garten"],
+                              ["playground", "Spielplatz"],
+                              ["leisureActivities", "Freizeitmöglichkeiten"],
+                              ["doctors", "Ärzte"],
+                              ["pharmacies", "Apotheken"],
+                              ["dailyNeeds", "Einkaufsmöglichkeiten / täglicher Bedarf"],
+                            ].map(([field, label]) => (
+                              <label key={field} style={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: "9px",
+                                fontSize: "15px",
+                                cursor: "pointer",
+                              }}>
+                                <input
+                                  type="checkbox"
+                                  checked={searchCriteria[propertyType]?.[field] === "YES"}
+                                  onChange={(e) =>
+                                    updateSearchCriteria(
+                                      propertyType,
+                                      field,
+                                      e.target.checked ? "YES" : "ANY"
+                                    )
+                                  }
+                                />
+                                {label}
+                              </label>
+                            ))}
+                          </div>
+                        </details>
                       </Field>
                     </>
                   )}
-                  
+
                 {propertyType === "MIXED_USE" && (
                   <>
                     <Field label="Sozialräume">
