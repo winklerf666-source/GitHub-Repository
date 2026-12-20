@@ -2156,7 +2156,7 @@ async function deleteContact(contact: Contact) {
                   </>
                 )}
 
-                {propertyType !== "COMMERCIAL" && (
+                {propertyType !== "COMMERCIAL" && propertyType !== "LAND" && (
                   <Field label="Parkmöglichkeiten">
                     <details style={{ position: "relative" }}>
                       <summary style={{
@@ -2232,7 +2232,7 @@ async function deleteContact(contact: Contact) {
                   </Field>
                 )}
 
-                    {propertyType !== "COMMERCIAL" && (
+                    {propertyType !== "COMMERCIAL" && propertyType !== "LAND" && (
                       <Field label="Anzahl Stellplätze">
                         <input
                           type="number"
@@ -2247,7 +2247,7 @@ async function deleteContact(contact: Contact) {
                       </Field>
                     )}
 
-                    {propertyType !== "COMMERCIAL" && (
+                    {propertyType !== "COMMERCIAL" && propertyType !== "LAND" && (
                       <Field label="Ausstattung">
                         <details style={{ position: "relative" }}>
                           <summary style={{
