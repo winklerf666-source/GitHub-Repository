@@ -2334,8 +2334,7 @@ async function deleteContact(contact: Contact) {
                                 {label}
                               </label>
                             ))}
-                            </div>
-                            ))}
+                            </div>                   
                          
                           </div>
                         </details>
