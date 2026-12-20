@@ -1247,10 +1247,8 @@ async function deleteContact(contact: Contact) {
                     { value: "APARTMENT", label: "Wohnung" },
                     { value: "HOUSE", label: "Haus" },
                     { value: "MIXED_USE", label: "Gemischt genutzte Immobilie" },
-                    { value: "COMMERCIAL", label: "Gewerbeimmobilie" },
-                    { value: "AGRICULTURAL", label: "Landwirtschaftliche Immobilie" },
-                    { value: "LAND", label: "Grundstück" },
-                    { value: "OTHER", label: "Sonstige" },
+                    { value: "COMMERCIAL", label: "Gewerbeimmobilie" },                    
+                    { value: "LAND", label: "Grundstück" },                    
                   ].map((item) => (
                     <label key={item.value} style={{
                       display: "flex",
@@ -1313,10 +1311,9 @@ async function deleteContact(contact: Contact) {
                 <h4 style={styles.sectionHeading}>
                   {propertyType === "APARTMENT" ? "Wohnung" :
                   propertyType === "HOUSE" ? "Haus" :
-                  propertyType === "MIXED_USE" ? "Gemischt genutzte Immobilie" :
+                  propertyType === "MIXED_USE" ? "Wohn- und Geschäftsimmobilie" :
                   propertyType === "COMMERCIAL" ? "Gewerbeimmobilie" :
-                  propertyType === "AGRICULTURAL" ? "Landwirtschaftliche Immobilie" :
-                  propertyType === "LAND" ? "Grundstück" : "Sonstige"}
+                  propertyType === "LAND" ? "Grundstück" : ""}
                 </h4>
 
                 <div style={styles.formGrid}>
