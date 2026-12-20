@@ -1246,8 +1246,8 @@ async function deleteContact(contact: Contact) {
                   {[
                     { value: "APARTMENT", label: "Wohnung" },
                     { value: "HOUSE", label: "Haus" },
-                    { value: "MIXED_USE", label: "Wohn- und Geschäftsimmobilie" },
-                    { value: "COMMERCIAL", label: "Gewerbeimmobilie" },                    
+                    { value: "MIXED_USE", label: "Wohn- und Geschäftshaus" },
+                    { value: "COMMERCIAL", label: "Gewerbe" },                    
                     { value: "LAND", label: "Grundstück" },                    
                   ].map((item) => (
                     <label key={item.value} style={{
