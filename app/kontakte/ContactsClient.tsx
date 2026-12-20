@@ -2033,71 +2033,117 @@ async function deleteContact(contact: Contact) {
                       </div>
                     </details>
                   </Field>
-                  )}
-                                   
-                {(propertyType === "APARTMENT" ||
-                  propertyType === "HOUSE" ||
-                  propertyType === "MIXED_USE") && (
-                  <Field label="Zimmeranzahl">
-                    <details style={{ position: "relative" }}>
-                      <summary style={{
-                        ...styles.input,
-                        cursor: "pointer",
-                        listStyle: "none",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                      }}>
-                        <span>
-                          {(searchCriteria[propertyType]?.rooms || []).length > 0
-                            ? `${searchCriteria[propertyType].rooms.length} ausgewählt`
-                            : "Auswahl"}
-                        </span>
-                        <span>▾</span>
-                      </summary>
-
-                      <div style={{
-                        display: "grid",
-                        gridTemplateColumns: "1fr",
-                        gap: "12px",
-                        padding: "14px",
-                        border: "1px solid #ddd",
-                        borderRadius: "8px",
-                        marginTop: "5px",
-                        background: "#fff",
-                        maxHeight: "240px",
-                        overflowY: "auto",
-                      }}>
-                        {Array.from({ length: 50 }, (_, i) => i + 1).map((rooms) => (
-                          <label key={rooms} style={{
+                  )}                                   
+                
+                  {(propertyType === "APARTMENT" ||
+                    propertyType === "HOUSE" ||
+                    propertyType === "MIXED_USE") && (
+                    <>
+                      <Field label="Zimmeranzahl">
+                        <details style={{ position: "relative" }}>
+                          <summary style={{
+                            ...styles.input,
+                            cursor: "pointer",
+                            listStyle: "none",
                             display: "flex",
                             alignItems: "center",
-                            gap: "9px",
-                            fontSize: "15px",
-                            cursor: "pointer",
+                            justifyContent: "space-between",
                           }}>
-                            <input
-                              type="checkbox"
-                              checked={(searchCriteria[propertyType]?.rooms || []).includes(rooms)}
-                              onChange={(e) => {
-                                const currentRooms = searchCriteria[propertyType]?.rooms || [];
-                                updateSearchCriteria(
-                                  propertyType,
-                                  "rooms",
-                                  e.target.checked
-                                    ? [...currentRooms, rooms]
-                                    : currentRooms.filter((room) => room !== rooms)
-                                );
-                              }}
-                            />
-                            {rooms} Zimmer
-                          </label>
-                        ))}
-                      </div>
-                    </details>
-                  </Field>
-                )}
+                            <span>
+                              {(searchCriteria[propertyType]?.rooms || []).length > 0
+                                ? `${searchCriteria[propertyType].rooms.length} ausgewählt`
+                                : "Auswahl"}
+                            </span>
+                            <span>▾</span>
+                          </summary>
 
+                          <div style={{
+                            display: "grid",
+                            gridTemplateColumns: "1fr",
+                            gap: "12px",
+                            padding: "14px",
+                            border: "1px solid #ddd",
+                            borderRadius: "8px",
+                            marginTop: "5px",
+                            background: "#fff",
+                            maxHeight: "240px",
+                            overflowY: "auto",
+                          }}>
+                            {Array.from({ length: 50 }, (_, i) => i + 1).map((rooms) => (
+                              <label key={rooms} style={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: "9px",
+                                fontSize: "15px",
+                                cursor: "pointer",
+                              }}>
+                                <input
+                                  type="checkbox"
+                                  checked={(searchCriteria[propertyType]?.rooms || []).includes(rooms)}
+                                  onChange={(e) => {
+                                    const currentRooms = searchCriteria[propertyType]?.rooms || [];
+                                    updateSearchCriteria(
+                                      propertyType,
+                                      "rooms",
+                                      e.target.checked
+                                        ? [...currentRooms, rooms]
+                                        : currentRooms.filter((room) => room !== rooms)
+                                    );
+                                  }}
+                                />
+                                {rooms} Zimmer
+                              </label>
+                            ))}
+                          </div>
+                        </details>
+                      </Field>
+
+                      <Field label="Umfeld">
+                        <div style={{
+                          display: "grid",
+                          gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+                          gap: "10px",
+                        }}>
+                          {[
+                            ["kindergarten", "Kindergarten"],
+                            ["daycare", "Kindertagesstätte"],
+                            ["primarySchool", "Grundschule"],
+                            ["secondarySchools", "Weiterführende Schulen"],
+                            ["publicTransport", "Öffentliche Verkehrsmittel"],
+                            ["convenientTraffic", "Gute Verkehrsanbindung"],
+                            ["garden", "Garten"],
+                            ["playground", "Spielplatz"],
+                            ["leisureActivities", "Freizeitmöglichkeiten"],
+                            ["doctors", "Ärzte"],
+                            ["pharmacies", "Apotheken"],
+                            ["dailyNeeds", "Einkaufsmöglichkeiten / täglicher Bedarf"],
+                          ].map(([field, label]) => (
+                            <label key={field} style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "8px",
+                              fontSize: "14px",
+                              cursor: "pointer",
+                            }}>
+                              <input
+                                type="checkbox"
+                                checked={searchCriteria[propertyType]?.[field] === "YES"}
+                                onChange={(e) =>
+                                  updateSearchCriteria(
+                                    propertyType,
+                                    field,
+                                    e.target.checked ? "YES" : "ANY"
+                                  )
+                                }
+                              />
+                              {label}
+                            </label>
+                          ))}
+                        </div>
+                      </Field>
+                    </>
+                  )}
+                  
                 {propertyType === "MIXED_USE" && (
                   <>
                     <Field label="Sozialräume">
