@@ -318,7 +318,7 @@ model SearchLocation {
   @@index([city])
 }
 
- model SearchCriteria {
+model SearchCriteria {
   id              String       @id @default(cuid())
   searchProfileId String
   propertyType    PropertyType
@@ -326,6 +326,15 @@ model SearchLocation {
   apartmentSubType String?
   mixedUseSubType String?
   commercialSubType String?
+    // Grundstück
+  landType          String?
+  landArea          Decimal? @db.Decimal(10, 2)
+  landDevelopment   String?
+  landBuildability  String[] @default([])
+  landFeatures      String[] @default([])
+  landLocation      String?
+  landAccess        String?
+  landRightOfWay    String?
   socialRooms     Preference @default(ANY)
   separateToilets String?
   storageArea     Decimal?   @db.Decimal(10, 2)

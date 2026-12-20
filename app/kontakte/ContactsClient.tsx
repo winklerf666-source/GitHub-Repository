@@ -59,6 +59,15 @@ type Contact = {
       apartmentSubType: string | null;
       mixedUseSubType: string | null;
       commercialSubType: string | null;
+            // Grundstück
+      landType: string | null;
+      landArea: string;
+      landDevelopment: string | null;
+      landBuildability: string[];
+      landFeatures: string[];
+      landLocation: string | null;
+      landAccess: string | null;
+      landRightOfWay: string | null;
       commercialUsableArea: string;
       commercialProductionArea: string;
       commercialStorageArea: string;
@@ -655,6 +664,7 @@ function updateSearchCriteria(
       propertyTypes: contact.searchProfile?.propertyTypes || [],
   });
 
+  
   setSearchCriteria(
     Object.fromEntries(
       (contact.searchProfile?.criteria ?? []).map((item) => [
@@ -672,6 +682,17 @@ function updateSearchCriteria(
           commercialUsableArea: item.commercialUsableArea?.toString() || "",
           commercialProductionArea: item.commercialProductionArea?.toString() || "",
           commercialStorageArea: item.commercialStorageArea?.toString() || "",
+
+          // Grundstück
+          landType: item.landType || "",
+          landArea: item.landArea?.toString() || "",
+          landDevelopment: item.landDevelopment || "",
+          landBuildability: item.landBuildability || [],
+          landFeatures: item.landFeatures || [],
+          landLocation: item.landLocation || "",
+          landAccess: item.landAccess || "",
+          landRightOfWay: item.landRightOfWay || "",
+
           commercialOffice: item.commercialOffice || "ANY",
           commercialAdministration: item.commercialAdministration || "ANY",
           commercialMeetingRooms: item.commercialMeetingRooms || "ANY",
@@ -768,8 +789,7 @@ function updateSearchCriteria(
         },
       ])
     ) as typeof searchCriteria
-  );
-  
+  );  
    setEditingContactId(contact.id);
    setShowForm(true);
 }
@@ -1247,7 +1267,7 @@ async function deleteContact(contact: Contact) {
                     { value: "APARTMENT", label: "Wohnung" },
                     { value: "HOUSE", label: "Haus" },
                     { value: "MIXED_USE", label: "Wohn- und Geschäftshaus" },
-                    { value: "COMMERCIAL", label: "Gewerbe" },                    
+                    { value: "COMMERCIAL", label: "Gewerbe" },
                     { value: "LAND", label: "Grundstück" },                    
                   ].map((item) => (
                     <label key={item.value} style={{
@@ -1712,6 +1732,174 @@ async function deleteContact(contact: Contact) {
                     </>
                   )}
 
+                  {propertyType === "LAND" && (
+                    <>
+                      <Field label="Grundstücksart">
+                        <select
+                          value={searchCriteria[propertyType]?.landType || ""}
+                          onChange={(e) =>
+                            updateSearchCriteria(propertyType, "landType", e.target.value)
+                          }
+                          style={styles.input}
+                        >
+                          <option value="">Auswahl</option>
+                          {[
+                            "Wohngrundstück",
+                            "Gewerbegrundstück",
+                            "Industriegrundstück",
+                            "Mischgrundstück",
+                            "Sondergrundstück",
+                          ].map((item) => (
+                            <option key={item} value={item}>{item}</option>
+                          ))}
+                        </select>
+                      </Field>
+
+                      <Field label="Grundstücksfläche (m²)">
+                        <input
+                          type="number"
+                          min="0"
+                          value={searchCriteria[propertyType]?.landArea || ""}
+                          onChange={(e) =>
+                            updateSearchCriteria(propertyType, "landArea", e.target.value)
+                          }
+                          style={styles.input}
+                        />
+                      </Field>
+
+                      <Field label="Erschließung">
+                        <select
+                          value={searchCriteria[propertyType]?.landDevelopment || ""}
+                          onChange={(e) =>
+                            updateSearchCriteria(propertyType, "landDevelopment", e.target.value)
+                          }
+                          style={styles.input}
+                        >
+                          <option value="">Auswahl</option>
+                          <option value="DEVELOPED">Erschlossen</option>
+                          <option value="PARTIALLY_DEVELOPED">Teilweise erschlossen</option>
+                          <option value="UNDEVELOPED">Unerschlossen</option>
+                        </select>
+                      </Field>
+
+                      <Field label="Bebaubar nach">
+                        <details>
+                          <summary style={{ ...styles.input, cursor: "pointer", listStyle: "none" }}>
+                            Auswahl
+                          </summary>
+                          <div style={{ padding: 12, border: "1px solid #ddd", borderRadius: 8 }}>
+                            {[
+                              "Außengebiet",
+                              "Bebauungsplan",
+                              "Wie Nachbarbebauung",
+                            ].map((item) => (
+                              <label key={item} style={{ display: "block", marginBottom: 8 }}>
+                                <input
+                                  type="checkbox"
+                                  checked={(searchCriteria[propertyType]?.landBuildability || []).includes(item)}
+                                  onChange={(e) => {
+                                    const current = searchCriteria[propertyType]?.landBuildability || [];
+                                    updateSearchCriteria(
+                                      propertyType,
+                                      "landBuildability",
+                                      e.target.checked
+                                        ? [...current, item]
+                                        : current.filter((value) => value !== item)
+                                    );
+                                  }}
+                                />
+                                {" "}{item}
+                              </label>
+                            ))}
+                          </div>
+                        </details>
+                      </Field>
+
+                      <Field label="Merkmale">
+                        <details>
+                          <summary style={{ ...styles.input, cursor: "pointer", listStyle: "none" }}>
+                            Auswahl
+                          </summary>
+                          <div style={{ padding: 12, border: "1px solid #ddd", borderRadius: 8 }}>
+                            {[
+                              "Kurzfristig bebaubar",
+                              "Baugenehmigung vorhanden",
+                              "Baugenehmigung nicht vorhanden",
+                            ].map((item) => (
+                              <label key={item} style={{ display: "block", marginBottom: 8 }}>
+                                <input
+                                  type="checkbox"
+                                  checked={(searchCriteria[propertyType]?.landFeatures || []).includes(item)}
+                                  onChange={(e) => {
+                                    const current = searchCriteria[propertyType]?.landFeatures || [];
+                                    updateSearchCriteria(
+                                      propertyType,
+                                      "landFeatures",
+                                      e.target.checked
+                                        ? [...current, item]
+                                        : current.filter((value) => value !== item)
+                                    );
+                                  }}
+                                />
+                                {" "}{item}
+                              </label>
+                            ))}
+                          </div>
+                        </details>
+                      </Field>
+
+                      <Field label="Grundstückslage">
+                        <select
+                          value={searchCriteria[propertyType]?.landLocation || ""}
+                          onChange={(e) =>
+                            updateSearchCriteria(propertyType, "landLocation", e.target.value)
+                          }
+                          style={styles.input}
+                        >
+                          <option value="">Auswahl</option>
+                          {[
+                            "Ortslage",
+                            "Ortsrandlage",
+                            "Außenlage",
+                            "Gewerbegebiet",
+                            "Industriegebiet",
+                          ].map((item) => (
+                            <option key={item} value={item}>{item}</option>
+                          ))}
+                        </select>
+                      </Field>
+
+                      <Field label="Zufahrt">
+                        <select
+                          value={searchCriteria[propertyType]?.landAccess || ""}
+                          onChange={(e) =>
+                            updateSearchCriteria(propertyType, "landAccess", e.target.value)
+                          }
+                          style={styles.input}
+                        >
+                          <option value="">Auswahl</option>
+                          <option value="PUBLIC_ROAD">Öffentliche Straße</option>
+                          <option value="PRIVATE_ROAD">Privatweg</option>
+                          <option value="FIELD_PATH">Feldweg</option>
+                          <option value="NO_ACCESS">Keine Zufahrt</option>
+                        </select>
+                      </Field>
+
+                      <Field label="Wegerecht">
+                        <select
+                          value={searchCriteria[propertyType]?.landRightOfWay || ""}
+                          onChange={(e) =>
+                            updateSearchCriteria(propertyType, "landRightOfWay", e.target.value)
+                          }
+                          style={styles.input}
+                        >
+                          <option value="">Auswahl</option>
+                          <option value="YES">Vorhanden</option>
+                          <option value="NO">Nicht vorhanden</option>
+                        </select>
+                      </Field>
+                    </>
+                  )}
                
                   {(propertyType === "APARTMENT" ||
                     propertyType === "HOUSE" ||

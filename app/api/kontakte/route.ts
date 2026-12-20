@@ -275,7 +275,7 @@ export async function POST(request: Request) {
                 city,
                 radiusKm: body.searchRadius ? Number(body.searchRadius) : null,
               })),
-            },
+            },            
             criteria: {
               create: Object.entries(body.searchCriteria || {}).map(
                 ([propertyType, criterion]: [string, any]) => ({
@@ -296,6 +296,19 @@ export async function POST(request: Request) {
                   commercialStorageArea: criterion.commercialStorageArea
                     ? Number(criterion.commercialStorageArea)
                     : null,
+
+                  // Grundstück
+                  landType: criterion.landType || null,
+                  landArea: criterion.landArea
+                    ? new Prisma.Decimal(criterion.landArea)
+                    : null,
+                  landDevelopment: criterion.landDevelopment || null,
+                  landBuildability: criterion.landBuildability || [],
+                  landFeatures: criterion.landFeatures || [],
+                  landLocation: criterion.landLocation || null,
+                  landAccess: criterion.landAccess || null,
+                  landRightOfWay: criterion.landRightOfWay || null,
+
                   rooms: criterion.rooms || [],
                   desiredLocations: criterion.desiredLocations || [],
                   houseSubType: criterion.houseSubType || null,
@@ -309,12 +322,12 @@ export async function POST(request: Request) {
                   commercialChangingRooms: criterion.commercialChangingRooms || "ANY",
                   commercialToilets: criterion.commercialToilets || "ANY",
                   commercialWashrooms: criterion.commercialWashrooms || "ANY",
-                  commercialShowers: criterion.commercialShowers || "ANY",                
+                  commercialShowers: criterion.commercialShowers || "ANY",
                   commercialMeetingRooms: criterion.commercialMeetingRooms || "ANY",
                   commercialReception: criterion.commercialReception || "ANY",
                   commercialKitchen: criterion.commercialKitchen || "ANY",
                   commercialCanteen: criterion.commercialCanteen || "ANY",
-                  commercialSocialRooms: criterion.commercialSocialRooms || "ANY",                  
+                  commercialSocialRooms: criterion.commercialSocialRooms || "ANY",
                   commercialStorageRoom: criterion.commercialStorageRoom || "ANY",
                   commercialBasement: criterion.commercialBasement || "ANY",
                   commercialServerRoom: criterion.commercialServerRoom || "ANY",
@@ -492,134 +505,146 @@ export async function PATCH(request: Request) {
   const hasSearchProfile = body.roles?.some((role: string) =>
     ["INTERESTED", "INTERESTED_FEMALE", "CAPITAL_INVESTOR", "INVESTOR"].includes(role)
   );
+  
+if (hasSearchProfile) {
+  await tx.searchProfile.upsert({
+    where: { contactId: body.id },
+    create: {
+      contactId: body.id,
+      financingChecked: body.financingChecked || "PENDING",
+      financingInquiryWanted: body.financingInquiryWanted || false,
+      equityUsed: body.equityUsed || false,
+      equityAmount: body.equityAmount ? Number(body.equityAmount) : null,
+      householdSize: body.householdSize ? Number(body.householdSize) : null,
+      childrenCount: body.childrenCount ? Number(body.childrenCount) : null,
+      physicalLimitations: body.physicalLimitations ?? false,
+      physicalLimitationsDetails: body.physicalLimitationsDetails?.trim() || null,
+      moveInTime: body.moveInTime || null,
+      notes: body.notes || null,
+      propertyTypes: body.propertyTypes || [],
+    },
+    update: {
+      financingChecked: body.financingChecked || "PENDING",
+      financingInquiryWanted: body.financingInquiryWanted || false,
+      equityUsed: body.equityUsed || false,
+      equityAmount: body.equityAmount ? Number(body.equityAmount) : null,
+      householdSize: body.householdSize ? Number(body.householdSize) : null,
+      childrenCount: body.childrenCount ? Number(body.childrenCount) : null,
+      moveInTime: body.moveInTime || null,
+      notes: body.notes || null,
+      propertyTypes: body.propertyTypes || [],
+    },
+  });
 
-  if (hasSearchProfile) {
-    await tx.searchProfile.upsert({
-      where: { contactId: body.id },
-      create: {
-        contactId: body.id,
-        financingChecked: body.financingChecked || "PENDING",
-        financingInquiryWanted: body.financingInquiryWanted || false,
-        equityUsed: body.equityUsed || false,
-        equityAmount: body.equityAmount ? Number(body.equityAmount) : null,
-        householdSize: body.householdSize ? Number(body.householdSize) : null,
-        childrenCount: body.childrenCount ? Number(body.childrenCount) : null,
-        physicalLimitations: body.physicalLimitations ?? false,
-        physicalLimitationsDetails: body.physicalLimitationsDetails?.trim() || null,
-        moveInTime: body.moveInTime || null,
-        notes: body.notes || null,
-        propertyTypes: body.propertyTypes || [],
-      },
-      update: {
-        financingChecked: body.financingChecked || "PENDING",
-        financingInquiryWanted: body.financingInquiryWanted || false,
-        equityUsed: body.equityUsed || false,
-        equityAmount: body.equityAmount ? Number(body.equityAmount) : null,
-        householdSize: body.householdSize ? Number(body.householdSize) : null,
-        childrenCount: body.childrenCount ? Number(body.childrenCount) : null,
-        moveInTime: body.moveInTime || null,
-        notes: body.notes || null,
-        propertyTypes: body.propertyTypes || [],
-      },
-    });
+  const searchProfile = await tx.searchProfile.findUniqueOrThrow({
+    where: { contactId: body.id },
+  });
 
-    const searchProfile = await tx.searchProfile.findUniqueOrThrow({
-      where: { contactId: body.id },
-    });
+  await tx.searchLocation.deleteMany({
+    where: { searchProfileId: searchProfile.id },
+  });
 
-    await tx.searchLocation.deleteMany({
-      where: { searchProfileId: searchProfile.id },
-    });
+  await tx.searchCriteria.deleteMany({
+    where: { searchProfileId: searchProfile.id },
+  });
 
-    await tx.searchCriteria.deleteMany({
-      where: { searchProfileId: searchProfile.id },
-    });
+  await tx.searchLocation.createMany({
+    data: (body.searchCities || []).map((city: string) => ({
+      searchProfileId: searchProfile.id,
+      city,
+      radiusKm: body.searchRadius ? Number(body.searchRadius) : null,
+    })),
+  });
 
-    await tx.searchLocation.createMany({
-      data: (body.searchCities || []).map((city: string) => ({
+  await tx.searchCriteria.createMany({
+    data: Object.entries(body.searchCriteria || {}).map(
+      ([propertyType, criterion]: [string, any]) => ({
         searchProfileId: searchProfile.id,
-        city,
-        radiusKm: body.searchRadius ? Number(body.searchRadius) : null,
-      })),
-    });
+        propertyType: propertyType as any,
+        maxPrice: criterion.maxPrice ? Number(criterion.maxPrice) : null,
+        minLivingArea: criterion.minLivingArea
+          ? Number(criterion.minLivingArea)
+          : null,
+        commercialUsableArea: criterion.commercialUsableArea
+          ? Number(criterion.commercialUsableArea)
+          : null,
+        commercialProductionArea: criterion.commercialProductionArea
+          ? Number(criterion.commercialProductionArea)
+          : null,
+        commercialStorageArea: criterion.commercialStorageArea
+          ? Number(criterion.commercialStorageArea)
+          : null,
 
-    await tx.searchCriteria.createMany({
-      data: Object.entries(body.searchCriteria || {}).map(
-        ([propertyType, criterion]: [string, any]) => ({
-          searchProfileId: searchProfile.id,
-          propertyType: propertyType as any,
-          maxPrice: criterion.maxPrice ? Number(criterion.maxPrice) : null,
-          minLivingArea: criterion.minLivingArea
-            ? Number(criterion.minLivingArea)
-            : null,
-          commercialUsableArea: criterion.commercialUsableArea
-            ? Number(criterion.commercialUsableArea)
-            : null,
-          commercialProductionArea: criterion.commercialProductionArea
-            ? Number(criterion.commercialProductionArea)
-            : null,
-          commercialStorageArea: criterion.commercialStorageArea
-            ? Number(criterion.commercialStorageArea)
-            : null,
+        // Grundstück
+        landType: criterion.landType || null,
+        landArea: criterion.landArea
+          ? new Prisma.Decimal(criterion.landArea)
+          : null,
+        landDevelopment: criterion.landDevelopment || null,
+        landBuildability: criterion.landBuildability || [],
+        landFeatures: criterion.landFeatures || [],
+        landLocation: criterion.landLocation || null,
+        landAccess: criterion.landAccess || null,
+        landRightOfWay: criterion.landRightOfWay || null,
 
-          // Gewerbe – Sozialräume
-          commercialBreakRoom: criterion.commercialBreakRoom || "ANY",
-          commercialLounge: criterion.commercialLounge || "ANY",
-          commercialChangingRooms: criterion.commercialChangingRooms || "ANY",
-          commercialToilets: criterion.commercialToilets || "ANY",
-          commercialWashrooms: criterion.commercialWashrooms || "ANY",
-          commercialShowers: criterion.commercialShowers || "ANY",
+        // Gewerbe – Sozialräume
+        commercialBreakRoom: criterion.commercialBreakRoom || "ANY",
+        commercialLounge: criterion.commercialLounge || "ANY",
+        commercialChangingRooms: criterion.commercialChangingRooms || "ANY",
+        commercialToilets: criterion.commercialToilets || "ANY",
+        commercialWashrooms: criterion.commercialWashrooms || "ANY",
+        commercialShowers: criterion.commercialShowers || "ANY",
 
-          rooms: criterion.rooms || [],
-          desiredLocations: criterion.desiredLocations || [],
-          houseSubType: criterion.houseSubType || null,
-          apartmentSubType: criterion.apartmentSubType || null,
-          locationType: criterion.locationType || null,
-          kindergarten: criterion.kindergarten || "ANY",
-          daycare: criterion.daycare || "ANY",
-          primarySchool: criterion.primarySchool || "ANY",
-          secondarySchools: criterion.secondarySchools || "ANY",
-          garage: criterion.garage || "ANY",
-          parkingSpace: criterion.parkingSpace || "ANY",
-          carport: criterion.carport || "ANY",
-          undergroundParking: criterion.undergroundParking || "ANY",
-          duplexParking: criterion.duplexParking || "ANY",
-          parkingCount: criterion.parkingCount
-            ? Number(criterion.parkingCount)
-            : null,
-          balcony: criterion.balcony || "ANY",
-          terrace: criterion.terrace || "ANY",
-          fittedKitchen: criterion.fittedKitchen || "ANY",
-          elevator: criterion.elevator || "ANY",
-          basement: criterion.basement || "ANY",
-          underfloorHeating: criterion.underfloorHeating || "ANY",
-          airConditioning: criterion.airConditioning || "ANY",
-          daylightBathroom: criterion.daylightBathroom || "ANY",
-          guestToilet: criterion.guestToilet || "ANY",
-          separateToilet: criterion.separateToilet || "ANY",
-          bathTubAndToilet: criterion.bathTubAndToilet || "ANY",
-          showerAndToilet: criterion.showerAndToilet || "ANY",
-          bathTubAndShower: criterion.bathTubAndShower || "ANY",
-          secondBathroom: criterion.secondBathroom || "ANY",
-          smartHome: criterion.smartHome || "ANY",
-          electricShutters: criterion.electricShutters || "ANY",
-          intercom: criterion.intercom || "ANY",
-          videoIntercom: criterion.videoIntercom || "ANY",
-          parquet: criterion.parquet || "ANY",
-          otherEquipment: criterion.otherEquipment || null,
-          barrierFree: criterion.barrierFree || "ANY",
-          publicTransport: criterion.publicTransport || "ANY",
-          convenientTraffic: criterion.convenientTraffic || "ANY",
-          garden: criterion.garden || "ANY",
-          playground: criterion.playground || "ANY",
-          leisureActivities: criterion.leisureActivities || "ANY",
-          doctors: criterion.doctors || "ANY",
-          pharmacies: criterion.pharmacies || "ANY",
-          dailyNeeds: criterion.dailyNeeds || "ANY",
-        })
-      ),
-    });
-  }
+        rooms: criterion.rooms || [],
+        desiredLocations: criterion.desiredLocations || [],
+        houseSubType: criterion.houseSubType || null,
+        apartmentSubType: criterion.apartmentSubType || null,
+        locationType: criterion.locationType || null,
+        kindergarten: criterion.kindergarten || "ANY",
+        daycare: criterion.daycare || "ANY",
+        primarySchool: criterion.primarySchool || "ANY",
+        secondarySchools: criterion.secondarySchools || "ANY",
+        garage: criterion.garage || "ANY",
+        parkingSpace: criterion.parkingSpace || "ANY",
+        carport: criterion.carport || "ANY",
+        undergroundParking: criterion.undergroundParking || "ANY",
+        duplexParking: criterion.duplexParking || "ANY",
+        parkingCount: criterion.parkingCount
+          ? Number(criterion.parkingCount)
+          : null,
+        balcony: criterion.balcony || "ANY",
+        terrace: criterion.terrace || "ANY",
+        fittedKitchen: criterion.fittedKitchen || "ANY",
+        elevator: criterion.elevator || "ANY",
+        basement: criterion.basement || "ANY",
+        underfloorHeating: criterion.underfloorHeating || "ANY",
+        airConditioning: criterion.airConditioning || "ANY",
+        daylightBathroom: criterion.daylightBathroom || "ANY",
+        guestToilet: criterion.guestToilet || "ANY",
+        separateToilet: criterion.separateToilet || "ANY",
+        bathTubAndToilet: criterion.bathTubAndToilet || "ANY",
+        showerAndToilet: criterion.showerAndToilet || "ANY",
+        bathTubAndShower: criterion.bathTubAndShower || "ANY",
+        secondBathroom: criterion.secondBathroom || "ANY",
+        smartHome: criterion.smartHome || "ANY",
+        electricShutters: criterion.electricShutters || "ANY",
+        intercom: criterion.intercom || "ANY",
+        videoIntercom: criterion.videoIntercom || "ANY",
+        parquet: criterion.parquet || "ANY",
+        otherEquipment: criterion.otherEquipment || null,
+        barrierFree: criterion.barrierFree || "ANY",
+        publicTransport: criterion.publicTransport || "ANY",
+        convenientTraffic: criterion.convenientTraffic || "ANY",
+        garden: criterion.garden || "ANY",
+        playground: criterion.playground || "ANY",
+        leisureActivities: criterion.leisureActivities || "ANY",
+        doctors: criterion.doctors || "ANY",
+        pharmacies: criterion.pharmacies || "ANY",
+        dailyNeeds: criterion.dailyNeeds || "ANY",
+      })
+    ),
+  });
+}
 
   return tx.contact.findUniqueOrThrow({
     where: { id: updatedContact.id },
