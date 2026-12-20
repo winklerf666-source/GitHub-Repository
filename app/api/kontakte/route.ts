@@ -305,7 +305,7 @@ export async function POST(request: Request) {
                   landDevelopment: criterion.landDevelopment || null,
                   landBuildability: criterion.landBuildability || [],
                   landFeatures: criterion.landFeatures || [],
-                  landLocation: criterion.landLocation || null,
+                  landLocation: criterion.landLocation || [],
                   landAccess: criterion.landAccess || null,
                   landRightOfWay: criterion.landRightOfWay || null,
 
@@ -583,7 +583,7 @@ if (hasSearchProfile) {
         landDevelopment: criterion.landDevelopment || null,
         landBuildability: criterion.landBuildability || [],
         landFeatures: criterion.landFeatures || [],
-        landLocation: criterion.landLocation || null,
+        landLocation: criterion.landLocation || [],
         landAccess: criterion.landAccess || null,
         landRightOfWay: criterion.landRightOfWay || null,
 

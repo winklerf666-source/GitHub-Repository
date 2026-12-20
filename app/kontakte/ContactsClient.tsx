@@ -292,7 +292,7 @@ const [searchCriteria, setSearchCriteria] = useState<
     landDevelopment: string;
     landBuildability: string[];
     landFeatures: string[];
-    landLocation: string;
+    landLocation: string[];
     landAccess: string;
     landRightOfWay: string;
 
@@ -700,7 +700,7 @@ function updateSearchCriteria(
           landDevelopment: item.landDevelopment || "",
           landBuildability: item.landBuildability || [],
           landFeatures: item.landFeatures || [],
-          landLocation: item.landLocation || "",
+          landLocation: item.landLocation || [],
           landAccess: item.landAccess || "",
           landRightOfWay: item.landRightOfWay || "",
 
@@ -1742,7 +1742,7 @@ async function deleteContact(contact: Contact) {
                       </Field>
                     </>
                   )}
-
+                  
                   {propertyType === "LAND" && (
                     <>
                       <Field label="Grundstücksart">
@@ -1860,24 +1860,38 @@ async function deleteContact(contact: Contact) {
                       </Field>
 
                       <Field label="Grundstückslage">
-                        <select
-                          value={searchCriteria[propertyType]?.landLocation || ""}
-                          onChange={(e) =>
-                            updateSearchCriteria(propertyType, "landLocation", e.target.value)
-                          }
-                          style={styles.input}
-                        >
-                          <option value="">Auswahl</option>
-                          {[
-                            "Ortslage",
-                            "Ortsrandlage",
-                            "Außenlage",
-                            "Gewerbegebiet",
-                            "Industriegebiet",
-                          ].map((item) => (
-                            <option key={item} value={item}>{item}</option>
-                          ))}
-                        </select>
+                        <details>
+                          <summary style={{ ...styles.input, cursor: "pointer", listStyle: "none" }}>
+                            Auswahl
+                          </summary>
+                          <div style={{ padding: 12, border: "1px solid #ddd", borderRadius: 8 }}>
+                            {[
+                              "Ortslage",
+                              "Ortsrandlage",
+                              "Außenlage",
+                              "Gewerbegebiet",
+                              "Industriegebiet",
+                            ].map((item) => (
+                              <label key={item} style={{ display: "block", marginBottom: 8 }}>
+                                <input
+                                  type="checkbox"
+                                  checked={(searchCriteria[propertyType]?.landLocation || []).includes(item)}
+                                  onChange={(e) => {
+                                    const current = searchCriteria[propertyType]?.landLocation || [];
+                                    updateSearchCriteria(
+                                      propertyType,
+                                      "landLocation",
+                                      e.target.checked
+                                        ? [...current, item]
+                                        : current.filter((value) => value !== item)
+                                    );
+                                  }}
+                                />
+                                {" "}{item}
+                              </label>
+                            ))}
+                          </div>
+                        </details>
                       </Field>
 
                       <Field label="Zufahrt">

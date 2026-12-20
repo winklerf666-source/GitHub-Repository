@@ -332,7 +332,7 @@ model SearchCriteria {
   landDevelopment   String?
   landBuildability  String[] @default([])
   landFeatures      String[] @default([])
-  landLocation      String?
+  landLocation    String[] @default([])
   landAccess        String?
   landRightOfWay    String?
   socialRooms     Preference @default(ANY)
