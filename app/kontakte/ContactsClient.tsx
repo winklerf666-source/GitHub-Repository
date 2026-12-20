@@ -2293,7 +2293,7 @@ async function deleteContact(contact: Contact) {
                             borderRadius: "8px",
                             marginTop: "5px",
                             background: "#fff",
-                          }}>
+                          }}>                            
                             {[
                               ["fittedKitchen", "Einbauküche"],
                               ["elevator", "Aufzug"],
@@ -2303,8 +2303,8 @@ async function deleteContact(contact: Contact) {
                               ["daylightBathroom", "Tageslichtbad"],
                               ["guestToilet", "Gäste-WC"],
                               ["separateToilet", "Separates WC"],
-                              ["bathTubAndToilet", "Bad mit Wanne und WC"],
-                              ["showerAndToilet", "Bad mit Dusche und WC"],
+                              ["bathTubAndToilet", "Bad mit Wanne"],
+                              ["showerAndToilet", "Bad mit Dusche"],
                               ["bathTubAndShower", "Bad mit Wanne und Dusche"],
                               ["secondBathroom", "Zweites Bad"],
                               ["smartHome", "Smart-Home"],
@@ -2334,19 +2334,9 @@ async function deleteContact(contact: Contact) {
                                 {label}
                               </label>
                             ))}
-
-                            <label>
-                              Sonstige Ausstattungsmerkmale
-                              <input
-                                type="text"
-                                placeholder="Weitere Ausstattungswünsche eingeben"
-                                value={searchCriteria[propertyType]?.otherEquipment || ""}
-                                onChange={(e) =>
-                                  updateSearchCriteria(propertyType, "otherEquipment", e.target.value)
-                                }
-                                style={styles.input}
-                              />
-                            </label>
+                            </div>
+                            ))}
+                         
                           </div>
                         </details>
                       </Field>
