@@ -1489,64 +1489,153 @@ async function deleteContact(contact: Contact) {
                         </details>
                       </Field>
 
-                      <Field label="Büroräume">
-                        <details style={{ position: "relative" }}>
-                          <summary style={{
-                            ...styles.input,
-                            cursor: "pointer",
-                            listStyle: "none",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "space-between",
-                          }}>
-                            <span>
-                              {(searchCriteria[propertyType]?.rooms || []).length > 0
-                                ? `${searchCriteria[propertyType].rooms.length} ausgewählt`
-                                : "Auswahl"}
-                            </span>
-                            <span>▾</span>
-                          </summary>
-
-                          <div style={{
-                            display: "grid",
-                            gridTemplateColumns: "1fr",
-                            gap: "12px",
-                            padding: "14px",
-                            border: "1px solid #ddd",
-                            borderRadius: "8px",
-                            marginTop: "5px",
-                            background: "#fff",
-                            maxHeight: "240px",
-                            overflowY: "auto",
-                          }}>
-                            {Array.from({ length: 50 }, (_, i) => i + 1).map((rooms) => (
-                              <label key={rooms} style={{
+                      <div style={{
+                        gridColumn: "1 / -1",
+                        display: "grid",
+                        gridTemplateColumns: "repeat(6, minmax(0, 1fr))",
+                        gap: 16,
+                        marginTop: 16,
+                      }}>
+                        {/* Büroräume – 2 Spalten */}
+                        <div style={{ gridColumn: "span 2" }}>
+                          <Field label="Büroräume">
+                            <details style={{ position: "relative" }}>
+                              <summary style={{
+                                ...styles.input,
+                                cursor: "pointer",
+                                listStyle: "none",
                                 display: "flex",
                                 alignItems: "center",
-                                gap: "9px",
-                                fontSize: "15px",
-                                cursor: "pointer",
+                                justifyContent: "space-between",
                               }}>
-                                <input
-                                  type="checkbox"
-                                  checked={(searchCriteria[propertyType]?.rooms || []).includes(rooms)}
-                                  onChange={(e) => {
-                                    const currentRooms = searchCriteria[propertyType]?.rooms || [];
-                                    updateSearchCriteria(
-                                      propertyType,
-                                      "rooms",
-                                      e.target.checked
-                                        ? [...currentRooms, rooms]
-                                        : currentRooms.filter((room) => room !== rooms)
-                                    );
-                                  }}
-                                />
-                                {rooms} Büroräume
-                              </label>
-                            ))}
-                          </div>
-                        </details>
-                      </Field>
+                                <span>
+                                  {(searchCriteria[propertyType]?.rooms || []).length > 0
+                                    ? `${searchCriteria[propertyType].rooms.length} ausgewählt`
+                                    : "Auswahl"}
+                                </span>
+                                <span>▾</span>
+                              </summary>
+
+                              <div style={{
+                                display: "grid",
+                                gridTemplateColumns: "1fr",
+                                gap: "12px",
+                                padding: "14px",
+                                border: "1px solid #ddd",
+                                borderRadius: "8px",
+                                marginTop: "5px",
+                                background: "#fff",
+                                maxHeight: "240px",
+                                overflowY: "auto",
+                              }}>
+                                {Array.from({ length: 50 }, (_, i) => i + 1).map((rooms) => (
+                                  <label key={rooms} style={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: "9px",
+                                    fontSize: "15px",
+                                    cursor: "pointer",
+                                  }}>
+                                    <input
+                                      type="checkbox"
+                                      checked={(searchCriteria[propertyType]?.rooms || []).includes(rooms)}
+                                      onChange={(e) => {
+                                        const currentRooms = searchCriteria[propertyType]?.rooms || [];
+                                        updateSearchCriteria(
+                                          propertyType,
+                                          "rooms",
+                                          e.target.checked
+                                            ? [...currentRooms, rooms]
+                                            : currentRooms.filter((room) => room !== rooms)
+                                        );
+                                      }}
+                                    />
+                                    {rooms} Büroräume
+                                  </label>
+                                ))}
+                              </div>
+                            </details>
+                          </Field>
+                        </div>
+
+                        {/* Sozialräume – 4 Spalten */}
+                        <div style={{ gridColumn: "span 4" }}>
+                          <Field label="Sozialräume">
+                            <details style={{ position: "relative" }}>
+                              <summary style={{
+                                ...styles.input,
+                                cursor: "pointer",
+                                listStyle: "none",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                              }}>
+                                <span>
+                                  {[
+                                    searchCriteria[propertyType]?.commercialBreakRoom,
+                                    searchCriteria[propertyType]?.commercialLounge,
+                                    searchCriteria[propertyType]?.commercialChangingRooms,
+                                    searchCriteria[propertyType]?.commercialToilets,
+                                    searchCriteria[propertyType]?.commercialWashrooms,
+                                    searchCriteria[propertyType]?.commercialShowers,
+                                  ].filter((value) => value === "YES").length > 0
+                                    ? `${[
+                                        searchCriteria[propertyType]?.commercialBreakRoom,
+                                        searchCriteria[propertyType]?.commercialLounge,
+                                        searchCriteria[propertyType]?.commercialChangingRooms,
+                                        searchCriteria[propertyType]?.commercialToilets,
+                                        searchCriteria[propertyType]?.commercialWashrooms,
+                                        searchCriteria[propertyType]?.commercialShowers,
+                                      ].filter((value) => value === "YES").length} ausgewählt`
+                                    : "Auswahl"}
+                                </span>
+                                <span>▾</span>
+                              </summary>
+
+                              <div style={{
+                                display: "grid",
+                                gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+                                gap: "12px",
+                                padding: "14px",
+                                border: "1px solid #ddd",
+                                borderRadius: "8px",
+                                marginTop: "5px",
+                                background: "#fff",
+                              }}>
+                                {[
+                                  ["commercialBreakRoom", "Pausenraum"],
+                                  ["commercialLounge", "Aufenthaltsraum"],
+                                  ["commercialChangingRooms", "Umkleideraum"],
+                                  ["commercialToilets", "Toiletten"],
+                                  ["commercialWashrooms", "Waschraum"],
+                                  ["commercialShowers", "Dusche"],
+                                ].map(([field, label]) => (
+                                  <label key={field} style={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: "9px",
+                                    fontSize: "15px",
+                                    cursor: "pointer",
+                                  }}>
+                                    <input
+                                      type="checkbox"
+                                      checked={searchCriteria[propertyType]?.[field] === "YES"}
+                                      onChange={(e) =>
+                                        updateSearchCriteria(
+                                          propertyType,
+                                          field,
+                                          e.target.checked ? "YES" : "ANY"
+                                        )
+                                      }
+                                    />
+                                    {label}
+                                  </label>
+                                ))}
+                              </div>
+                            </details>
+                          </Field>
+                        </div>
+                      </div>
 
                       <div style={{ gridColumn: "1 / -1" }}>
                         <Field label="Sozialräume">
