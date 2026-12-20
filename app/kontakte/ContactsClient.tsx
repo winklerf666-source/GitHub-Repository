@@ -258,8 +258,7 @@ export default function ContactClient() {
   const [showForm, setShowForm] = useState(false);
   const [editingContactId, setEditingContactId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
-  const [searchCriteria, setSearchCriteria]
-   = useState<
+  const [searchCriteria, setSearchCriteria] = useState<
     Record<string, {
       maxPrice: string;
       minLivingArea: string;
@@ -270,19 +269,24 @@ export default function ContactClient() {
       apartmentSubType: string;
       mixedUseSubType: string;
       commercialSubType: string;
-      commercialUsableArea: "",
-      commercialProductionArea: "",
-      commercialStorageArea: "",
+      commercialUsableArea: string;
+      commercialProductionArea: string;
+      commercialStorageArea: string;
+
+      // Gewerbe – Ausstattung und Sozialräume
       commercialOffice: string;
       commercialAdministration: string;
       commercialMeetingRooms: string;
       commercialReception: string;
       commercialKitchen: string;
       commercialCanteen: string;
-      commercialSocialRooms: string;
+      commercialBreakRoom: string;
+      commercialLounge: string;
       commercialChangingRooms: string;
+      commercialToilets: string;
       commercialWashrooms: string;
       commercialShowers: string;
+      commercialSocialRooms: string;
       commercialStorageRoom: string;
       commercialBasement: string;
       commercialServerRoom: string;
@@ -316,6 +320,7 @@ export default function ContactClient() {
       commercialCrane: string;
       commercialBridgeCrane: string;
       commercialSwingCrane: string;
+
       locationType: string;
       kindergarten: string;
       daycare: string;
@@ -344,7 +349,7 @@ export default function ContactClient() {
       storageArea: string | null;
       totalUsableArea: string | null;
     }>
-  >({});
+>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -516,10 +521,16 @@ function updateSearchCriteria(
       commercialReception: "ANY",
       commercialKitchen: "ANY",
       commercialCanteen: "ANY",
-      commercialSocialRooms: "ANY",
+
+      // Gewerbe – Sozialräume
+      commercialBreakRoom: "ANY",
+      commercialLounge: "ANY",
       commercialChangingRooms: "ANY",
+      commercialToilets: "ANY",
       commercialWashrooms: "ANY",
       commercialShowers: "ANY",
+
+      commercialSocialRooms: "ANY",
       commercialStorageRoom: "ANY",
       commercialBasement: "ANY",
       commercialServerRoom: "ANY",
@@ -664,10 +675,16 @@ function updateSearchCriteria(
           commercialReception: item.commercialReception || "ANY",
           commercialKitchen: item.commercialKitchen || "ANY",
           commercialCanteen: item.commercialCanteen || "ANY",
-          commercialSocialRooms: item.commercialSocialRooms || "ANY",
+
+          // Gewerbe – Sozialräume
+          commercialBreakRoom: item.commercialBreakRoom || "ANY",
+          commercialLounge: item.commercialLounge || "ANY",
           commercialChangingRooms: item.commercialChangingRooms || "ANY",
+          commercialToilets: item.commercialToilets || "ANY",
           commercialWashrooms: item.commercialWashrooms || "ANY",
           commercialShowers: item.commercialShowers || "ANY",
+
+          commercialSocialRooms: item.commercialSocialRooms || "ANY",
           commercialStorageRoom: item.commercialStorageRoom || "ANY",
           commercialBasement: item.commercialBasement || "ANY",
           commercialServerRoom: item.commercialServerRoom || "ANY",
@@ -1528,6 +1545,83 @@ async function deleteContact(contact: Contact) {
                         </details>
                       </Field>
 
+                      <div style={{ gridColumn: "1 / -1" }}>
+                        <Field label="Sozialräume">
+                          <details style={{ position: "relative" }}>
+                            <summary style={{
+                              ...styles.input,
+                              cursor: "pointer",
+                              listStyle: "none",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "space-between",
+                            }}>
+                              <span>
+                                {[
+                                  searchCriteria[propertyType]?.commercialBreakRoom,
+                                  searchCriteria[propertyType]?.commercialLounge,
+                                  searchCriteria[propertyType]?.commercialChangingRooms,
+                                  searchCriteria[propertyType]?.commercialToilets,
+                                  searchCriteria[propertyType]?.commercialWashrooms,
+                                  searchCriteria[propertyType]?.commercialShowers,
+                                ].filter((value) => value === "YES").length > 0
+                                  ? `${[
+                                      searchCriteria[propertyType]?.commercialBreakRoom,
+                                      searchCriteria[propertyType]?.commercialLounge,
+                                      searchCriteria[propertyType]?.commercialChangingRooms,
+                                      searchCriteria[propertyType]?.commercialToilets,
+                                      searchCriteria[propertyType]?.commercialWashrooms,
+                                      searchCriteria[propertyType]?.commercialShowers,
+                                    ].filter((value) => value === "YES").length} ausgewählt`
+                                  : "Auswahl"}
+                              </span>
+                              <span>▾</span>
+                            </summary>
+
+                            <div style={{
+                              display: "grid",
+                              gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+                              gap: "12px",
+                              padding: "14px",
+                              border: "1px solid #ddd",
+                              borderRadius: "8px",
+                              marginTop: "5px",
+                              background: "#fff",
+                            }}>
+                              {[
+                                ["commercialBreakRoom", "Pausenraum"],
+                                ["commercialLounge", "Aufenthaltsraum"],
+                                ["commercialChangingRooms", "Umkleideraum"],
+                                ["commercialToilets", "Toiletten"],
+                                ["commercialWashrooms", "Waschraum"],
+                                ["commercialShowers", "Dusche"],
+                              ].map(([field, label]) => (
+                                <label key={field} style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: "9px",
+                                  fontSize: "15px",
+                                  cursor: "pointer",
+                                }}>
+                                  <input
+                                    type="checkbox"
+                                    checked={searchCriteria[propertyType]?.[field] === "YES"}
+                                    onChange={(e) =>
+                                      updateSearchCriteria(
+                                        propertyType,
+                                        field,
+                                        e.target.checked ? "YES" : "ANY"
+                                      )
+                                    }
+                                  />
+                                  {label}
+                                </label>
+                              ))}
+                            </div>
+                          </details>
+                        </Field>
+                      </div>
+
                       <Field label="Nutzfläche (m²)">
                         <input
                           type="number"
@@ -1586,10 +1680,6 @@ async function deleteContact(contact: Contact) {
                                   ["commercialReception", "Empfangsbereich"],
                                   ["commercialKitchen", "Küche"],
                                   ["commercialCanteen", "Kantine"],
-                                  ["commercialSocialRooms", "Sozialräume"],
-                                  ["commercialChangingRooms", "Umkleideräume"],
-                                  ["commercialWashrooms", "Waschräume"],
-                                  ["commercialShowers", "Duschen"],
                                   ["commercialStorageRoom", "Abstellraum"],
                                   ["commercialBasement", "Keller"],
                                   ["commercialServerRoom", "Serverraum"],

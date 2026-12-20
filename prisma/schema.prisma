@@ -374,6 +374,13 @@ model SearchLocation {
     // Gewerbe-Ausstattung
   commercialOffice             Preference @default(ANY)
   commercialAdministration     Preference @default(ANY)
+    // Gewerbe – Sozialräume
+  commercialBreakRoom       Preference @default(ANY)
+  commercialLounge          Preference @default(ANY)
+  commercialChangingRooms   Preference @default(ANY)
+  commercialToilets         Preference @default(ANY)
+  commercialWashrooms       Preference @default(ANY)
+  commercialShowers         Preference @default(ANY)
   commercialMeetingRooms       Preference @default(ANY)
   commercialReception          Preference @default(ANY)
   commercialKitchen            Preference @default(ANY)
