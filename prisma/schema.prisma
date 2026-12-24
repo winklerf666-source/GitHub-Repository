@@ -64,9 +64,19 @@ enum PropertyType {
   HOUSE
   MIXED_USE
   COMMERCIAL
-  AGRICULTURAL
   LAND
   OTHER
+  AGRICULTURAL // Bestehende Datensätze erhalten; nicht mehr in der Auswahl anzeigen
+}
+
+enum OwnershipRelation {
+  SOLE_OWNER
+  MARRIED_COUPLE
+  COUPLE
+  FAMILY
+  SIBLINGS
+  HEIR_COMMUNITY
+  COMPANY
 }
 
 enum PropertyStatus {
@@ -146,6 +156,7 @@ model Contact {
   updatedAt    DateTime    @updatedAt
 
   documents    Document[]
+  propertyDocumentChecklist PropertyDocumentChecklist[]
   companyContacts CompanyContact[] @relation("CompanyContacts")
   contactCompanies CompanyContact[] @relation("ContactCompanies")
   propertyOwnerships PropertyOwner[]
@@ -174,17 +185,14 @@ model CompanyContact {
 }
 
 model PropertyOwner {
-  id              String   @id @default(cuid())
-  propertyId      String
-  contactId       String
-  sharePercent    Decimal  @db.Decimal(5, 2)
-  consentReceivedAt DateTime?
-  signedAt        DateTime?
-  notes           String?
-  createdAt       DateTime @default(now())
+  id         String   @id @default(cuid())
+  propertyId String
+  contactId  String
+  notes      String?
+  createdAt  DateTime @default(now())
 
-  property        Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
-  contact         Contact  @relation(fields: [contactId], references: [id])
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  contact    Contact  @relation(fields: [contactId], references: [id])
 
   @@unique([propertyId, contactId])
   @@index([contactId])
@@ -209,31 +217,94 @@ model PropertyInterest {
 }
 
 model Property {
-  propertySubType String?
-  developmentStatus String?
-  id           String         @id @default(cuid())
-  title        String
-  propertyType PropertyType   @default(APARTMENT)
-  status       PropertyStatus @default(DRAFT)
-  description  String?
-  street       String?
-  postalCode   String?
-  city         String?
-  price        Decimal?       @db.Decimal(12, 2)
-  livingArea   Decimal?       @db.Decimal(10, 2)
-  rooms        Decimal?       @db.Decimal(4, 1)
-  employeeName String @default("Nicht zugewiesen")
-  employeeId   String?
-  employee     Employee?      @relation(fields: [employeeId], references: [id])
-  images       PropertyImage[]
-  createdAt    DateTime       @default(now())
-  updatedAt    DateTime       @updatedAt
-  documents    Document[]
-  owners       PropertyOwner[]
-  interests    PropertyInterest[]
+  id                    String         @id @default(cuid())
+  title                 String
+  propertyType          PropertyType   @default(APARTMENT)
+  propertySubType       String?
+  status                PropertyStatus @default(DRAFT)
+
+  // Allgemeine Objektdaten
+  marketingType         String?
+  ownershipRelation     OwnershipRelation?
+  description           String?
+  specialFeatures       String?
+  street                String?
+  houseNumber           String?
+  postalCode            String?
+  city                  String?
+  district              String?
+  countryCode           String           @default("D")
+
+  // Preise
+  price                 Decimal?         @db.Decimal(12, 2)
+  coldRent              Decimal?         @db.Decimal(12, 2)
+  ancillaryCosts        Decimal?         @db.Decimal(12, 2)
+  warmRent              Decimal?         @db.Decimal(12, 2)
+  commission            Decimal?         @db.Decimal(12, 2)
+
+  // Flächen und Gebäudedaten
+  livingArea            Decimal?         @db.Decimal(10, 2)
+  usableArea            Decimal?         @db.Decimal(10, 2)
+  plotArea              Decimal?         @db.Decimal(10, 2)
+  rooms                 Decimal?         @db.Decimal(4, 1)
+  bathrooms             Int?
+  floors                Int?
+  yearBuilt             Int?
+  condition             String?
+  lastModernization     Int?
+
+  // Gewerbe und gemischte Nutzung
+  commercialArea        Decimal?         @db.Decimal(10, 2)
+  commercialUnits       Int?
+  residentialUnits      Int?
+  commercialUse         String?
+
+  // Erschließung und Baurecht
+  developmentStatus     String?
+  buildability          String?
+  grz                   Decimal?         @db.Decimal(8, 4)
+  gfz                   Decimal?         @db.Decimal(8, 4)
+  buildingArea          Decimal?         @db.Decimal(10, 2)
+  buildingMethod        String?
+  shortTermBuildable    Boolean?
+  buildingPermitAvailable Boolean?
+
+  // Grundbuch- und Grundstücksdaten
+  localCourt            String?
+  landRegisterOf        String?
+  landRegisterSheet     String?
+  cadastralDistrict     String?
+  fieldNumber           String?
+  parcelNumber          String?
+
+  // Ausstattung
+  kitchenType           String?
+  fittedKitchen         Boolean?
+  floorCoverings        String[]         @default([])
+  windowMaterials       String[]         @default([])
+  glazingTypes          String[]         @default([])
+  rollerShutters        Boolean?
+  rollerShutterMaterial String?
+
+  // Mitarbeiter
+  employeeName          String           @default("Nicht zugewiesen")
+  employeeId            String?
+  employee              Employee?        @relation(fields: [employeeId], references: [id])
+
+  // Beziehungen
+  images                PropertyImage[]
+  documents             Document[]
+  owners                PropertyOwner[]
+  interests             PropertyInterest[]
+  documentChecklist     PropertyDocumentChecklist[]
+
+  createdAt             DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
 
   @@index([status])
   @@index([city])
+  @@index([propertyType])
+  @@index([employeeId])
 }
 
 model PropertyImage {
@@ -266,11 +337,34 @@ model Document {
   property    Property? @relation(fields: [propertyId], references: [id], onDelete: SetNull)
   contact     Contact?  @relation(fields: [contactId], references: [id], onDelete: SetNull)
 
+  checklistEntries PropertyDocumentChecklist[]
+
   createdAt   DateTime @default(now())
 
   @@index([propertyId])
   @@index([contactId])
   @@index([createdAt])
+}
+
+model PropertyDocumentChecklist {
+  id           String   @id @default(cuid())
+  propertyId   String
+  contactId    String
+  documentType String
+  isAvailable  Boolean  @default(false)
+  documentId   String?
+  notes        String?
+
+  property     Property  @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  contact      Contact   @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  document     Document? @relation(fields: [documentId], references: [id], onDelete: SetNull)
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([propertyId, contactId, documentType])
+  @@index([contactId, isAvailable])
+  @@index([propertyId])
 }
 
 model SearchProfile {

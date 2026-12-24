@@ -1,29 +1,35 @@
+
 import { NextResponse } from "next/server";
-import { PropertyType, PropertyStatus } from "@prisma/client";
+import {
+  PropertyType,
+  PropertyStatus,
+  OwnershipRelation,
+} from "@prisma/client";
 import { prisma } from "../../../lib/prisma";
 import { getCurrentUser } from "../../../lib/auth";
 
 const typeToDb: Record<string, PropertyType> = {
-  Wohnungen: "APARTMENT",
   Wohnung: "APARTMENT",
-  Häuser: "HOUSE",
+  Wohnungen: "APARTMENT",
   Haus: "HOUSE",
+  Häuser: "HOUSE",
+  "Wohn- und Geschäftshaus": "MIXED_USE",
   "Gemischt genutzte Immobilien": "MIXED_USE",
-  Gewerbeimmobilien: "COMMERCIAL",
   Gewerbe: "COMMERCIAL",
-  "Landwirtschaftliche Immobilien": "AGRICULTURAL",
-  Grundstücke: "LAND",
+  Gewerbeimmobilien: "COMMERCIAL",
   Grundstück: "LAND",
+  Grundstücke: "LAND",
   Sonstige: "OTHER",
+  "Landwirtschaftliche Immobilien": "AGRICULTURAL",
 };
 
 const typeToLabel: Record<PropertyType, string> = {
-  APARTMENT: "Wohnungen",
-  HOUSE: "Häuser",
-  MIXED_USE: "Gemischt genutzte Immobilien",
-  COMMERCIAL: "Gewerbeimmobilien",
-  AGRICULTURAL: "Landwirtschaftliche Immobilien",
-  LAND: "Grundstücke",
+  APARTMENT: "Wohnung",
+  HOUSE: "Haus",
+  MIXED_USE: "Wohn- und Geschäftshaus",
+  COMMERCIAL: "Gewerbe",
+  AGRICULTURAL: "Sonstige",
+  LAND: "Grundstück",
   OTHER: "Sonstige",
 };
 
@@ -48,79 +54,156 @@ const statusToLabel: Record<PropertyStatus, string> = {
 const isManager = (role: string) =>
   role === "ADMIN" || role === "MANAGEMENT";
 
-function formatProperty(property: {
-  id: string;
-  title: string;
-  propertyType: PropertyType;
-  propertySubType: string | null;
-  developmentStatus: string | null;
-  status: PropertyStatus;
-  description: string | null;
-  street: string | null;
-  postalCode: string | null;
-  city: string | null;
-  price: unknown;
-  livingArea: unknown;
-  rooms: unknown;
-  employeeName: string;
-  createdAt: Date;
-  images?: {
-    id: string;
-    fileName: string;
-    contentType: string;
-    altText: string | null;
-    sortOrder: number;
-  }[];
-  owners?: {
-    id: string;
-    contactId: string;
-    sharePercent: unknown;
-    consentReceivedAt: Date | null;
-    signedAt: Date | null;
-    contact: {
-      id: string;
-      kind: string;
-      salutation: string | null;
-      firstName: string | null;
-      lastName: string | null;
-      companyName: string | null;
-      phone: string | null;
-      email: string | null;
-      street: string | null;
-      postalCode: string | null;
-      city: string | null;
-    };
-  }[];
-}) {
+const decimalFields = [
+  "price",
+  "coldRent",
+  "ancillaryCosts",
+  "warmRent",
+  "commission",
+  "livingArea",
+  "usableArea",
+  "plotArea",
+  "rooms",
+  "commercialArea",
+  "grz",
+  "gfz",
+  "buildingArea",
+];
+
+const stringFields = [
+  "title",
+  "propertySubType",
+  "developmentStatus",
+  "marketingType",
+  "description",
+  "specialFeatures",
+  "street",
+  "houseNumber",
+  "postalCode",
+  "city",
+  "district",
+  "countryCode",
+  "condition",
+  "commercialUse",
+  "buildability",
+  "buildingMethod",
+  "localCourt",
+  "landRegisterOf",
+  "landRegisterSheet",
+  "cadastralDistrict",
+  "fieldNumber",
+  "parcelNumber",
+  "kitchenType",
+  "rollerShutterMaterial",
+];
+
+const integerFields = [
+  "bathrooms",
+  "floors",
+  "yearBuilt",
+  "lastModernization",
+  "commercialUnits",
+  "residentialUnits",
+];
+
+const booleanFields = [
+  "shortTermBuildable",
+  "buildingPermitAvailable",
+  "fittedKitchen",
+  "rollerShutters",
+];
+
+const arrayFields = [
+  "floorCoverings",
+  "windowMaterials",
+  "glazingTypes",
+];
+
+function buildPropertyData(body: any) {
+  const data: Record<string, any> = {};
+
+  for (const field of stringFields) {
+    if (body[field] !== undefined) {
+      data[field] =
+        body[field] === "" ? null : body[field];
+    }
+  }
+
+  for (const field of decimalFields) {
+    if (body[field] !== undefined) {
+      data[field] =
+        body[field] !== "" && body[field] != null
+          ? String(body[field])
+          : null;
+    }
+  }
+
+  for (const field of integerFields) {
+    if (body[field] !== undefined) {
+      data[field] =
+        body[field] !== "" && body[field] != null
+          ? Number(body[field])
+          : null;
+    }
+  }
+
+  for (const field of booleanFields) {
+    if (body[field] !== undefined) {
+      data[field] = body[field];
+    }
+  }
+
+  for (const field of arrayFields) {
+    if (body[field] !== undefined) {
+      data[field] = Array.isArray(body[field])
+        ? body[field]
+        : [];
+    }
+  }
+
+  if (body.ownershipRelation !== undefined) {
+    const allowed = Object.values(OwnershipRelation);
+
+    if (
+      body.ownershipRelation !== null &&
+      !allowed.includes(body.ownershipRelation)
+    ) {
+      throw new Error("Ungültiges Eigentumsverhältnis.");
+    }
+
+    data.ownershipRelation =
+      body.ownershipRelation || null;
+  }
+
+  return data;
+}
+
+function formatProperty(property: any) {
   return {
-    id: property.id,
-    title: property.title,
+    ...property,
     propertyType: typeToLabel[property.propertyType],
-    propertySubType: property.propertySubType,
-    developmentStatus: property.developmentStatus,
     status: statusToLabel[property.status],
-    description: property.description,
-    street: property.street,
-    postalCode: property.postalCode,
-    city: property.city,
-    price: property.price != null ? Number(property.price) : null,
+    price:
+      property.price != null
+        ? Number(property.price)
+        : null,
     livingArea:
-      property.livingArea != null ? Number(property.livingArea) : null,
-    rooms: property.rooms != null ? Number(property.rooms) : null,
+      property.livingArea != null
+        ? Number(property.livingArea)
+        : null,
+    rooms:
+      property.rooms != null
+        ? Number(property.rooms)
+        : null,
     employee: property.employeeName,
-    createdAt: property.createdAt,
-    images: property.images ?? [],
-    owners: (property.owners ?? []).map((owner) => ({
+    owners: (property.owners ?? []).map((owner: any) => ({
       id: owner.id,
       contactId: owner.contactId,
-      sharePercent: Number(owner.sharePercent),
-      consentReceivedAt: owner.consentReceivedAt,
-      signedAt: owner.signedAt,
       contact: owner.contact,
+      notes: owner.notes,
     })),
   };
 }
-
 
 async function getEmployee(userId: string) {
   return prisma.employee.findUnique({
@@ -152,6 +235,42 @@ async function getAccessibleProperty(
   });
 }
 
+async function createOwnerContact(
+  tx: any,
+  owner: any,
+  employeeId: string | null,
+  employeeName: string
+) {
+  const kind = owner.kind === "COMPANY" ? "COMPANY" : "PERSON";
+
+  return tx.contact.create({
+    data: {
+      kind,
+      type: "SELLER",
+      firstName:
+        kind === "PERSON"
+          ? owner.firstName?.trim() || null
+          : null,
+      lastName:
+        kind === "PERSON"
+          ? owner.lastName?.trim() || null
+          : null,
+      companyName:
+        kind === "COMPANY"
+          ? owner.companyName?.trim() || null
+          : null,
+      salutation: owner.salutation?.trim() || null,
+      phone: owner.phone?.trim() || null,
+      email: owner.email?.trim() || null,
+      street: owner.street?.trim() || null,
+      postalCode: owner.postalCode?.trim() || null,
+      city: owner.city?.trim() || null,
+      employeeName,
+      employeeId,
+    },
+  });
+}
+
 // Immobilien laden
 export async function GET() {
   try {
@@ -164,7 +283,7 @@ export async function GET() {
       );
     }
 
-    let where = {};
+    let where: any = {};
 
     if (!isManager(user.role)) {
       const employee = await getEmployee(user.id);
@@ -183,9 +302,7 @@ export async function GET() {
       where,
       include: {
         images: {
-          orderBy: {
-            sortOrder: "asc",
-          },
+          orderBy: { sortOrder: "asc" },
           select: {
             id: true,
             fileName: true,
@@ -203,13 +320,19 @@ export async function GET() {
       orderBy: { createdAt: "desc" },
     });
 
-    return NextResponse.json(properties.map(formatProperty), {
-  headers: {
-    "X-User-Role": user.role,
-  },
-});
+    return NextResponse.json(
+      properties.map(formatProperty),
+      {
+        headers: {
+          "X-User-Role": user.role,
+        },
+      }
+    );
   } catch (error) {
-    console.error("Fehler beim Laden der Immobilien:", error);
+    console.error(
+      "Fehler beim Laden der Immobilien:",
+      error
+    );
 
     return NextResponse.json(
       { error: "Immobilien konnten nicht geladen werden." },
@@ -231,36 +354,13 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    const owners = Array.isArray(body.owners) ? body.owners : [];
+    const owners = Array.isArray(body.owners)
+      ? body.owners
+      : [];
 
     if (owners.length === 0) {
       return NextResponse.json(
         { error: "Bitte trage mindestens einen Eigentümer ein." },
-        { status: 400 }
-      );
-    }
-
-    const totalShare = owners.reduce(
-      (sum: number, owner: any) => sum + Number(owner.sharePercent || 0),
-      0
-    );
-
-    if (
-      owners.some(
-        (owner: any) =>
-          !Number.isFinite(Number(owner.sharePercent)) ||
-          Number(owner.sharePercent) <= 0 ||
-          (owner.kind === "COMPANY"
-            ? !String(owner.companyName || "").trim()
-            : !String(owner.lastName || "").trim())
-      ) ||
-      Math.round(totalShare * 100) !== 10000
-    ) {
-      return NextResponse.json(
-        {
-          error:
-            "Bitte prüfe die Eigentümernamen und Anteile. Die Eigentumsanteile müssen zusammen genau 100 % ergeben.",
-        },
         { status: 400 }
       );
     }
@@ -271,6 +371,21 @@ export async function POST(request: Request) {
     if (!propertyType || !status) {
       return NextResponse.json(
         { error: "Immobilientyp oder Status ist ungültig." },
+        { status: 400 }
+      );
+    }
+
+    if (
+      !owners.every(
+        (owner: any) =>
+          owner.contactId ||
+          (owner.kind === "COMPANY"
+            ? String(owner.companyName || "").trim()
+            : String(owner.lastName || "").trim())
+      )
+    ) {
+      return NextResponse.json(
+        { error: "Bitte prüfe die Eigentümerangaben." },
         { status: 400 }
       );
     }
@@ -295,67 +410,44 @@ export async function POST(request: Request) {
     const property = await prisma.$transaction(async (tx) => {
       const newProperty = await tx.property.create({
         data: {
-          title: body.title.trim(),
+          title: String(body.title || "").trim(),
           propertyType,
-          propertySubType: body.propertySubType || null,
-          developmentStatus: body.developmentStatus || null,
           status,
-          description: body.description || null,
-          street: body.street || null,
-          postalCode: body.postalCode || null,
-          city: body.city || null,
-          price:
-            body.price !== "" && body.price != null
-              ? String(body.price)
-              : null,
-          livingArea:
-            body.livingArea !== "" && body.livingArea != null
-              ? String(body.livingArea)
-              : null,
-          rooms:
-            body.rooms !== "" && body.rooms != null
-              ? String(body.rooms)
-              : null,
+          ...buildPropertyData(body),
           employeeId,
           employeeName,
         },
       });
 
+      const linkedContactIds: string[] = [];
+
       for (const owner of owners) {
         let contactId = owner.contactId;
 
         if (!contactId || contactId === "NEW") {
-          const kind = owner.kind === "COMPANY" ? "COMPANY" : "PERSON";
-
-          const contact = await tx.contact.create({
-            data: {
-              kind,
-              type: "SELLER",
-              firstName:
-                kind === "PERSON" ? owner.firstName?.trim() || null : null,
-              lastName:
-                kind === "PERSON" ? owner.lastName?.trim() || null : null,
-              companyName:
-                kind === "COMPANY" ? owner.companyName?.trim() || null : null,
-              salutation: owner.salutation?.trim() || null,
-              phone: owner.phone?.trim() || null,
-              email: owner.email?.trim() || null,
-              street: owner.street?.trim() || null,
-              postalCode: owner.postalCode?.trim() || null,
-              city: owner.city?.trim() || null,
-              employeeName,
-              employeeId,
-            },
-          });
+          const contact = await createOwnerContact(
+            tx,
+            owner,
+            employeeId,
+            employeeName
+          );
 
           contactId = contact.id;
         }
+
+        if (linkedContactIds.includes(contactId)) {
+          throw new Error(
+            "Ein Eigentümer wurde mehrfach eingetragen."
+          );
+        }
+
+        linkedContactIds.push(contactId);
 
         await tx.propertyOwner.create({
           data: {
             propertyId: newProperty.id,
             contactId,
-            sharePercent: String(owner.sharePercent),
+            notes: owner.notes || null,
           },
         });
       }
@@ -386,7 +478,10 @@ export async function POST(request: Request) {
       status: 201,
     });
   } catch (error) {
-    console.error("Fehler beim Speichern der Immobilie:", error);
+    console.error(
+      "Fehler beim Speichern der Immobilie:",
+      error
+    );
 
     return NextResponse.json(
       { error: "Immobilie konnte nicht gespeichert werden." },
@@ -416,7 +511,10 @@ export async function PATCH(request: Request) {
       );
     }
 
-    const existingProperty = await getAccessibleProperty(body.id, user);
+    const existingProperty = await getAccessibleProperty(
+      body.id,
+      user
+    );
 
     if (!existingProperty) {
       return NextResponse.json(
@@ -425,66 +523,19 @@ export async function PATCH(request: Request) {
       );
     }
 
-    const owners = Array.isArray(body.owners) ? body.owners : null;
-
-    if (owners !== null) {
-      if (owners.length === 0) {
-        return NextResponse.json(
-          { error: "Bitte trage mindestens einen Eigentümer ein." },
-          { status: 400 }
-        );
-      }
-
-      const totalShare = owners.reduce(
-        (sum: number, owner: any) =>
-          sum + Number(owner.sharePercent || 0),
-        0
-      );
-
-      if (
-        owners.some(
-          (owner: any) =>
-            !Number.isFinite(Number(owner.sharePercent)) ||
-            Number(owner.sharePercent) <= 0 ||
-            (owner.kind === "PERSON"
-              ? !owner.lastName?.trim()
-              : !owner.companyName?.trim())
-        ) ||
-        Math.round(totalShare * 100) !== 10000
-      ) {
-        return NextResponse.json(
-          {
-            error:
-              "Bitte prüfe die Eigentümernamen und Anteile. Die Anteile müssen zusammen genau 100 % ergeben.",
-          },
-          { status: 400 }
-        );
-      }
-    }
-
-    const data: {
-      title?: string;
-      propertyType?: PropertyType;
-      propertySubType?: string | null;
-      developmentStatus?: string | null;
-      status?: PropertyStatus;
-      description?: string | null;
-      street?: string | null;
-      postalCode?: string | null;
-      city?: string | null;
-      price?: string | null;
-      livingArea?: string | null;
-      rooms?: string | null;
-      employeeName?: string;
-    } = {};
+    const data: any = buildPropertyData(body);
 
     if (body.title !== undefined) {
-      if (typeof body.title !== "string" || !body.title.trim()) {
+      if (
+        typeof body.title !== "string" ||
+        !body.title.trim()
+      ) {
         return NextResponse.json(
           { error: "Bitte gib einen gültigen Titel ein." },
           { status: 400 }
         );
       }
+
       data.title = body.title.trim();
     }
 
@@ -501,14 +552,6 @@ export async function PATCH(request: Request) {
       data.propertyType = propertyType;
     }
 
-    if (body.propertySubType !== undefined) {
-      data.propertySubType = body.propertySubType || null;
-    }
-
-    if (body.developmentStatus !== undefined) {
-      data.developmentStatus = body.developmentStatus || null;
-    }
-
     if (body.status !== undefined) {
       const status = statusToDb[body.status];
 
@@ -522,39 +565,31 @@ export async function PATCH(request: Request) {
       data.status = status;
     }
 
-    if (body.description !== undefined) {
-      data.description = body.description || null;
-    }
-
-    if (body.street !== undefined) data.street = body.street || null;
-    if (body.postalCode !== undefined) {
-      data.postalCode = body.postalCode || null;
-    }
-    if (body.city !== undefined) data.city = body.city || null;
-
-    if (body.price !== undefined) {
-      data.price =
-        body.price !== "" && body.price != null
-          ? String(body.price)
-          : null;
-    }
-
-    if (body.livingArea !== undefined) {
-      data.livingArea =
-        body.livingArea !== "" && body.livingArea != null
-          ? String(body.livingArea)
-          : null;
-    }
-
-    if (body.rooms !== undefined) {
-      data.rooms =
-        body.rooms !== "" && body.rooms != null
-          ? String(body.rooms)
-          : null;
-    }
-
     if (isManager(user.role) && body.employee !== undefined) {
       data.employeeName = body.employee || "Nicht zugewiesen";
+    }
+
+    const owners = Array.isArray(body.owners)
+      ? body.owners
+      : null;
+
+    if (
+      owners !== null &&
+      (
+        owners.length === 0 ||
+        !owners.every(
+          (owner: any) =>
+            owner.contactId ||
+            (owner.kind === "COMPANY"
+              ? String(owner.companyName || "").trim()
+              : String(owner.lastName || "").trim())
+        )
+      )
+    ) {
+      return NextResponse.json(
+        { error: "Bitte prüfe die Eigentümerangaben." },
+        { status: 400 }
+      );
     }
 
     const updatedProperty = await prisma.$transaction(async (tx) => {
@@ -570,35 +605,12 @@ export async function PATCH(request: Request) {
           let contactId = owner.contactId;
 
           if (!contactId || contactId === "NEW") {
-            const kind =
-              owner.kind === "COMPANY" ? "COMPANY" : "PERSON";
-
-            const contact = await tx.contact.create({
-              data: {
-                kind,
-                type: "SELLER",
-                firstName:
-                  kind === "PERSON"
-                    ? owner.firstName?.trim() || null
-                    : null,
-                lastName:
-                  kind === "PERSON"
-                    ? owner.lastName?.trim() || null
-                    : null,
-                companyName:
-                  kind === "COMPANY"
-                    ? owner.companyName?.trim() || null
-                    : null,
-                salutation: owner.salutation?.trim() || null,
-                phone: owner.phone?.trim() || null,
-                email: owner.email?.trim() || null,
-                street: owner.street?.trim() || null,
-                postalCode: owner.postalCode?.trim() || null,
-                city: owner.city?.trim() || null,
-                employeeName: existingProperty.employeeName,
-                employeeId: existingProperty.employeeId,
-              },
-            });
+            const contact = await createOwnerContact(
+              tx,
+              owner,
+              existingProperty.employeeId,
+              existingProperty.employeeName
+            );
 
             contactId = contact.id;
           }
@@ -621,10 +633,10 @@ export async function PATCH(request: Request) {
             create: {
               propertyId: body.id,
               contactId,
-              sharePercent: String(owner.sharePercent),
+              notes: owner.notes || null,
             },
             update: {
-              sharePercent: String(owner.sharePercent),
+              notes: owner.notes || null,
             },
           });
         }
@@ -663,7 +675,10 @@ export async function PATCH(request: Request) {
 
     return NextResponse.json(formatProperty(updatedProperty));
   } catch (error) {
-    console.error("Fehler beim Bearbeiten der Immobilie:", error);
+    console.error(
+      "Fehler beim Bearbeiten der Immobilie:",
+      error
+    );
 
     return NextResponse.json(
       { error: "Immobilie konnte nicht bearbeitet werden." },
@@ -721,7 +736,10 @@ export async function DELETE(request: Request) {
       );
     }
 
-    console.error("Fehler beim Löschen der Immobilie:", error);
+    console.error(
+      "Fehler beim Löschen der Immobilie:",
+      error
+    );
 
     return NextResponse.json(
       { error: "Immobilie konnte nicht gelöscht werden." },

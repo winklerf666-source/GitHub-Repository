@@ -27,12 +27,10 @@ type Property = {
     altText?: string | null;
     sortOrder: number;
   }[];
-    owners?: {
+  owners?: {
     id: string;
     contactId: string;
-    sharePercent: number | string;
-    consentReceivedAt?: string | null;
-    signedAt?: string | null;
+    notes?: string | null;
     contact: {
       id: string;
       kind: "PERSON" | "COMPANY";
@@ -63,7 +61,6 @@ type PropertyOwnerDraft = {
   street: string;
   postalCode: string;
   city: string;
-  sharePercent: string;
 };
 type PropertyForm = {
   title: string;
@@ -254,7 +251,6 @@ const emptyForm: PropertyForm = {
       street: "",
       postalCode: "",
       city: "",
-      sharePercent: "100",
     },
   ],
 };
@@ -386,7 +382,6 @@ export default function ImmobilienPage() {
             street: owner.contact.street || "",
             postalCode: owner.contact.postalCode || "",
             city: owner.contact.city || "",
-            sharePercent: String(owner.sharePercent),
           }))
         : emptyForm.owners,
   });
@@ -1354,27 +1349,6 @@ export default function ImmobilienPage() {
                             </div>
                           ))}
 
-                          <div>
-                            <label className="mb-1 block text-sm font-medium text-gray-700">
-                              Eigentumsanteil (%)
-                            </label>
-                            <input
-                              type="number"
-                              min="0.01"
-                              max="100"
-                              step="0.01"
-                              className={inputClass}
-                              value={owner.sharePercent}
-                              onChange={(e) =>
-                                setForm({
-                                  ...form,
-                                  owners: form.owners.map((item, i) =>
-                                    i === index ? { ...item, sharePercent: e.target.value } : item
-                                  ),
-                                })
-                              }
-                            />
-                          </div>
                         </div>
                       </div>
                     ))}
@@ -1399,7 +1373,6 @@ export default function ImmobilienPage() {
                             street: "",
                             postalCode: "",
                             city: "",
-                            sharePercent: "",
                           },
                         ],
                       })
@@ -1625,3 +1598,4 @@ export default function ImmobilienPage() {
     </div>
   );
 }
+
