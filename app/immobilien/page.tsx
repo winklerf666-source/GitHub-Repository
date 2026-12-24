@@ -19,6 +19,7 @@ type Property = {
   rooms?: number | null;
   employee?: string | null;
   employeeName?: string | null;
+  ownershipRelation?: string | null;
   createdAt?: string;
   images?: {
     id: string;
@@ -62,6 +63,7 @@ type PropertyOwnerDraft = {
   postalCode: string;
   city: string;
 };
+
 type PropertyForm = {
   title: string;
   propertyType: string;
@@ -76,6 +78,7 @@ type PropertyForm = {
   rooms: string;
   employee: string;
   description: string;
+  ownershipRelation: string;
   owners: PropertyOwnerDraft[];
 };
 
@@ -237,6 +240,7 @@ const emptyForm: PropertyForm = {
   rooms: "",
   employee: "",
   description: "",
+  ownershipRelation: "",
 
   owners: [
     {
@@ -368,22 +372,23 @@ export default function ImmobilienPage() {
     rooms: property.rooms != null ? String(property.rooms) : "",
     employee: getEmployeeName(property),
     description: property.description || "",
+    
     owners:
-      property.owners && property.owners.length > 0
-        ? property.owners.map((owner) => ({
-            kind: owner.contact.kind,
-            contactId: owner.contactId,
-            salutation: owner.contact.salutation || "",
-            firstName: owner.contact.firstName || "",
-            lastName: owner.contact.lastName || "",
-            companyName: owner.contact.companyName || "",
-            phone: owner.contact.phone || "",
-            email: owner.contact.email || "",
-            street: owner.contact.street || "",
-            postalCode: owner.contact.postalCode || "",
-            city: owner.contact.city || "",
-          }))
-        : emptyForm.owners,
+    property.owners && property.owners.length > 0
+      ? property.owners.map((owner) => ({
+          kind: owner.contact.kind,
+          contactId: owner.contactId,
+          salutation: owner.contact.salutation || "",
+          firstName: owner.contact.firstName || "",
+          lastName: owner.contact.lastName || "",
+          companyName: owner.contact.companyName || "",
+          phone: owner.contact.phone || "",
+          email: owner.contact.email || "",
+          street: owner.contact.street || "",
+          postalCode: owner.contact.postalCode || "",
+          city: owner.contact.city || "",
+        }))
+      : emptyForm.owners,
   });
 
   setError("");
@@ -1185,6 +1190,28 @@ export default function ImmobilienPage() {
                   <h3 className="mb-4 text-base font-semibold text-gray-800">
                     Eigentümer der Immobilie
                   </h3>
+
+                  <div className="mb-6">
+                    <label className="mb-2 block text-sm font-medium text-gray-700">
+                      Eigentumsverhältnis
+                    </label>
+                    <select
+                      value={form.ownershipRelation}
+                      onChange={(e) =>
+                        setForm({ ...form, ownershipRelation: e.target.value })
+                      }
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                    >
+                      <option value="">Bitte auswählen</option>
+                      <option value="SOLE_OWNER">Alleininhaber</option>
+                      <option value="MARRIED_COUPLE">Ehepaar</option>
+                      <option value="COUPLE">Paar</option>
+                      <option value="FAMILY">Familie</option>
+                      <option value="SIBLINGS">Geschwister</option>
+                      <option value="HEIR_COMMUNITY">Erbengemeinschaft</option>
+                      <option value="COMPANY">Unternehmen</option>
+                    </select>
+                  </div>
 
                   <div className="space-y-6">
                     {form.owners.map((owner, index) => (
