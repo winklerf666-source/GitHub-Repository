@@ -372,6 +372,7 @@ export default function ImmobilienPage() {
     rooms: property.rooms != null ? String(property.rooms) : "",
     employee: getEmployeeName(property),
     description: property.description || "",
+    ownershipRelation: property.ownershipRelation || "",
     
     owners:
     property.owners && property.owners.length > 0
