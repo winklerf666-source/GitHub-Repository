@@ -1190,7 +1190,7 @@ export default function ImmobilienPage() {
                 <div className="md:col-span-2 rounded-xl border border-gray-200 p-5">
                   <h3 className="mb-4 text-base font-semibold text-gray-800">
                     Eigentümer der Immobilie
-                  </h3>
+                  </h3>                  
 
                   <div className="mb-6">
                     <label className="mb-2 block text-sm font-medium text-gray-700">
