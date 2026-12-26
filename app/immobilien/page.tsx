@@ -1200,11 +1200,34 @@ export default function ImmobilienPage() {
                   <div className="space-y-6">
                     {form.owners.map((owner, index) => (
                       <div key={index} className="rounded-lg border border-gray-200 p-4">
-                        <div className="mb-4 flex items-center justify-between">
-                          <h4 className="font-semibold text-gray-800">
+                        <div className="mb-4 flex items-center justify-between gap-4">
+                          <h4 className="font-semibold text-gray-800 shrink-0">
                             Eigentümer {index + 1}
                           </h4>
-                          {form.owners.length > 1 && (
+
+                          {index === 0 ? (
+                            <div className="flex items-center gap-2">
+                              <label className="text-sm font-medium text-gray-700 whitespace-nowrap">
+                                Eigentumsverhältnis
+                              </label>
+                              <select
+                                value={form.ownershipRelation}
+                                onChange={(e) =>
+                                  setForm({ ...form, ownershipRelation: e.target.value })
+                                }
+                                className="rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                              >
+                                <option value="">Bitte auswählen</option>
+                                <option value="SOLE_OWNER">Alleininhaber</option>
+                                <option value="MARRIED_COUPLE">Ehepaar</option>
+                                <option value="COUPLE">Paar</option>
+                                <option value="FAMILY">Familie</option>
+                                <option value="SIBLINGS">Geschwister</option>
+                                <option value="HEIR_COMMUNITY">Erbengemeinschaft</option>
+                                <option value="COMPANY">Unternehmen</option>
+                              </select>
+                            </div>
+                          ) : (
                             <button
                               type="button"
                               onClick={() =>
@@ -1396,28 +1419,6 @@ export default function ImmobilienPage() {
                         </div>
                       </div>
                     ))}
-                  </div>
-
-                  <div className="mt-6">
-                    <label className="mb-2 block text-sm font-medium text-gray-700">
-                      Eigentumsverhältnis
-                    </label>
-                    <select
-                      value={form.ownershipRelation}
-                      onChange={(e) =>
-                        setForm({ ...form, ownershipRelation: e.target.value })
-                      }
-                      className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
-                    >
-                      <option value="">Bitte auswählen</option>
-                      <option value="SOLE_OWNER">Alleininhaber</option>
-                      <option value="MARRIED_COUPLE">Ehepaar</option>
-                      <option value="COUPLE">Paar</option>
-                      <option value="FAMILY">Familie</option>
-                      <option value="SIBLINGS">Geschwister</option>
-                      <option value="HEIR_COMMUNITY">Erbengemeinschaft</option>
-                      <option value="COMPANY">Unternehmen</option>
-                    </select>
                   </div>
 
                   <button
