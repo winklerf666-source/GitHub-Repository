@@ -1197,28 +1197,6 @@ export default function ImmobilienPage() {
                     Eigentümer der Immobilie
                   </h3>
 
-                  <div className="mb-6">
-                    <label className="mb-2 block text-sm font-medium text-gray-700">
-                      Eigentumsverhältnis
-                    </label>
-                    <select
-                      value={form.ownershipRelation}
-                      onChange={(e) =>
-                        setForm({ ...form, ownershipRelation: e.target.value })
-                      }
-                      className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
-                    >
-                      <option value="">Bitte auswählen</option>
-                      <option value="SOLE_OWNER">Alleininhaber</option>
-                      <option value="MARRIED_COUPLE">Ehepaar</option>
-                      <option value="COUPLE">Paar</option>
-                      <option value="FAMILY">Familie</option>
-                      <option value="SIBLINGS">Geschwister</option>
-                      <option value="HEIR_COMMUNITY">Erbengemeinschaft</option>
-                      <option value="COMPANY">Unternehmen</option>
-                    </select>
-                  </div>
-
                   <div className="space-y-6">
                     {form.owners.map((owner, index) => (
                       <div key={index} className="rounded-lg border border-gray-200 p-4">
@@ -1414,6 +1392,28 @@ export default function ImmobilienPage() {
                                 })
                               }
                             />
+                          </div>
+
+                          <div className="mt-6">
+                            <label className="mb-2 block text-sm font-medium text-gray-700">
+                              Eigentumsverhältnis
+                            </label>
+                            <select
+                              value={form.ownershipRelation}
+                              onChange={(e) =>
+                                setForm({ ...form, ownershipRelation: e.target.value })
+                              }
+                              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                            >
+                              <option value="">Bitte auswählen</option>
+                              <option value="SOLE_OWNER">Alleininhaber</option>
+                              <option value="MARRIED_COUPLE">Ehepaar</option>
+                              <option value="COUPLE">Paar</option>
+                              <option value="FAMILY">Familie</option>
+                              <option value="SIBLINGS">Geschwister</option>
+                              <option value="HEIR_COMMUNITY">Erbengemeinschaft</option>
+                              <option value="COMPANY">Unternehmen</option>
+                            </select>
                           </div>
                         </div>
                       </div>
