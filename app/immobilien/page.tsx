@@ -62,6 +62,7 @@ type PropertyOwnerDraft = {
   street: string;
   postalCode: string;
   city: string;
+  sharePercent?: string;
 };
 
 type PropertyForm = {
@@ -1397,7 +1398,7 @@ export default function ImmobilienPage() {
                               max="100"
                               step="0.01"
                               className={inputClass}
-                              value={owner.sharePercent}
+                              value={owner.sharePercent ?? ""}
                               onChange={(e) =>
                                 setForm({
                                   ...form,
