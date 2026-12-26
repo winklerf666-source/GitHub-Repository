@@ -1185,12 +1185,12 @@ export default function ImmobilienPage() {
                       setForm({ ...form, description: e.target.value })
                     }
                   />
-                </div>
+                </div>                
                 
                 <div className="md:col-span-2 rounded-xl border border-gray-200 p-5">
                   <h3 className="mb-4 text-base font-semibold text-gray-800">
                     Eigentümer der Immobilie
-                  </h3>                  
+                  </h3>
 
                   <div className="mb-6">
                     <label className="mb-2 block text-sm font-medium text-gray-700">
@@ -1282,7 +1282,9 @@ export default function ImmobilienPage() {
                                     setForm({
                                       ...form,
                                       owners: form.owners.map((item, i) =>
-                                        i === index ? { ...item, salutation: e.target.value } : item
+                                        i === index
+                                          ? { ...item, salutation: e.target.value }
+                                          : item
                                       ),
                                     })
                                   }
@@ -1305,7 +1307,9 @@ export default function ImmobilienPage() {
                                     setForm({
                                       ...form,
                                       owners: form.owners.map((item, i) =>
-                                        i === index ? { ...item, firstName: e.target.value } : item
+                                        i === index
+                                          ? { ...item, firstName: e.target.value }
+                                          : item
                                       ),
                                     })
                                   }
@@ -1323,7 +1327,9 @@ export default function ImmobilienPage() {
                                     setForm({
                                       ...form,
                                       owners: form.owners.map((item, i) =>
-                                        i === index ? { ...item, lastName: e.target.value } : item
+                                        i === index
+                                          ? { ...item, lastName: e.target.value }
+                                          : item
                                       ),
                                     })
                                   }
@@ -1342,7 +1348,9 @@ export default function ImmobilienPage() {
                                   setForm({
                                     ...form,
                                     owners: form.owners.map((item, i) =>
-                                      i === index ? { ...item, companyName: e.target.value } : item
+                                      i === index
+                                        ? { ...item, companyName: e.target.value }
+                                        : item
                                     ),
                                   })
                                 }
@@ -1369,7 +1377,9 @@ export default function ImmobilienPage() {
                                   setForm({
                                     ...form,
                                     owners: form.owners.map((item, i) =>
-                                      i === index ? { ...item, [field]: e.target.value } : item
+                                      i === index
+                                        ? { ...item, [field]: e.target.value }
+                                        : item
                                     ),
                                   })
                                 }
@@ -1377,6 +1387,29 @@ export default function ImmobilienPage() {
                             </div>
                           ))}
 
+                          <div>
+                            <label className="mb-1 block text-sm font-medium text-gray-700">
+                              Eigentumsanteil (%)
+                            </label>
+                            <input
+                              type="number"
+                              min="0.01"
+                              max="100"
+                              step="0.01"
+                              className={inputClass}
+                              value={owner.sharePercent}
+                              onChange={(e) =>
+                                setForm({
+                                  ...form,
+                                  owners: form.owners.map((item, i) =>
+                                    i === index
+                                      ? { ...item, sharePercent: e.target.value }
+                                      : item
+                                  ),
+                                })
+                              }
+                            />
+                          </div>
                         </div>
                       </div>
                     ))}
@@ -1401,6 +1434,7 @@ export default function ImmobilienPage() {
                             street: "",
                             postalCode: "",
                             city: "",
+                            sharePercent: "",
                           },
                         ],
                       })

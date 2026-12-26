@@ -188,6 +188,7 @@ model PropertyOwner {
   id         String   @id @default(cuid())
   propertyId String
   contactId  String
+  sharePercent Float?
   notes      String?
   createdAt  DateTime @default(now())
 
