@@ -887,8 +887,11 @@ export default function ImmobilienPage() {
             </h2>
 
             <form onSubmit={handleSubmit} className="space-y-5">
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className="md:col-span-2">
+              <div className="space-y-5">
+                <section className="rounded-xl border border-gray-200 bg-white p-5">
+                  <h3 className="mb-4 text-base font-semibold text-gray-800">Grunddaten</h3>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
+                <div className="2xl:col-span-3">
                   <label className="mb-1.5 block text-sm font-medium text-gray-700">
                     Immobilienname *
                   </label>
@@ -1098,14 +1101,13 @@ export default function ImmobilienPage() {
                     ))}
                   </select>
                 </div>
+                  </div>
+                </section>
 
-                <div className="md:col-span-2">
-                  <p className="mb-2 text-sm font-semibold text-gray-800">
-                    Adresse
-                  </p>
-                </div>
-
-                <div>
+                <section className="rounded-xl border border-gray-200 bg-white p-5">
+                  <h3 className="mb-4 text-base font-semibold text-gray-800">Adresse</h3>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
+                <div className="2xl:col-span-2">
                   <label className="mb-1.5 block text-sm font-medium text-gray-700">
                     Straße und Hausnummer
                   </label>
@@ -1146,13 +1148,12 @@ export default function ImmobilienPage() {
                     }
                   />
                 </div>
+                  </div>
+                </section>
 
-                <div className="md:col-span-2">
-                  <p className="mb-2 text-sm font-semibold text-gray-800">
-                    Objektdaten
-                  </p>
-                </div>
-
+                <section className="rounded-xl border border-gray-200 bg-white p-5">
+                  <h3 className="mb-4 text-base font-semibold text-gray-800">Objektdaten</h3>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
                 <div>
                   <label className="mb-1.5 block text-sm font-medium text-gray-700">
                     Preis in Euro
@@ -1233,10 +1234,15 @@ export default function ImmobilienPage() {
                   </div>
                 )}
 
-                <div className="md:col-span-2">
-                  <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                    Beschreibung
-                  </label>
+                  </div>
+                </section>
+
+                <section className="rounded-xl border border-gray-200 bg-white p-5">
+                  <h3 className="mb-4 text-base font-semibold text-gray-800">Beschreibung</h3>
+                  <div>
+                    <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                      Beschreibung
+                    </label>
                   <textarea
                     rows={4}
                     className={inputClass}
@@ -1246,23 +1252,24 @@ export default function ImmobilienPage() {
                       setForm({ ...form, description: e.target.value })
                     }
                   />
-                </div>
+                  </div>
+                </section>
 
-                <div className="md:col-span-2 rounded-xl border border-gray-200 p-5">
+                <section className="rounded-xl border border-gray-200 bg-white p-5">
                   <h3 className="mb-4 text-base font-semibold text-gray-800">
                     Eigentümer der Immobilie
                   </h3>
 
                   <div className="space-y-6">
                     {form.owners.map((owner, index) => (
-                      <div key={index} className="rounded-lg border border-gray-200 p-4">
-                        <div className="mb-4 flex items-center justify-between gap-4">
+                      <div key={index} className="border-t border-gray-200 py-5 first:border-t-0 first:pt-0 last:pb-0">
+                        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                           <h4 className="font-semibold text-gray-800 shrink-0">
                             Eigentümer {index + 1}
                           </h4>
 
                           {index === 0 ? (
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
                               <label className="text-sm font-medium text-gray-700 whitespace-nowrap">
                                 Eigentumsverhältnis
                               </label>
@@ -1271,7 +1278,7 @@ export default function ImmobilienPage() {
                                 onChange={(e) =>
                                   setForm({ ...form, ownershipRelation: e.target.value })
                                 }
-                                className="rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                                className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"
                               >
                                 <option value="">Bitte auswählen</option>
                                 <option value="SOLE_OWNER">Alleininhaber</option>
@@ -1299,7 +1306,7 @@ export default function ImmobilienPage() {
                           )}
                         </div>
 
-                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
                           <div>
                             <label className="mb-1 block text-sm font-medium text-gray-700">
                               Eigentümerart
@@ -1515,10 +1522,10 @@ export default function ImmobilienPage() {
                   >
                     + Weiteren Eigentümer hinzufügen
                   </button>
-                </div>
+                </section>
 
                 {editingId && (
-                  <div className="md:col-span-2">
+                  <section className="rounded-xl border border-gray-200 bg-white p-5">
                     <label className="mb-2 block text-sm font-semibold text-gray-800">
                       Immobilienbilder hochladen
                     </label>
@@ -1564,7 +1571,7 @@ export default function ImmobilienPage() {
                         Noch keine Bilder hochgeladen.
                       </p>
                     )}
-                  </div>
+                  </section>
                 )}
               </div>
 
