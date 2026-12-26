@@ -31,6 +31,7 @@ type Property = {
   owners?: {
     id: string;
     contactId: string;
+    sharePercent?: number | null;
     notes?: string | null;
     contact: {
       id: string;
@@ -256,6 +257,7 @@ const emptyForm: PropertyForm = {
       street: "",
       postalCode: "",
       city: "",
+      sharePercent: "",
     },
   ],
 };
@@ -389,6 +391,8 @@ export default function ImmobilienPage() {
           street: owner.contact.street || "",
           postalCode: owner.contact.postalCode || "",
           city: owner.contact.city || "",
+          sharePercent:
+            owner.sharePercent != null ? String(owner.sharePercent) : "",
         }))
       : emptyForm.owners,
   });
