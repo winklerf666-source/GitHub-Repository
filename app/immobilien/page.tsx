@@ -117,6 +117,7 @@ const apartmentSubTypes = [
   "Wohngemeinschaft (WG)",
   "Barrierefreie Wohnung",
 ];
+
 const houseSubTypes = [
   "Einfamilienhaus",
   "Zweifamilienhaus",
@@ -142,6 +143,7 @@ const houseSubTypes = [
   "Schwedenhaus",
   "Tiny House",
 ];
+
 const mixedUseSubTypes = [
   "Wohnen und Gewerbe",
   "Wohnen und Büro",
@@ -155,6 +157,7 @@ const mixedUseSubTypes = [
   "Landwirtschaftliches Wohnen mit Gewerbe",
   "Sonstige gemischte Nutzung",
 ];
+
 const commercialSubTypes = [
   "Bürogebäude",
   "Büro",
@@ -179,6 +182,7 @@ const commercialSubTypes = [
   "Selfstorage",
   "Sonstige Gewerbeimmobilie",
 ];
+
 const agriculturalSubTypes = [
   "Bauernhof",
   "Resthof",
@@ -198,6 +202,7 @@ const agriculturalSubTypes = [
   "Scheune",
   "Sonstige landwirtschaftliche Immobilie",
 ];
+
 const landSubTypes = [
   "Baugrundstück",
   "Bauerwartungsland",
@@ -212,6 +217,7 @@ const landSubTypes = [
   "Landwirtschaftliche Nutzfläche",
   "Forstwirtschaftliche Fläche",
 ];
+
 const developmentStatuses = [
   "Voll erschlossen",
   "Teilerschlossen",
@@ -243,7 +249,6 @@ const emptyForm: PropertyForm = {
   employee: "",
   description: "",
   ownershipRelation: "",
-
   owners: [
     {
       kind: "PERSON",
@@ -270,6 +275,19 @@ function formatPrice(price?: number | null) {
     currency: "EUR",
     maximumFractionDigits: 0,
   }).format(price);
+}
+
+function formatPriceInput(value: string) {
+  if (!value) return "";
+
+  const [whole, fraction] = value.split(".");
+  const formattedWhole = whole
+    ? Number(whole).toLocaleString("de-DE")
+    : "0";
+
+  return fraction !== undefined
+    ? `${formattedWhole},${fraction}`
+    : formattedWhole;
 }
 
 function statusStyle(status: string) {
@@ -358,86 +376,85 @@ export default function ImmobilienPage() {
   }
 
   function openEditForm(property: Property) {
-  setEditingId(property.id);
+    setEditingId(property.id);
 
-  setForm({
-    title: property.title || "",
-    propertyType: property.propertyType || "Wohnungen",
-    propertySubType: property.propertySubType || "",
-    developmentStatus: property.developmentStatus || "",
-    status: property.status || "Entwurf",
-    street: property.street || "",
-    postalCode: property.postalCode || "",
-    city: property.city || "",
-    price: property.price != null ? String(property.price) : "",
-    livingArea:
-      property.livingArea != null ? String(property.livingArea) : "",
-    rooms: property.rooms != null ? String(property.rooms) : "",
-    employee: getEmployeeName(property),
-    description: property.description || "",
-    ownershipRelation: property.ownershipRelation || "",
-    
-    owners:
-    property.owners && property.owners.length > 0
-      ? property.owners.map((owner) => ({
-          kind: owner.contact.kind,
-          contactId: owner.contactId,
-          salutation: owner.contact.salutation || "",
-          firstName: owner.contact.firstName || "",
-          lastName: owner.contact.lastName || "",
-          companyName: owner.contact.companyName || "",
-          phone: owner.contact.phone || "",
-          email: owner.contact.email || "",
-          street: owner.contact.street || "",
-          postalCode: owner.contact.postalCode || "",
-          city: owner.contact.city || "",
-          sharePercent:
-            owner.sharePercent != null ? String(owner.sharePercent) : "",
-        }))
-      : emptyForm.owners,
-  });
-
-  setError("");
-  setShowForm(true);
-}
-
-  async function checkOwnerMatches() {
-  for (let index = 0; index < form.owners.length; index++) {
-    const owner = form.owners[index];
-
-    const hasName =
-      owner.kind === "PERSON"
-        ? owner.lastName.trim() !== ""
-        : owner.companyName.trim() !== "";
-
-    if (!hasName || owner.contactId) continue;
-
-    const response = await fetch("/api/immobilien/eigentuemer", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(owner),
+    setForm({
+      title: property.title || "",
+      propertyType: property.propertyType || "Wohnungen",
+      propertySubType: property.propertySubType || "",
+      developmentStatus: property.developmentStatus || "",
+      status: property.status || "Entwurf",
+      street: property.street || "",
+      postalCode: property.postalCode || "",
+      city: property.city || "",
+      price: property.price != null ? String(property.price) : "",
+      livingArea:
+        property.livingArea != null ? String(property.livingArea) : "",
+      rooms: property.rooms != null ? String(property.rooms) : "",
+      employee: getEmployeeName(property),
+      description: property.description || "",
+      ownershipRelation: property.ownershipRelation || "",
+      owners:
+        property.owners && property.owners.length > 0
+          ? property.owners.map((owner) => ({
+              kind: owner.contact.kind,
+              contactId: owner.contactId,
+              salutation: owner.contact.salutation || "",
+              firstName: owner.contact.firstName || "",
+              lastName: owner.contact.lastName || "",
+              companyName: owner.contact.companyName || "",
+              phone: owner.contact.phone || "",
+              email: owner.contact.email || "",
+              street: owner.contact.street || "",
+              postalCode: owner.contact.postalCode || "",
+              city: owner.contact.city || "",
+              sharePercent:
+                owner.sharePercent != null ? String(owner.sharePercent) : "",
+            }))
+          : emptyForm.owners,
     });
 
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(
-        data.error || "Eigentümer konnten nicht geprüft werden."
-      );
-    }
-
-    if (data.matches?.length > 0) {
-      setOwnerMatches(data.matches);
-      setOwnerMatchIndex(index);
-      setShowOwnerConfirmation(true);
-      return true;
-    }
+    setError("");
+    setShowForm(true);
   }
 
-  return false;
-}
+  async function checkOwnerMatches() {
+    for (let index = 0; index < form.owners.length; index++) {
+      const owner = form.owners[index];
+
+      const hasName =
+        owner.kind === "PERSON"
+          ? owner.lastName.trim() !== ""
+          : owner.companyName.trim() !== "";
+
+      if (!hasName || owner.contactId) continue;
+
+      const response = await fetch("/api/immobilien/eigentuemer", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(owner),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.error || "Eigentümer konnten nicht geprüft werden."
+        );
+      }
+
+      if (data.matches?.length > 0) {
+        setOwnerMatches(data.matches);
+        setOwnerMatchIndex(index);
+        setShowOwnerConfirmation(true);
+        return true;
+      }
+    }
+
+    return false;
+  }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -447,9 +464,37 @@ export default function ImmobilienPage() {
       return;
     }
 
+    const shareTotal = form.owners.reduce((total, owner) => {
+      if (owner.sharePercent === "" || owner.sharePercent == null) {
+        return total;
+      }
+
+      return total + Number(String(owner.sharePercent).replace(",", "."));
+    }, 0);
+
+    if (form.owners.some((owner) => {
+      if (owner.sharePercent === "" || owner.sharePercent == null) {
+        return false;
+      }
+
+      const value = Number(String(owner.sharePercent).replace(",", "."));
+      return !Number.isFinite(value) || value < 0 || value > 100;
+    })) {
+      setError("Ein einzelner Eigentumsanteil muss zwischen 0 und 100 % liegen.");
+      return;
+    }
+
+    if (shareTotal > 100.000001) {
+      setError(
+        `Die Summe der Eigentumsanteile beträgt ${shareTotal.toLocaleString("de-DE")} %. Erlaubt sind höchstens 100 %.`
+      );
+      return;
+    }
+
     try {
       setSaving(true);
       setError("");
+
       const hasMatches = await checkOwnerMatches();
 
       if (hasMatches) {
@@ -498,7 +543,7 @@ export default function ImmobilienPage() {
       setSaving(false);
     }
   }
-  
+
   async function uploadPropertyImages(
     propertyId: string,
     files: FileList | null
@@ -539,7 +584,7 @@ export default function ImmobilienPage() {
       setUploadingImages(false);
     }
   }
-    
+
   async function changeStatus(property: Property, newStatus: string) {
     try {
       setError("");
@@ -658,7 +703,6 @@ export default function ImmobilienPage() {
   return (
     <div className="min-h-screen bg-gray-50 p-4 md:p-8">
       <div className="mx-auto max-w-7xl space-y-6">
-       
         {/* Kopfbereich */}
         <div className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -720,7 +764,7 @@ export default function ImmobilienPage() {
             {error}
           </div>
         )}
-       
+
         {showOwnerConfirmation && ownerMatchIndex !== null && (
           <div className="rounded-lg border border-amber-300 bg-amber-50 p-4">
             <h3 className="font-semibold text-amber-900">
@@ -929,7 +973,7 @@ export default function ImmobilienPage() {
                 {form.propertyType === "Gemischt genutzte Immobilien" && (
                   <div>
                     <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                        Art der gemischten Nutzung
+                      Art der gemischten Nutzung
                     </label>
                     <select
                       className={inputClass}
@@ -1035,7 +1079,7 @@ export default function ImmobilienPage() {
                     </select>
                   </div>
                 )}
-                             
+
                 <div>
                   <label className="mb-1.5 block text-sm font-medium text-gray-700">
                     Status
@@ -1114,15 +1158,28 @@ export default function ImmobilienPage() {
                     Preis in Euro
                   </label>
                   <input
-                    type="number"
-                    min="0"
-                    step="0.01"
+                    type="text"
+                    inputMode="decimal"
                     className={inputClass}
-                    placeholder="350000"
-                    value={form.price}
-                    onChange={(e) =>
-                      setForm({ ...form, price: e.target.value })
-                    }
+                    placeholder="350.000"
+                    value={formatPriceInput(form.price)}
+                    onChange={(e) => {
+                      const cleaned = e.target.value
+                        .replace(/\./g, "")
+                        .replace(/[^\d,]/g, "");
+
+                      const commaIndex = cleaned.indexOf(",");
+
+                      const normalized =
+                        commaIndex === -1
+                          ? cleaned
+                          : `${cleaned.slice(0, commaIndex)}.${cleaned
+                              .slice(commaIndex + 1)
+                              .replace(/,/g, "")
+                              .slice(0, 2)}`;
+
+                      setForm({ ...form, price: normalized });
+                    }}
                   />
                 </div>
 
@@ -1176,7 +1233,6 @@ export default function ImmobilienPage() {
                   </div>
                 )}
 
-                
                 <div className="md:col-span-2">
                   <label className="mb-1.5 block text-sm font-medium text-gray-700">
                     Beschreibung
@@ -1190,8 +1246,8 @@ export default function ImmobilienPage() {
                       setForm({ ...form, description: e.target.value })
                     }
                   />
-                </div>                
-                
+                </div>
+
                 <div className="md:col-span-2 rounded-xl border border-gray-200 p-5">
                   <h3 className="mb-4 text-base font-semibold text-gray-800">
                     Eigentümer der Immobilie
@@ -1396,25 +1452,24 @@ export default function ImmobilienPage() {
                           <div>
                             <label className="mb-1 block text-sm font-medium text-gray-700">
                               Eigentumsanteil (%)
-                            </label>                            
+                            </label>
                             <input
                               type="text"
                               inputMode="decimal"
                               className={inputClass}
-                              placeholder="z. B. 25,00"
+                              placeholder="z. B. 25"
                               value={
                                 owner.sharePercent !== "" && owner.sharePercent != null
-                                  ? Number(
-                                      String(owner.sharePercent).replace(",", ".")
-                                    ).toLocaleString("de-DE", {
-                                      maximumFractionDigits: 2,
-                                    })
+                                  ? String(owner.sharePercent).replace(".", ",")
                                   : ""
                               }
                               onChange={(e) => {
-                                const value = e.target.value.replace(/\./g, "").replace(",", ".");
+                                const value = e.target.value.replace(",", ".");
 
-                                if (value === "" || /^\d*\.?\d{0,2}$/.test(value)) {
+                                if (
+                                  value === "" ||
+                                  /^\d{0,3}(\.\d{0,2})?$/.test(value)
+                                ) {
                                   setForm({
                                     ...form,
                                     owners: form.owners.map((item, i) =>
@@ -1426,7 +1481,7 @@ export default function ImmobilienPage() {
                                 }
                               }}
                             />
-                          </div>                          
+                          </div>
                         </div>
                       </div>
                     ))}
@@ -1486,7 +1541,6 @@ export default function ImmobilienPage() {
                       </p>
                     )}
                     {properties
-
                       .find((property) => property.id === editingId)
                       ?.images?.length ? (
                       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -1513,7 +1567,7 @@ export default function ImmobilienPage() {
                   </div>
                 )}
               </div>
-              
+
               <div className="flex flex-col-reverse justify-end gap-3 border-t border-gray-100 pt-5 sm:flex-row">
                 <button
                   type="button"
@@ -1568,7 +1622,7 @@ export default function ImmobilienPage() {
           </select>
         </div>
 
-               {/* Immobilienliste */}
+        {/* Immobilienliste */}
         <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
           <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
             <h2 className="font-semibold text-gray-900">
@@ -1677,4 +1731,3 @@ export default function ImmobilienPage() {
     </div>
   );
 }
-

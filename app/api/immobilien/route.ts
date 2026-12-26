@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import {
   PropertyType,
   PropertyStatus,
@@ -118,6 +117,52 @@ const arrayFields = [
   "glazingTypes",
 ];
 
+// Eigentumsanteile prüfen
+function getOwnerShareError(owners: any[]) {
+  let total = 0;
+
+  for (const owner of owners) {
+    const raw = owner.sharePercent;
+
+    if (raw === "" || raw == null) {
+      continue;
+    }
+
+    const value = String(raw).trim().replace(",", ".");
+
+    if (!/^\d+(\.\d{1,2})?$/.test(value)) {
+      return "Bitte gib einen gültigen Eigentumsanteil mit maximal zwei Nachkommastellen ein.";
+    }
+
+    const share = Number(value);
+
+    if (
+      !Number.isFinite(share) ||
+      share < 0 ||
+      share > 100
+    ) {
+      return "Ein einzelner Eigentumsanteil muss zwischen 0 und 100 % liegen.";
+    }
+
+    total += share;
+  }
+
+  if (total > 100.000001) {
+    return `Die Summe der Eigentumsanteile beträgt ${total.toLocaleString("de-DE")} %. Erlaubt sind höchstens 100 %.`;
+  }
+
+  return null;
+}
+
+// Eigentumsanteil in einen speicherbaren Wert umwandeln
+function parseOwnerSharePercent(value: any): number | null {
+  if (value === "" || value == null) {
+    return null;
+  }
+
+  return Number(String(value).trim().replace(",", "."));
+}
+
 function buildPropertyData(body: any) {
   const data: Record<string, any> = {};
 
@@ -207,7 +252,6 @@ function formatProperty(property: any) {
     })),
   };
 }
-
 
 async function getEmployee(userId: string) {
   return prisma.employee.findUnique({
@@ -369,16 +413,6 @@ export async function POST(request: Request) {
       );
     }
 
-    const propertyType = typeToDb[body.propertyType];
-    const status = statusToDb[body.status || "Entwurf"];
-
-    if (!propertyType || !status) {
-      return NextResponse.json(
-        { error: "Immobilientyp oder Status ist ungültig." },
-        { status: 400 }
-      );
-    }
-
     if (
       !owners.every(
         (owner: any) =>
@@ -390,6 +424,26 @@ export async function POST(request: Request) {
     ) {
       return NextResponse.json(
         { error: "Bitte prüfe die Eigentümerangaben." },
+        { status: 400 }
+      );
+    }
+
+    // Eigentumsanteile vor dem Speichern prüfen
+    const shareError = getOwnerShareError(owners);
+
+    if (shareError) {
+      return NextResponse.json(
+        { error: shareError },
+        { status: 400 }
+      );
+    }
+
+    const propertyType = typeToDb[body.propertyType];
+    const status = statusToDb[body.status || "Entwurf"];
+
+    if (!propertyType || !status) {
+      return NextResponse.json(
+        { error: "Immobilientyp oder Status ist ungültig." },
         { status: 400 }
       );
     }
@@ -451,6 +505,9 @@ export async function POST(request: Request) {
           data: {
             propertyId: newProperty.id,
             contactId,
+            sharePercent: parseOwnerSharePercent(
+              owner.sharePercent
+            ),
             notes: owner.notes || null,
           },
         });
@@ -596,6 +653,18 @@ export async function PATCH(request: Request) {
       );
     }
 
+    // Eigentumsanteile nur prüfen, wenn Eigentümer mitgesendet wurden
+    if (owners !== null) {
+      const shareError = getOwnerShareError(owners);
+
+      if (shareError) {
+        return NextResponse.json(
+          { error: shareError },
+          { status: 400 }
+        );
+      }
+    }
+
     const updatedProperty = await prisma.$transaction(async (tx) => {
       await tx.property.update({
         where: { id: body.id },
@@ -627,17 +696,9 @@ export async function PATCH(request: Request) {
 
           linkedContactIds.push(contactId);
 
-          const sharePercent =
-            owner.sharePercent === "" || owner.sharePercent == null
-              ? null
-              : Number(String(owner.sharePercent).replace(",", "."));
-
-          if (
-            sharePercent !== null &&
-            !Number.isFinite(sharePercent)
-          ) {
-            throw new Error("Ungültiger Eigentumsanteil.");
-          }
+          const sharePercent = parseOwnerSharePercent(
+            owner.sharePercent
+          );
 
           await tx.propertyOwner.upsert({
             where: {
@@ -649,9 +710,11 @@ export async function PATCH(request: Request) {
             create: {
               propertyId: body.id,
               contactId,
+              sharePercent,
               notes: owner.notes || null,
             },
             update: {
+              sharePercent,
               notes: owner.notes || null,
             },
           });
