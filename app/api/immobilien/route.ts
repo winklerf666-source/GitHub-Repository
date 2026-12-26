@@ -176,7 +176,6 @@ function buildPropertyData(body: any) {
   }
 
   return data;
-}
 
 function formatProperty(property: any) {
   return {
@@ -200,10 +199,15 @@ function formatProperty(property: any) {
       id: owner.id,
       contactId: owner.contactId,
       contact: owner.contact,
+      sharePercent:
+        owner.sharePercent != null
+          ? Number(owner.sharePercent)
+          : null,
       notes: owner.notes,
     })),
   };
 }
+
 
 async function getEmployee(userId: string) {
   return prisma.employee.findUnique({
@@ -622,6 +626,18 @@ export async function PATCH(request: Request) {
           }
 
           linkedContactIds.push(contactId);
+
+          const sharePercent =
+            owner.sharePercent === "" || owner.sharePercent == null
+              ? null
+              : Number(String(owner.sharePercent).replace(",", "."));
+
+          if (
+            sharePercent !== null &&
+            !Number.isFinite(sharePercent)
+          ) {
+            throw new Error("Ungültiger Eigentumsanteil.");
+          }
 
           await tx.propertyOwner.upsert({
             where: {

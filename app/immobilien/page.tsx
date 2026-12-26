@@ -1396,24 +1396,35 @@ export default function ImmobilienPage() {
                           <div>
                             <label className="mb-1 block text-sm font-medium text-gray-700">
                               Eigentumsanteil (%)
-                            </label>
+                            </label>                            
                             <input
-                              type="number"
-                              min="0.01"
-                              max="100"
-                              step="0.01"
+                              type="text"
+                              inputMode="decimal"
                               className={inputClass}
-                              value={owner.sharePercent ?? ""}
-                              onChange={(e) =>
-                                setForm({
-                                  ...form,
-                                  owners: form.owners.map((item, i) =>
-                                    i === index
-                                      ? { ...item, sharePercent: e.target.value }
-                                      : item
-                                  ),
-                                })
+                              placeholder="z. B. 25,00"
+                              value={
+                                owner.sharePercent !== "" && owner.sharePercent != null
+                                  ? Number(
+                                      String(owner.sharePercent).replace(",", ".")
+                                    ).toLocaleString("de-DE", {
+                                      maximumFractionDigits: 2,
+                                    })
+                                  : ""
                               }
+                              onChange={(e) => {
+                                const value = e.target.value.replace(/\./g, "").replace(",", ".");
+
+                                if (value === "" || /^\d*\.?\d{0,2}$/.test(value)) {
+                                  setForm({
+                                    ...form,
+                                    owners: form.owners.map((item, i) =>
+                                      i === index
+                                        ? { ...item, sharePercent: value }
+                                        : item
+                                    ),
+                                  });
+                                }
+                              }}
                             />
                           </div>                          
                         </div>
