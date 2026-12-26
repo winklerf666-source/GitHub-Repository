@@ -1,4 +1,3 @@
-
 import { NextResponse } from "next/server";
 import {
   PropertyType,
@@ -176,6 +175,7 @@ function buildPropertyData(body: any) {
   }
 
   return data;
+}
 
 function formatProperty(property: any) {
   return {
