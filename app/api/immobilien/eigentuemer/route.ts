@@ -35,64 +35,82 @@ export async function POST(request: Request) {
     }
 
     const phone = String(body.phone || "").trim();
+    const mobile = String(body.mobile || "").trim();
     const email = String(body.email || "").trim();
     const street = String(body.street || "").trim();
+    const houseNumber = String(body.houseNumber || "").trim();
     const postalCode = String(body.postalCode || "").trim();
     const city = String(body.city || "").trim();
 
     const candidates = await prisma.contact.findMany({
-        where: {
-            kind,
-            ...(kind === "PERSON"
-            ? {
-                lastName: {
-                    equals: lastName,
-                    mode: "insensitive",
-                },
-                ...(firstName
-                    ? {
-                        firstName: {
-                        equals: firstName,
-                        mode: "insensitive",
-                        },
-                    }
-                    : {}),
-                }
-            : {
-                companyName: {
-                    equals: companyName,
-                    mode: "insensitive",
-                },
-                }),
-            OR: [
-            ...(phone ? [{ phone: { equals: phone } }] : []),
-            ...(email ? [{ email: { equals: email, mode: "insensitive" as const } }] : []),
-            ...(street ? [{ street: { equals: street, mode: "insensitive" as const } }] : []),
-            ...(postalCode ? [{ postalCode: { equals: postalCode } }] : []),
-            ...(city ? [{ city: { equals: city, mode: "insensitive" as const } }] : []),
-            ],
-        },
-        select: {
-            id: true,
-            kind: true,
-            salutation: true,
-            firstName: true,
-            lastName: true,
-            companyName: true,
-            phone: true,
-            email: true,
-            street: true,
-            postalCode: true,
-            city: true,
-        },
-        take: 20,
-        });
-    
-    const matches = candidates;
+      where: {
+        kind,
+        ...(kind === "PERSON"
+          ? {
+              lastName: {
+                equals: lastName,
+                mode: "insensitive",
+              },
+              ...(firstName
+                ? {
+                    firstName: {
+                      equals: firstName,
+                      mode: "insensitive",
+                    },
+                  }
+                : {}),
+            }
+          : {
+              companyName: {
+                equals: companyName,
+                mode: "insensitive",
+              },
+            }),
+        OR: [
+          ...(phone ? [{ phone: { equals: phone } }] : []),
+          ...(mobile ? [{ mobile: { equals: mobile } }] : []),
+          ...(email
+            ? [{ email: { equals: email, mode: "insensitive" as const } }]
+            : []),
+          ...(street
+            ? [{ street: { equals: street, mode: "insensitive" as const } }]
+            : []),
+          ...(houseNumber
+            ? [{ houseNumber: { equals: houseNumber, mode: "insensitive" as const } }]
+            : []),
+          ...(postalCode ? [{ postalCode: { equals: postalCode } }] : []),
+          ...(city
+            ? [{ city: { equals: city, mode: "insensitive" as const } }]
+            : []),
+        ],
+      },
+      select: {
+        id: true,
+        kind: true,
+        salutation: true,
+        title: true,
+        firstName: true,
+        lastName: true,
+        dateOfBirth: true,
+        companyName: true,
+        phoneType: true,
+        phone: true,
+        mobile: true,
+        availability: true,
+        availabilityFrom: true,
+        availabilityTo: true,
+        email: true,
+        street: true,
+        houseNumber: true,
+        postalCode: true,
+        city: true,
+      },
+      take: 20,
+    });
 
     return NextResponse.json({
-      matches,
-      requiresConfirmation: matches.length > 0,
+      matches: candidates,
+      requiresConfirmation: candidates.length > 0,
     });
   } catch (error) {
     console.error("Fehler bei der Eigentümerprüfung:", error);
