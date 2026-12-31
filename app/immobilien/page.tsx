@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
@@ -37,7 +38,9 @@ type Property = {
     contact: {
       id: string;
       kind: "PERSON" | "COMPANY";
+      contactType?: string | null;
       salutation?: string | null;
+      title?: string | null;
       firstName?: string | null;
       lastName?: string | null;
       companyName?: string | null;
@@ -68,6 +71,7 @@ type PropertyOwnerDraft = {
   status: OwnerStatus;
   contactId: string;
   salutation: string;
+  title: string;
   firstName: string;
   lastName: string;
   companyName: string;
@@ -110,6 +114,8 @@ const ownerStatuses: OwnerStatus[] = [
   "Eigentümergemeinschaft",
   "Unternehmen",
 ];
+
+const titleOptions = ["Dr.", "Prof.", "Prof. Dr."];
 
 const propertyTypes = [
   "Wohnungen",
@@ -268,7 +274,9 @@ function splitStreet(value?: string | null) {
     return { street: "", houseNumber: "" };
   }
 
-  const match = street.match(/^(.+?)\s+(\d+\s*[a-zA-Z]?(?:\s*[-/]\s*\d+\s*[a-zA-Z]?)?)$/);
+  const match = street.match(
+    /^(.+?)\s+(\d+\s*[a-zA-Z]?(?:\s*[-/]\s*\d+\s*[a-zA-Z]?)?)$/
+  );
 
   if (!match) {
     return { street, houseNumber: "" };
@@ -287,9 +295,15 @@ function joinStreet(street: string, houseNumber: string) {
 function getOwnerStatus(owner: {
   status?: string | null;
   kind: "PERSON" | "COMPANY";
+  contactType?: string | null;
 }): OwnerStatus {
-  if (owner.status && ownerStatuses.includes(owner.status as OwnerStatus)) {
-    return owner.status as OwnerStatus;
+  const possibleStatus = owner.status || owner.contactType;
+
+  if (
+    possibleStatus &&
+    ownerStatuses.includes(possibleStatus as OwnerStatus)
+  ) {
+    return possibleStatus as OwnerStatus;
   }
 
   return owner.kind === "COMPANY" ? "Unternehmen" : "Eigentümer";
@@ -301,6 +315,7 @@ function emptyOwner(): PropertyOwnerDraft {
     status: "Eigentümer",
     contactId: "",
     salutation: "",
+    title: "",
     firstName: "",
     lastName: "",
     companyName: "",
@@ -473,6 +488,7 @@ export default function ImmobilienPage() {
               const ownerAddress = splitStreet(owner.contact.street);
               const ownerStatus = getOwnerStatus({
                 status: owner.status,
+                contactType: owner.contact.contactType,
                 kind: owner.contact.kind,
               });
 
@@ -481,6 +497,7 @@ export default function ImmobilienPage() {
                 status: ownerStatus,
                 contactId: owner.contactId,
                 salutation: owner.contact.salutation || "",
+                title: owner.contact.title || "",
                 firstName: owner.contact.firstName || "",
                 lastName: owner.contact.lastName || "",
                 companyName: owner.contact.companyName || "",
@@ -523,6 +540,7 @@ export default function ImmobilienPage() {
         },
         body: JSON.stringify({
           ...owner,
+          contactType: owner.status,
           street: joinStreet(owner.street, owner.houseNumber),
         }),
       });
@@ -599,6 +617,7 @@ export default function ImmobilienPage() {
         street: joinStreet(form.street, form.houseNumber),
         owners: form.owners.map((owner) => ({
           ...owner,
+          contactType: owner.status,
           street: joinStreet(owner.street, owner.houseNumber),
           kind: owner.status === "Unternehmen" ? "COMPANY" : "PERSON",
         })),
@@ -890,7 +909,7 @@ export default function ImmobilienPage() {
                   <strong>
                     {contact.kind === "COMPANY"
                       ? contact.companyName
-                      : `${contact.salutation || ""} ${contact.firstName || ""} ${contact.lastName || ""}`}
+                      : `${contact.salutation || ""} ${contact.title || ""} ${contact.firstName || ""} ${contact.lastName || ""}`}
                   </strong>
                   <p>
                     {[address.street, address.houseNumber].filter(Boolean).join(" ")}
@@ -918,10 +937,14 @@ export default function ImmobilienPage() {
                                 contactId: contact.id,
                                 kind: contact.kind,
                                 status:
-                                  contact.kind === "COMPANY"
-                                    ? "Unternehmen"
-                                    : owner.status,
+                                  contact.contactType &&
+                                  ownerStatuses.includes(contact.contactType)
+                                    ? contact.contactType
+                                    : contact.kind === "COMPANY"
+                                      ? "Unternehmen"
+                                      : owner.status,
                                 salutation: contact.salutation || "",
+                                title: contact.title || "",
                                 firstName: contact.firstName || "",
                                 lastName: contact.lastName || "",
                                 companyName: contact.companyName || "",
@@ -1222,7 +1245,7 @@ export default function ImmobilienPage() {
                   </h3>
 
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
-                    <div className="2xl:col-span-2">
+                    <div>
                       <label className="mb-1.5 block text-sm font-medium text-gray-700">
                         Straße
                       </label>
@@ -1464,6 +1487,7 @@ export default function ImmobilienPage() {
                                       : "PERSON",
                                   contactId: "",
                                   salutation: "",
+                                  title: "",
                                   firstName: "",
                                   lastName: "",
                                   companyName: "",
@@ -1512,6 +1536,28 @@ export default function ImmobilienPage() {
                                   <option value="Herr">Herr</option>
                                   <option value="Frau">Frau</option>
                                   <option value="Divers">Divers</option>
+                                </select>
+                              </div>
+
+                              <div>
+                                <label className="mb-1 block text-sm font-medium text-gray-700">
+                                  Titel
+                                </label>
+                                <select
+                                  className={inputClass}
+                                  value={owner.title}
+                                  onChange={(e) =>
+                                    updateOwner(index, {
+                                      title: e.target.value,
+                                    })
+                                  }
+                                >
+                                  <option value="">Kein Titel</option>
+                                  {titleOptions.map((title) => (
+                                    <option key={title} value={title}>
+                                      {title}
+                                    </option>
+                                  ))}
                                 </select>
                               </div>
 
