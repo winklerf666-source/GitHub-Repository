@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
@@ -64,6 +63,7 @@ type OwnerStatus =
   | "Eigentümerin"
   | "Erbengemeinschaft"
   | "Eigentümergemeinschaft"
+  | "Vermieter"
   | "Unternehmen";
 
 type PropertyOwnerDraft = {
@@ -112,6 +112,7 @@ const ownerStatuses: OwnerStatus[] = [
   "Eigentümerin",
   "Erbengemeinschaft",
   "Eigentümergemeinschaft",
+  "Vermieter",
   "Unternehmen",
 ];
 
@@ -120,9 +121,8 @@ const titleOptions = ["Dr.", "Prof.", "Prof. Dr."];
 const propertyTypes = [
   "Wohnungen",
   "Häuser",
-  "Gemischt genutzte Immobilien",
+  "Wohn- und Geschäftshaus",
   "Gewerbeimmobilien",
-  "Landwirtschaftliche Immobilien",
   "Grundstücke",
   "Sonstige",
 ];
@@ -214,26 +214,6 @@ const commercialSubTypes = [
   "Geschäftsgebäude",
   "Selfstorage",
   "Sonstige Gewerbeimmobilie",
-];
-
-const agriculturalSubTypes = [
-  "Bauernhof",
-  "Resthof",
-  "Aussiedlerhof",
-  "Reiterhof",
-  "Pferdehof",
-  "Reitanlage",
-  "Gestüt",
-  "Weingut",
-  "Winzerhof",
-  "Obstbaubetrieb",
-  "Gemüsebaubetrieb",
-  "Gärtnerei",
-  "Baumschule",
-  "Landwirtschaftliche Halle",
-  "Stallgebäude",
-  "Scheune",
-  "Sonstige landwirtschaftliche Immobilie",
 ];
 
 const landSubTypes = [
@@ -1061,7 +1041,7 @@ export default function ImmobilienPage() {
 
                     <div>
                       <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                        Hauptkategorie
+                        Kategorie
                       </label>
                       <select
                         className={inputClass}
@@ -1120,7 +1100,7 @@ export default function ImmobilienPage() {
                       </div>
                     )}
 
-                    {form.propertyType === "Gemischt genutzte Immobilien" && (
+                    {form.propertyType === "Wohn- und Geschäftshaus" && (
                       <div>
                         <label className="mb-1.5 block text-sm font-medium text-gray-700">
                           Art der gemischten Nutzung
@@ -1154,26 +1134,6 @@ export default function ImmobilienPage() {
                         >
                           <option value="">Bitte auswählen</option>
                           {commercialSubTypes.map((type) => (
-                            <option key={type} value={type}>{type}</option>
-                          ))}
-                        </select>
-                      </div>
-                    )}
-
-                    {form.propertyType === "Landwirtschaftliche Immobilien" && (
-                      <div>
-                        <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                          Art der landwirtschaftlichen Immobilie
-                        </label>
-                        <select
-                          className={inputClass}
-                          value={form.propertySubType}
-                          onChange={(e) =>
-                            setForm({ ...form, propertySubType: e.target.value })
-                          }
-                        >
-                          <option value="">Bitte auswählen</option>
-                          {agriculturalSubTypes.map((type) => (
                             <option key={type} value={type}>{type}</option>
                           ))}
                         </select>
