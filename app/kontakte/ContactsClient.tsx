@@ -68,6 +68,7 @@ type Contact = {
       apartmentSubType: string | null;
       mixedUseSubType: string | null;
       commercialSubType: string | null;
+      desiredLocations: string[];
             // Grundstück
       landType: string | null;
       landArea: string;
@@ -2769,31 +2770,47 @@ async function deleteContact(contact: Contact) {
                             : ""}
                         </div>
                       ))}
-                      {contact.searchProfile?.criteria.map((criterion, index) => (
-                        <div
-                          key={index}
-                          style={{ ...styles.muted, marginTop: 4 }}
-                        >
-                          {({
-                            APARTMENT: "Wohnung",
-                            HOUSE: "Haus",
-                            MIXED_USE: "Wohn- und Geschäftshaus",
-                            COMMERCIAL: "Gewerbe",
-                            AGRICULTURAL: "Landwirtschaft",
-                            LAND: "Grundstück",
-                            OTHER: "Sonstige",
-                          } as Record<string, string>)[criterion.propertyType] || criterion.propertyType}
-                          {criterion.houseSubType || criterion.apartmentSubType
-                            ? ` · ${criterion.houseSubType || criterion.apartmentSubType}`
-                            : ""}
-                          {criterion.rooms?.length
-                            ? ` · ${criterion.rooms.join("/")} Zi.`
-                            : ""}
-                          {criterion.maxPrice
-                            ? ` · bis ${Number(criterion.maxPrice).toLocaleString("de-DE")} €`
-                            : ""}
-                        </div>
-                      ))}
+                      {contact.searchProfile?.criteria.map((criterion, index) => {
+                        const propertyTypeLabels: Record<string, string> = {
+                          APARTMENT: "Wohnung",
+                          HOUSE: "Haus",
+                          MIXED_USE: "Wohn- und Geschäftshaus",
+                          COMMERCIAL: "Gewerbe",
+                          AGRICULTURAL: "Landwirtschaft",
+                          LAND: "Grundstück",
+                          OTHER: "Sonstige",
+                        };
+                        const propertyTypeLabel =
+                          propertyTypeLabels[criterion.propertyType] || criterion.propertyType;
+                        const subtype =
+                          criterion.houseSubType ||
+                          criterion.apartmentSubType ||
+                          criterion.mixedUseSubType ||
+                          criterion.commercialSubType;
+                        const displayProperty =
+                          subtype && subtype !== "Immobilie"
+                            ? subtype
+                            : propertyTypeLabel;
+                        const searchCities = contact.searchProfile?.locations
+                          ?.map((location) => location.city)
+                          .filter(Boolean) ?? [];
+
+                        return (
+                          <div
+                            key={index}
+                            style={{ ...styles.muted, marginTop: 4 }}
+                          >
+                            {searchCities.length > 0 ? searchCities.join(" / ") : "Ort offen"}
+                            {displayProperty ? ` · ${displayProperty}` : ""}
+                            {criterion.rooms?.length
+                              ? ` · ${criterion.rooms.join("/")} Zimmer`
+                              : ""}
+                            {criterion.maxPrice
+                              ? ` · bis ${Number(criterion.maxPrice).toLocaleString("de-DE")} €`
+                              : ""}
+                          </div>
+                        );
+                      })}
                     </td>
 
                     <td style={styles.td}>
@@ -2802,7 +2819,12 @@ async function deleteContact(contact: Contact) {
                           .map((role) =>
                             roleOptions.find((option) => option.value === role)?.label || role
                           )
-                          .join(", ") || "–"}
+                          .join(", ") ||
+                          (contact.ownedProperties?.length
+                            ? contact.salutation === "Frau"
+                              ? "Eigentümerin"
+                              : "Eigentümer"
+                            : "–")}
                       </div>
                     </td>
 
