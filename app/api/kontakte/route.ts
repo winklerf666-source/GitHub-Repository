@@ -28,6 +28,11 @@ function formatContact(
           locations: true,
         },
       },
+      propertyOwnerships: {
+        include: {
+          property: true,
+        },
+      },
     },
   }>
 ) {
@@ -50,6 +55,15 @@ function formatContact(
     city: contact.city ?? "",
     employee: contact.employeeName,
     notes: contact.notes ?? "",
+    ownedProperties: contact.propertyOwnerships.map((ownership) => ({
+      id: ownership.property.id,
+      title: ownership.property.title ?? "",
+      propertyType: ownership.property.propertyType,
+      propertySubType: ownership.property.propertySubType,
+      city: ownership.property.city ?? "",
+      price: ownership.property.price?.toString() ?? null,
+      rooms: ownership.property.rooms === null ? null : Number(ownership.property.rooms),
+    })),
     
 searchProfile: contact.searchProfile
   ? {
@@ -198,6 +212,11 @@ export async function GET() {
           include: {
             criteria: true,
             locations: true,
+          },
+        },
+        propertyOwnerships: {
+          include: {
+            property: true,
           },
         },
       },
@@ -427,6 +446,11 @@ export async function POST(request: Request) {
               locations: true,
             },
           },
+          propertyOwnerships: {
+            include: {
+              property: true,
+            },
+          },
         },
       });
     });
@@ -653,6 +677,11 @@ if (hasSearchProfile) {
         include: {
           criteria: true,
           locations: true,
+        },
+      },
+      propertyOwnerships: {
+        include: {
+          property: true,
         },
       },
     },
