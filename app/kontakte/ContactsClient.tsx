@@ -1151,7 +1151,7 @@ async function deleteContact(contact: Contact) {
           </select>
         </Field>
 
-        <Field label="Kundenstatus">
+        <Field label="Status">
           <details style={{ position: "relative" }}>
             <summary
               style={{
