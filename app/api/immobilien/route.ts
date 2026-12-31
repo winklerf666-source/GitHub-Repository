@@ -284,6 +284,7 @@ async function getAccessibleProperty(
   });
 }
 
+// Neue Eigentümerkontakte anlegen
 async function createOwnerContact(
   tx: any,
   owner: any,
@@ -309,13 +310,60 @@ async function createOwnerContact(
           ? owner.companyName?.trim() || null
           : null,
       salutation: owner.salutation?.trim() || null,
+
       phone: owner.phone?.trim() || null,
+      phoneBusiness: owner.phoneBusiness?.trim() || null,
+      mobile: owner.mobile?.trim() || null,
+      availabilityFrom: owner.availabilityFrom || null,
+      availabilityTo: owner.availabilityTo || null,
       email: owner.email?.trim() || null,
+
       street: owner.street?.trim() || null,
       postalCode: owner.postalCode?.trim() || null,
       city: owner.city?.trim() || null,
+
       employeeName,
       employeeId,
+    },
+  });
+}
+
+// Bestehende Eigentümerkontakte aktualisieren
+async function updateOwnerContact(
+  tx: any,
+  owner: any,
+  contactId: string
+) {
+  const kind = owner.kind === "COMPANY" ? "COMPANY" : "PERSON";
+
+  return tx.contact.update({
+    where: { id: contactId },
+    data: {
+      kind,
+      firstName:
+        kind === "PERSON"
+          ? owner.firstName?.trim() || null
+          : null,
+      lastName:
+        kind === "PERSON"
+          ? owner.lastName?.trim() || null
+          : null,
+      companyName:
+        kind === "COMPANY"
+          ? owner.companyName?.trim() || null
+          : null,
+      salutation: owner.salutation?.trim() || null,
+
+      phone: owner.phone?.trim() || null,
+      phoneBusiness: owner.phoneBusiness?.trim() || null,
+      mobile: owner.mobile?.trim() || null,
+      availabilityFrom: owner.availabilityFrom || null,
+      availabilityTo: owner.availabilityTo || null,
+      email: owner.email?.trim() || null,
+
+      street: owner.street?.trim() || null,
+      postalCode: owner.postalCode?.trim() || null,
+      city: owner.city?.trim() || null,
     },
   });
 }
@@ -429,7 +477,6 @@ export async function POST(request: Request) {
       );
     }
 
-    // Eigentumsanteile vor dem Speichern prüfen
     const shareError = getOwnerShareError(owners);
 
     if (shareError) {
@@ -654,7 +701,6 @@ export async function PATCH(request: Request) {
       );
     }
 
-    // Eigentumsanteile nur prüfen, wenn Eigentümer mitgesendet wurden
     if (owners !== null) {
       const shareError = getOwnerShareError(owners);
 
@@ -687,6 +733,8 @@ export async function PATCH(request: Request) {
             );
 
             contactId = contact.id;
+          } else {
+            await updateOwnerContact(tx, owner, contactId);
           }
 
           if (linkedContactIds.includes(contactId)) {

@@ -141,6 +141,7 @@ model Contact {
   // Gemeinsame Kontaktdaten
   email        String?
   phone        String?
+  phoneBusiness String?
   phoneType       String?
   mobile          String?
   availability    String?

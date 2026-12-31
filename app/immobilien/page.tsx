@@ -41,6 +41,10 @@ type Property = {
       lastName?: string | null;
       companyName?: string | null;
       phone?: string | null;
+      phoneBusiness?: string | null;
+      availabilityFrom?: string | null;
+      availabilityTo?: string | null;
+      mobile?: string | null;
       email?: string | null;
       street?: string | null;
       postalCode?: string | null;
@@ -59,6 +63,10 @@ type PropertyOwnerDraft = {
   lastName: string;
   companyName: string;
   phone: string;
+  phoneBusiness: string;
+  availabilityFrom: string;
+  availabilityTo: string;
+  mobile: string;
   email: string;
   street: string;
   postalCode: string;
@@ -258,6 +266,10 @@ const emptyForm: PropertyForm = {
       lastName: "",
       companyName: "",
       phone: "",
+      phoneBusiness: "",
+      availabilityFrom: "",
+      availabilityTo: "",
+      mobile: "",
       email: "",
       street: "",
       postalCode: "",
@@ -404,6 +416,10 @@ export default function ImmobilienPage() {
               lastName: owner.contact.lastName || "",
               companyName: owner.contact.companyName || "",
               phone: owner.contact.phone || "",
+              phoneBusiness: owner.contact.phoneBusiness || "",
+              availabilityFrom: owner.contact.availabilityFrom || "",
+              availabilityTo: owner.contact.availabilityTo || "",
+              mobile: owner.contact.mobile || "",
               email: owner.contact.email || "",
               street: owner.contact.street || "",
               postalCode: owner.contact.postalCode || "",
@@ -784,7 +800,12 @@ export default function ImmobilienPage() {
                 </strong>
                 <p>{contact.street}</p>
                 <p>{contact.postalCode} {contact.city}</p>
-                <p>{contact.phone}</p>
+                <p>Telefon privat: {contact.phone}</p>
+                <p>Telefon Geschäft: {contact.phoneBusiness}</p>
+                <p>Mobil: {contact.mobile}</p>
+                <p>
+                  Erreichbar: {contact.availabilityFrom || "–"} bis {contact.availabilityTo || "–"}
+                </p>
                 <p>{contact.email}</p>
 
                 <button
@@ -803,6 +824,10 @@ export default function ImmobilienPage() {
                               lastName: contact.lastName || "",
                               companyName: contact.companyName || "",
                               phone: contact.phone || "",
+                              phoneBusiness: contact.phoneBusiness || "",
+                              availabilityFrom: contact.availabilityFrom || "",
+                              availabilityTo: contact.availabilityTo || "",
+                              mobile: contact.mobile || "",
                               email: contact.email || "",
                               street: contact.street || "",
                               postalCode: contact.postalCode || "",
@@ -891,349 +916,348 @@ export default function ImmobilienPage() {
                 <section className="rounded-xl border border-gray-200 bg-white p-5">
                   <h3 className="mb-4 text-base font-semibold text-gray-800">Grunddaten</h3>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
-                <div className="2xl:col-span-3">
-                  <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                    Immobilienname *
-                  </label>
-                  <input
-                    className={inputClass}
-                    placeholder="z. B. Moderne 3-Zimmer-Wohnung"
-                    value={form.title}
-                    onChange={(e) =>
-                      setForm({ ...form, title: e.target.value })
-                    }
-                    required
-                  />
-                </div>
+                    <div className="2xl:col-span-3">
+                      <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                        Immobilienname *
+                      </label>
+                      <input
+                        className={inputClass}
+                        placeholder="z. B. Moderne 3-Zimmer-Wohnung"
+                        value={form.title}
+                        onChange={(e) =>
+                          setForm({ ...form, title: e.target.value })
+                        }
+                        required
+                      />
+                    </div>
 
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                    Hauptkategorie
-                  </label>
-                  <select
-                    className={inputClass}
-                    value={form.propertyType}
-                    onChange={(e) =>
-                      setForm({
-                        ...form,
-                        propertyType: e.target.value,
-                        propertySubType: "",
-                      })
-                    }
-                  >
-                    {propertyTypes.map((type) => (
-                      <option key={type} value={type}>
-                        {type}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                    <div>
+                      <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                        Hauptkategorie
+                      </label>
+                      <select
+                        className={inputClass}
+                        value={form.propertyType}
+                        onChange={(e) =>
+                          setForm({
+                            ...form,
+                            propertyType: e.target.value,
+                            propertySubType: "",
+                          })
+                        }
+                      >
+                        {propertyTypes.map((type) => (
+                          <option key={type} value={type}>
+                            {type}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
 
-                {form.propertyType === "Wohnungen" && (
-                  <div>
-                    <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                      Wohnungsart
-                    </label>
-                    <select
-                      className={inputClass}
-                      value={form.propertySubType}
-                      onChange={(e) =>
-                        setForm({ ...form, propertySubType: e.target.value })
-                      }
-                    >
-                      <option value="">Bitte auswählen</option>
-                      {apartmentSubTypes.map((type) => (
-                        <option key={type} value={type}>
-                          {type}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
+                    {form.propertyType === "Wohnungen" && (
+                      <div>
+                        <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                          Wohnungsart
+                        </label>
+                        <select
+                          className={inputClass}
+                          value={form.propertySubType}
+                          onChange={(e) =>
+                            setForm({ ...form, propertySubType: e.target.value })
+                          }
+                        >
+                          <option value="">Bitte auswählen</option>
+                          {apartmentSubTypes.map((type) => (
+                            <option key={type} value={type}>
+                              {type}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
 
-                {form.propertyType === "Häuser" && (
-                  <div>
-                    <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                      Hausart
-                    </label>
-                    <select
-                      className={inputClass}
-                      value={form.propertySubType}
-                      onChange={(e) =>
-                        setForm({ ...form, propertySubType: e.target.value })
-                      }
-                    >
-                      <option value="">Bitte auswählen</option>
-                      {houseSubTypes.map((type) => (
-                        <option key={type} value={type}>
-                          {type}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
+                    {form.propertyType === "Häuser" && (
+                      <div>
+                        <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                          Hausart
+                        </label>
+                        <select
+                          className={inputClass}
+                          value={form.propertySubType}
+                          onChange={(e) =>
+                            setForm({ ...form, propertySubType: e.target.value })
+                          }
+                        >
+                          <option value="">Bitte auswählen</option>
+                          {houseSubTypes.map((type) => (
+                            <option key={type} value={type}>
+                              {type}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
 
-                {form.propertyType === "Gemischt genutzte Immobilien" && (
-                  <div>
-                    <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                      Art der gemischten Nutzung
-                    </label>
-                    <select
-                      className={inputClass}
-                      value={form.propertySubType}
-                      onChange={(e) =>
-                        setForm({ ...form, propertySubType: e.target.value })
-                      }
-                    >
-                      <option value="">Bitte auswählen</option>
-                      {mixedUseSubTypes.map((type) => (
-                        <option key={type} value={type}>
-                          {type}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
+                    {form.propertyType === "Gemischt genutzte Immobilien" && (
+                      <div>
+                        <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                          Art der gemischten Nutzung
+                        </label>
+                        <select
+                          className={inputClass}
+                          value={form.propertySubType}
+                          onChange={(e) =>
+                            setForm({ ...form, propertySubType: e.target.value })
+                          }
+                        >
+                          <option value="">Bitte auswählen</option>
+                          {mixedUseSubTypes.map((type) => (
+                            <option key={type} value={type}>
+                              {type}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
 
-                {form.propertyType === "Gewerbeimmobilien" && (
-                  <div>
-                    <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                      Art der Gewerbeimmobilie
-                    </label>
-                    <select
-                      className={inputClass}
-                      value={form.propertySubType}
-                      onChange={(e) =>
-                        setForm({ ...form, propertySubType: e.target.value })
-                      }
-                    >
-                      <option value="">Bitte auswählen</option>
-                      {commercialSubTypes.map((type) => (
-                        <option key={type} value={type}>
-                          {type}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
+                    {form.propertyType === "Gewerbeimmobilien" && (
+                      <div>
+                        <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                          Art der Gewerbeimmobilie
+                        </label>
+                        <select
+                          className={inputClass}
+                          value={form.propertySubType}
+                          onChange={(e) =>
+                            setForm({ ...form, propertySubType: e.target.value })
+                          }
+                        >
+                          <option value="">Bitte auswählen</option>
+                          {commercialSubTypes.map((type) => (
+                            <option key={type} value={type}>
+                              {type}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
 
-                {form.propertyType === "Landwirtschaftliche Immobilien" && (
-                  <div>
-                    <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                      Art der landwirtschaftlichen Immobilie
-                    </label>
-                    <select
-                      className={inputClass}
-                      value={form.propertySubType}
-                      onChange={(e) =>
-                        setForm({ ...form, propertySubType: e.target.value })
-                      }
-                    >
-                      <option value="">Bitte auswählen</option>
-                      {agriculturalSubTypes.map((type) => (
-                        <option key={type} value={type}>
-                          {type}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
+                    {form.propertyType === "Landwirtschaftliche Immobilien" && (
+                      <div>
+                        <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                          Art der landwirtschaftlichen Immobilie
+                        </label>
+                        <select
+                          className={inputClass}
+                          value={form.propertySubType}
+                          onChange={(e) =>
+                            setForm({ ...form, propertySubType: e.target.value })
+                          }
+                        >
+                          <option value="">Bitte auswählen</option>
+                          {agriculturalSubTypes.map((type) => (
+                            <option key={type} value={type}>
+                              {type}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
 
-                {form.propertyType === "Grundstücke" && (
-                  <div>
-                    <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                      Grundstücksart
-                    </label>
-                    <select
-                      className={inputClass}
-                      value={form.propertySubType}
-                      onChange={(e) =>
-                        setForm({ ...form, propertySubType: e.target.value })
-                      }
-                    >
-                      <option value="">Bitte auswählen</option>
-                      {landSubTypes.map((type) => (
-                        <option key={type} value={type}>
-                          {type}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
+                    {form.propertyType === "Grundstücke" && (
+                      <div>
+                        <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                          Grundstücksart
+                        </label>
+                        <select
+                          className={inputClass}
+                          value={form.propertySubType}
+                          onChange={(e) =>
+                            setForm({ ...form, propertySubType: e.target.value })
+                          }
+                        >
+                          <option value="">Bitte auswählen</option>
+                          {landSubTypes.map((type) => (
+                            <option key={type} value={type}>
+                              {type}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
 
-                {form.propertyType === "Grundstücke" && (
-                  <div>
-                    <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                      Erschließungszustand
-                    </label>
-                    <select
-                      className={inputClass}
-                      value={form.developmentStatus}
-                      onChange={(e) =>
-                        setForm({ ...form, developmentStatus: e.target.value })
-                      }
-                    >
-                      <option value="">Bitte auswählen</option>
-                      {developmentStatuses.map((status) => (
-                        <option key={status} value={status}>
-                          {status}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
+                    {form.propertyType === "Grundstücke" && (
+                      <div>
+                        <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                          Erschließungszustand
+                        </label>
+                        <select
+                          className={inputClass}
+                          value={form.developmentStatus}
+                          onChange={(e) =>
+                            setForm({ ...form, developmentStatus: e.target.value })
+                          }
+                        >
+                          <option value="">Bitte auswählen</option>
+                          {developmentStatuses.map((status) => (
+                            <option key={status} value={status}>
+                              {status}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
 
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                    Status
-                  </label>
-                  <select
-                    className={inputClass}
-                    value={form.status}
-                    onChange={(e) =>
-                      setForm({ ...form, status: e.target.value })
-                    }
-                  >
-                    {statuses.map((status) => (
-                      <option key={status} value={status}>
-                        {status}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                    <div>
+                      <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                        Status
+                      </label>
+                      <select
+                        className={inputClass}
+                        value={form.status}
+                        onChange={(e) =>
+                          setForm({ ...form, status: e.target.value })
+                        }
+                      >
+                        {statuses.map((status) => (
+                          <option key={status} value={status}>
+                            {status}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
                 </section>
 
                 <section className="rounded-xl border border-gray-200 bg-white p-5">
                   <h3 className="mb-4 text-base font-semibold text-gray-800">Adresse</h3>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
-                <div className="2xl:col-span-2">
-                  <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                    Straße und Hausnummer
-                  </label>
-                  <input
-                    className={inputClass}
-                    placeholder="Musterstraße 12"
-                    value={form.street}
-                    onChange={(e) =>
-                      setForm({ ...form, street: e.target.value })
-                    }
-                  />
-                </div>
+                    <div className="2xl:col-span-2">
+                      <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                        Straße und Hausnummer
+                      </label>
+                      <input
+                        className={inputClass}
+                        placeholder="Musterstraße 12"
+                        value={form.street}
+                        onChange={(e) =>
+                          setForm({ ...form, street: e.target.value })
+                        }
+                      />
+                    </div>
 
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                    Postleitzahl
-                  </label>
-                  <input
-                    className={inputClass}
-                    placeholder="70173"
-                    value={form.postalCode}
-                    onChange={(e) =>
-                      setForm({ ...form, postalCode: e.target.value })
-                    }
-                  />
-                </div>
+                    <div>
+                      <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                        Postleitzahl
+                      </label>
+                      <input
+                        className={inputClass}
+                        placeholder="70173"
+                        value={form.postalCode}
+                        onChange={(e) =>
+                          setForm({ ...form, postalCode: e.target.value })
+                        }
+                      />
+                    </div>
 
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                    Ort
-                  </label>
-                  <input
-                    className={inputClass}
-                    placeholder="Stuttgart"
-                    value={form.city}
-                    onChange={(e) =>
-                      setForm({ ...form, city: e.target.value })
-                    }
-                  />
-                </div>
+                    <div>
+                      <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                        Ort
+                      </label>
+                      <input
+                        className={inputClass}
+                        placeholder="Stuttgart"
+                        value={form.city}
+                        onChange={(e) =>
+                          setForm({ ...form, city: e.target.value })
+                        }
+                      />
+                    </div>
                   </div>
                 </section>
 
                 <section className="rounded-xl border border-gray-200 bg-white p-5">
                   <h3 className="mb-4 text-base font-semibold text-gray-800">Objektdaten</h3>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                    Preis in Euro
-                  </label>
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    className={inputClass}
-                    placeholder="350.000"
-                    value={formatPriceInput(form.price)}
-                    onChange={(e) => {
-                      const cleaned = e.target.value
-                        .replace(/\./g, "")
-                        .replace(/[^\d,]/g, "");
+                    <div>
+                      <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                        Preis in Euro
+                      </label>
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        className={inputClass}
+                        placeholder="350.000"
+                        value={formatPriceInput(form.price)}
+                        onChange={(e) => {
+                          const cleaned = e.target.value
+                            .replace(/\./g, "")
+                            .replace(/[^\d,]/g, "");
 
-                      const commaIndex = cleaned.indexOf(",");
+                          const commaIndex = cleaned.indexOf(",");
 
-                      const normalized =
-                        commaIndex === -1
-                          ? cleaned
-                          : `${cleaned.slice(0, commaIndex)}.${cleaned
-                              .slice(commaIndex + 1)
-                              .replace(/,/g, "")
-                              .slice(0, 2)}`;
+                          const normalized =
+                            commaIndex === -1
+                              ? cleaned
+                              : `${cleaned.slice(0, commaIndex)}.${cleaned
+                                  .slice(commaIndex + 1)
+                                  .replace(/,/g, "")
+                                  .slice(0, 2)}`;
 
-                      setForm({ ...form, price: normalized });
-                    }}
-                  />
-                </div>
+                          setForm({ ...form, price: normalized });
+                        }}
+                      />
+                    </div>
 
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                    Wohnfläche in m²
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    className={inputClass}
-                    placeholder="95"
-                    value={form.livingArea}
-                    onChange={(e) =>
-                      setForm({ ...form, livingArea: e.target.value })
-                    }
-                  />
-                </div>
+                    <div>
+                      <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                        Wohnfläche in m²
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        className={inputClass}
+                        placeholder="95"
+                        value={form.livingArea}
+                        onChange={(e) =>
+                          setForm({ ...form, livingArea: e.target.value })
+                        }
+                      />
+                    </div>
 
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                    Zimmer
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.5"
-                    className={inputClass}
-                    placeholder="3.5"
-                    value={form.rooms}
-                    onChange={(e) =>
-                      setForm({ ...form, rooms: e.target.value })
-                    }
-                  />
-                </div>
+                    <div>
+                      <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                        Zimmer
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.5"
+                        className={inputClass}
+                        placeholder="3.5"
+                        value={form.rooms}
+                        onChange={(e) =>
+                          setForm({ ...form, rooms: e.target.value })
+                        }
+                      />
+                    </div>
 
-                {isManager && (
-                  <div>
-                    <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                      Zuständiger Mitarbeiter
-                    </label>
-                    <input
-                      className={inputClass}
-                      placeholder="Name des Mitarbeiters"
-                      value={form.employee}
-                      onChange={(e) =>
-                        setForm({ ...form, employee: e.target.value })
-                      }
-                    />
-                  </div>
-                )}
-
+                    {isManager && (
+                      <div>
+                        <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                          Zuständiger Mitarbeiter
+                        </label>
+                        <input
+                          className={inputClass}
+                          placeholder="Name des Mitarbeiters"
+                          value={form.employee}
+                          onChange={(e) =>
+                            setForm({ ...form, employee: e.target.value })
+                          }
+                        />
+                      </div>
+                    )}
                   </div>
                 </section>
 
@@ -1243,15 +1267,15 @@ export default function ImmobilienPage() {
                     <label className="mb-1.5 block text-sm font-medium text-gray-700">
                       Beschreibung
                     </label>
-                  <textarea
-                    rows={4}
-                    className={inputClass}
-                    placeholder="Weitere Informationen zur Immobilie ..."
-                    value={form.description}
-                    onChange={(e) =>
-                      setForm({ ...form, description: e.target.value })
-                    }
-                  />
+                    <textarea
+                      rows={4}
+                      className={inputClass}
+                      placeholder="Weitere Informationen zur Immobilie ..."
+                      value={form.description}
+                      onChange={(e) =>
+                        setForm({ ...form, description: e.target.value })
+                      }
+                    />
                   </div>
                 </section>
 
@@ -1309,7 +1333,7 @@ export default function ImmobilienPage() {
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
                           <div>
                             <label className="mb-1 block text-sm font-medium text-gray-700">
-                              Eigentümerart
+                              Eigentümer ist
                             </label>
                             <select
                               className={inputClass}
@@ -1428,18 +1452,22 @@ export default function ImmobilienPage() {
                           )}
 
                           {([
-                            ["Telefon", "phone"],
-                            ["E-Mail", "email"],
-                            ["Straße und Hausnummer", "street"],
-                            ["PLZ", "postalCode"],
-                            ["Ort", "city"],
-                          ] as const).map(([label, field]) => (
+                            ["Straße und Hausnummer", "street", "text"],
+                            ["PLZ", "postalCode", "text"],
+                            ["Ort", "city", "text"],
+                            ["Telefon privat", "phone", "tel"],
+                            ["Telefon Geschäft", "phoneBusiness", "tel"],
+                            ["Erreichbar von", "availabilityFrom", "time"],
+                            ["Erreichbar bis", "availabilityTo", "time"],
+                            ["Mobil", "mobile", "tel"],
+                            ["E-Mail", "email", "email"],
+                          ] as const).map(([label, field, type]) => (
                             <div key={field}>
                               <label className="mb-1 block text-sm font-medium text-gray-700">
                                 {label}
                               </label>
                               <input
-                                type={field === "email" ? "email" : "text"}
+                                type={type}
                                 className={inputClass}
                                 value={owner[field]}
                                 onChange={(e) =>
@@ -1509,6 +1537,10 @@ export default function ImmobilienPage() {
                             lastName: "",
                             companyName: "",
                             phone: "",
+                            phoneBusiness: "",
+                            availabilityFrom: "",
+                            availabilityTo: "",
+                            mobile: "",
                             email: "",
                             street: "",
                             postalCode: "",
