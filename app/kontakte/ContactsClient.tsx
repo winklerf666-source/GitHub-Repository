@@ -68,7 +68,6 @@ type Contact = {
       apartmentSubType: string | null;
       mixedUseSubType: string | null;
       commercialSubType: string | null;
-      desiredLocations: string[];
             // Grundstück
       landType: string | null;
       landArea: string;
