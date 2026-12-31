@@ -33,6 +33,7 @@ type Property = {
     contactId: string;
     sharePercent?: number | null;
     notes?: string | null;
+    status?: string | null;
     contact: {
       id: string;
       kind: "PERSON" | "COMPANY";
@@ -55,8 +56,16 @@ type Property = {
 
 type UserRole = "ADMIN" | "MANAGEMENT" | "EMPLOYEE";
 
+type OwnerStatus =
+  | "Eigentümer"
+  | "Eigentümerin"
+  | "Erbengemeinschaft"
+  | "Eigentümergemeinschaft"
+  | "Unternehmen";
+
 type PropertyOwnerDraft = {
   kind: "PERSON" | "COMPANY";
+  status: OwnerStatus;
   contactId: string;
   salutation: string;
   firstName: string;
@@ -69,6 +78,7 @@ type PropertyOwnerDraft = {
   mobile: string;
   email: string;
   street: string;
+  houseNumber: string;
   postalCode: string;
   city: string;
   sharePercent?: string;
@@ -81,6 +91,7 @@ type PropertyForm = {
   developmentStatus: string;
   status: string;
   street: string;
+  houseNumber: string;
   postalCode: string;
   city: string;
   price: string;
@@ -91,6 +102,14 @@ type PropertyForm = {
   ownershipRelation: string;
   owners: PropertyOwnerDraft[];
 };
+
+const ownerStatuses: OwnerStatus[] = [
+  "Eigentümer",
+  "Eigentümerin",
+  "Erbengemeinschaft",
+  "Eigentümergemeinschaft",
+  "Unternehmen",
+];
 
 const propertyTypes = [
   "Wohnungen",
@@ -242,6 +261,63 @@ const statuses = [
   "Archiviert",
 ];
 
+function splitStreet(value?: string | null) {
+  const street = (value || "").trim();
+
+  if (!street) {
+    return { street: "", houseNumber: "" };
+  }
+
+  const match = street.match(/^(.+?)\s+(\d+\s*[a-zA-Z]?(?:\s*[-/]\s*\d+\s*[a-zA-Z]?)?)$/);
+
+  if (!match) {
+    return { street, houseNumber: "" };
+  }
+
+  return {
+    street: match[1].trim(),
+    houseNumber: match[2].trim(),
+  };
+}
+
+function joinStreet(street: string, houseNumber: string) {
+  return [street.trim(), houseNumber.trim()].filter(Boolean).join(" ");
+}
+
+function getOwnerStatus(owner: {
+  status?: string | null;
+  kind: "PERSON" | "COMPANY";
+}): OwnerStatus {
+  if (owner.status && ownerStatuses.includes(owner.status as OwnerStatus)) {
+    return owner.status as OwnerStatus;
+  }
+
+  return owner.kind === "COMPANY" ? "Unternehmen" : "Eigentümer";
+}
+
+function emptyOwner(): PropertyOwnerDraft {
+  return {
+    kind: "PERSON",
+    status: "Eigentümer",
+    contactId: "",
+    salutation: "",
+    firstName: "",
+    lastName: "",
+    companyName: "",
+    phone: "",
+    phoneBusiness: "",
+    availabilityFrom: "",
+    availabilityTo: "",
+    mobile: "",
+    email: "",
+    street: "",
+    houseNumber: "",
+    postalCode: "",
+    city: "",
+    sharePercent: "",
+  };
+}
+
 const emptyForm: PropertyForm = {
   title: "",
   propertyType: "Wohnungen",
@@ -249,6 +325,7 @@ const emptyForm: PropertyForm = {
   developmentStatus: "",
   status: "Entwurf",
   street: "",
+  houseNumber: "",
   postalCode: "",
   city: "",
   price: "",
@@ -257,26 +334,7 @@ const emptyForm: PropertyForm = {
   employee: "",
   description: "",
   ownershipRelation: "",
-  owners: [
-    {
-      kind: "PERSON",
-      contactId: "",
-      salutation: "",
-      firstName: "",
-      lastName: "",
-      companyName: "",
-      phone: "",
-      phoneBusiness: "",
-      availabilityFrom: "",
-      availabilityTo: "",
-      mobile: "",
-      email: "",
-      street: "",
-      postalCode: "",
-      city: "",
-      sharePercent: "",
-    },
-  ],
+  owners: [emptyOwner()],
 };
 
 function formatPrice(price?: number | null) {
@@ -382,12 +440,14 @@ export default function ImmobilienPage() {
 
   function openNewForm() {
     setEditingId(null);
-    setForm({ ...emptyForm });
+    setForm({ ...emptyForm, owners: [emptyOwner()] });
     setError("");
     setShowForm(true);
   }
 
   function openEditForm(property: Property) {
+    const propertyAddress = splitStreet(property.street);
+
     setEditingId(property.id);
 
     setForm({
@@ -396,7 +456,8 @@ export default function ImmobilienPage() {
       propertySubType: property.propertySubType || "",
       developmentStatus: property.developmentStatus || "",
       status: property.status || "Entwurf",
-      street: property.street || "",
+      street: propertyAddress.street,
+      houseNumber: propertyAddress.houseNumber,
       postalCode: property.postalCode || "",
       city: property.city || "",
       price: property.price != null ? String(property.price) : "",
@@ -408,26 +469,36 @@ export default function ImmobilienPage() {
       ownershipRelation: property.ownershipRelation || "",
       owners:
         property.owners && property.owners.length > 0
-          ? property.owners.map((owner) => ({
-              kind: owner.contact.kind,
-              contactId: owner.contactId,
-              salutation: owner.contact.salutation || "",
-              firstName: owner.contact.firstName || "",
-              lastName: owner.contact.lastName || "",
-              companyName: owner.contact.companyName || "",
-              phone: owner.contact.phone || "",
-              phoneBusiness: owner.contact.phoneBusiness || "",
-              availabilityFrom: owner.contact.availabilityFrom || "",
-              availabilityTo: owner.contact.availabilityTo || "",
-              mobile: owner.contact.mobile || "",
-              email: owner.contact.email || "",
-              street: owner.contact.street || "",
-              postalCode: owner.contact.postalCode || "",
-              city: owner.contact.city || "",
-              sharePercent:
-                owner.sharePercent != null ? String(owner.sharePercent) : "",
-            }))
-          : emptyForm.owners,
+          ? property.owners.map((owner) => {
+              const ownerAddress = splitStreet(owner.contact.street);
+              const ownerStatus = getOwnerStatus({
+                status: owner.status,
+                kind: owner.contact.kind,
+              });
+
+              return {
+                kind: ownerStatus === "Unternehmen" ? "COMPANY" : "PERSON",
+                status: ownerStatus,
+                contactId: owner.contactId,
+                salutation: owner.contact.salutation || "",
+                firstName: owner.contact.firstName || "",
+                lastName: owner.contact.lastName || "",
+                companyName: owner.contact.companyName || "",
+                phone: owner.contact.phone || "",
+                phoneBusiness: owner.contact.phoneBusiness || "",
+                availabilityFrom: owner.contact.availabilityFrom || "",
+                availabilityTo: owner.contact.availabilityTo || "",
+                mobile: owner.contact.mobile || "",
+                email: owner.contact.email || "",
+                street: ownerAddress.street,
+                houseNumber: ownerAddress.houseNumber,
+                postalCode: owner.contact.postalCode || "",
+                city: owner.contact.city || "",
+                sharePercent:
+                  owner.sharePercent != null ? String(owner.sharePercent) : "",
+              };
+            })
+          : [emptyOwner()],
     });
 
     setError("");
@@ -450,7 +521,10 @@ export default function ImmobilienPage() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(owner),
+        body: JSON.stringify({
+          ...owner,
+          street: joinStreet(owner.street, owner.houseNumber),
+        }),
       });
 
       const data = await response.json();
@@ -488,14 +562,16 @@ export default function ImmobilienPage() {
       return total + Number(String(owner.sharePercent).replace(",", "."));
     }, 0);
 
-    if (form.owners.some((owner) => {
-      if (owner.sharePercent === "" || owner.sharePercent == null) {
-        return false;
-      }
+    if (
+      form.owners.some((owner) => {
+        if (owner.sharePercent === "" || owner.sharePercent == null) {
+          return false;
+        }
 
-      const value = Number(String(owner.sharePercent).replace(",", "."));
-      return !Number.isFinite(value) || value < 0 || value > 100;
-    })) {
+        const value = Number(String(owner.sharePercent).replace(",", "."));
+        return !Number.isFinite(value) || value < 0 || value > 100;
+      })
+    ) {
       setError("Ein einzelner Eigentumsanteil muss zwischen 0 und 100 % liegen.");
       return;
     }
@@ -518,13 +594,23 @@ export default function ImmobilienPage() {
         return;
       }
 
+      const payload = {
+        ...form,
+        street: joinStreet(form.street, form.houseNumber),
+        owners: form.owners.map((owner) => ({
+          ...owner,
+          street: joinStreet(owner.street, owner.houseNumber),
+          kind: owner.status === "Unternehmen" ? "COMPANY" : "PERSON",
+        })),
+      };
+
       const response = await fetch("/api/immobilien", {
         method: editingId ? "PATCH" : "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify(
-          editingId ? { id: editingId, ...form } : form
+          editingId ? { id: editingId, ...payload } : payload
         ),
       });
 
@@ -546,7 +632,7 @@ export default function ImmobilienPage() {
         setProperties((current) => [data, ...current]);
       }
 
-      setForm({ ...emptyForm });
+      setForm({ ...emptyForm, owners: [emptyOwner()] });
       setEditingId(null);
       setShowForm(false);
     } catch (err) {
@@ -716,10 +802,18 @@ export default function ImmobilienPage() {
   const inputClass =
     "w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
 
+  function updateOwner(index: number, changes: Partial<PropertyOwnerDraft>) {
+    setForm((current) => ({
+      ...current,
+      owners: current.owners.map((owner, i) =>
+        i === index ? { ...owner, ...changes } : owner
+      ),
+    }));
+  }
+
   return (
     <div className="min-h-screen bg-gray-50 p-4 md:p-8">
       <div className="mx-auto max-w-7xl space-y-6">
-        {/* Kopfbereich */}
         <div className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             {showForm ? (
@@ -728,7 +822,7 @@ export default function ImmobilienPage() {
                 onClick={() => {
                   setShowForm(false);
                   setEditingId(null);
-                  setForm({ ...emptyForm });
+                  setForm({ ...emptyForm, owners: [emptyOwner()] });
                   setError("");
                 }}
                 className="rounded-lg border border-gray-300 bg-gray-200 px-5 py-3 text-sm font-semibold text-gray-800 hover:bg-gray-300"
@@ -757,9 +851,7 @@ export default function ImmobilienPage() {
           </div>
 
           <div>
-            <p className="text-sm font-medium text-blue-600">
-              ImmoFinaPro
-            </p>
+            <p className="text-sm font-medium text-blue-600">ImmoFinaPro</p>
             <h1 className="mt-1 text-3xl font-bold text-gray-900">
               Immobilien
             </h1>
@@ -774,7 +866,6 @@ export default function ImmobilienPage() {
           </div>
         </div>
 
-        {/* Fehlermeldung */}
         {error && (
           <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
             {error}
@@ -791,63 +882,76 @@ export default function ImmobilienPage() {
               Bitte prüfe, ob einer dieser Kontakte bereits der gesuchte Eigentümer ist.
             </p>
 
-            {ownerMatches.map((contact) => (
-              <div key={contact.id} className="mt-3 rounded-lg bg-white p-3 text-sm">
-                <strong>
-                  {contact.kind === "COMPANY"
-                    ? contact.companyName
-                    : `${contact.salutation || ""} ${contact.firstName || ""} ${contact.lastName || ""}`}
-                </strong>
-                <p>{contact.street}</p>
-                <p>{contact.postalCode} {contact.city}</p>
-                <p>Telefon privat: {contact.phone}</p>
-                <p>Telefon Geschäft: {contact.phoneBusiness}</p>
-                <p>Mobil: {contact.mobile}</p>
-                <p>
-                  Erreichbar: {contact.availabilityFrom || "–"} bis {contact.availabilityTo || "–"}
-                </p>
-                <p>{contact.email}</p>
+            {ownerMatches.map((contact) => {
+              const address = splitStreet(contact.street);
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setForm((current) => ({
-                      ...current,
-                      owners: current.owners.map((owner, index) =>
-                        index === ownerMatchIndex
-                          ? {
-                              ...owner,
-                              contactId: contact.id,
-                              kind: contact.kind,
-                              salutation: contact.salutation || "",
-                              firstName: contact.firstName || "",
-                              lastName: contact.lastName || "",
-                              companyName: contact.companyName || "",
-                              phone: contact.phone || "",
-                              phoneBusiness: contact.phoneBusiness || "",
-                              availabilityFrom: contact.availabilityFrom || "",
-                              availabilityTo: contact.availabilityTo || "",
-                              mobile: contact.mobile || "",
-                              email: contact.email || "",
-                              street: contact.street || "",
-                              postalCode: contact.postalCode || "",
-                              city: contact.city || "",
-                            }
-                          : owner
-                      ),
-                    }));
+              return (
+                <div key={contact.id} className="mt-3 rounded-lg bg-white p-3 text-sm">
+                  <strong>
+                    {contact.kind === "COMPANY"
+                      ? contact.companyName
+                      : `${contact.salutation || ""} ${contact.firstName || ""} ${contact.lastName || ""}`}
+                  </strong>
+                  <p>
+                    {[address.street, address.houseNumber].filter(Boolean).join(" ")}
+                  </p>
+                  <p>{contact.postalCode} {contact.city}</p>
+                  <p>Telefon privat: {contact.phone}</p>
+                  <p>Telefon Geschäft: {contact.phoneBusiness}</p>
+                  <p>Mobil: {contact.mobile}</p>
+                  <p>
+                    Erreichbar: {contact.availabilityFrom || "–"} bis {contact.availabilityTo || "–"}
+                  </p>
+                  <p>{contact.email}</p>
 
-                    setShowOwnerConfirmation(false);
-                    setOwnerMatches([]);
-                    setOwnerMatchIndex(null);
-                    setError("");
-                  }}
-                  className="mt-3 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
-                >
-                  Vorhandenen Eigentümer übernehmen
-                </button>
-              </div>
-            ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const ownerAddress = splitStreet(contact.street);
+
+                      setForm((current) => ({
+                        ...current,
+                        owners: current.owners.map((owner, index) =>
+                          index === ownerMatchIndex
+                            ? {
+                                ...owner,
+                                contactId: contact.id,
+                                kind: contact.kind,
+                                status:
+                                  contact.kind === "COMPANY"
+                                    ? "Unternehmen"
+                                    : owner.status,
+                                salutation: contact.salutation || "",
+                                firstName: contact.firstName || "",
+                                lastName: contact.lastName || "",
+                                companyName: contact.companyName || "",
+                                phone: contact.phone || "",
+                                phoneBusiness: contact.phoneBusiness || "",
+                                availabilityFrom: contact.availabilityFrom || "",
+                                availabilityTo: contact.availabilityTo || "",
+                                mobile: contact.mobile || "",
+                                email: contact.email || "",
+                                street: ownerAddress.street,
+                                houseNumber: ownerAddress.houseNumber,
+                                postalCode: contact.postalCode || "",
+                                city: contact.city || "",
+                              }
+                            : owner
+                        ),
+                      }));
+
+                      setShowOwnerConfirmation(false);
+                      setOwnerMatches([]);
+                      setOwnerMatchIndex(null);
+                      setError("");
+                    }}
+                    className="mt-3 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+                  >
+                    Vorhandenen Eigentümer übernehmen
+                  </button>
+                </div>
+              );
+            })}
 
             <button
               type="button"
@@ -873,7 +977,6 @@ export default function ImmobilienPage() {
           </div>
         )}
 
-        {/* Kennzahlen */}
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
             <p className="text-sm text-gray-500">Immobilien gesamt</p>
@@ -904,7 +1007,6 @@ export default function ImmobilienPage() {
           </div>
         </div>
 
-        {/* Formular zum Anlegen und Bearbeiten */}
         {showForm && (
           <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm md:p-7">
             <h2 className="mb-6 text-xl font-bold text-gray-900">
@@ -914,7 +1016,10 @@ export default function ImmobilienPage() {
             <form onSubmit={handleSubmit} className="space-y-5">
               <div className="space-y-5">
                 <section className="rounded-xl border border-gray-200 bg-white p-5">
-                  <h3 className="mb-4 text-base font-semibold text-gray-800">Grunddaten</h3>
+                  <h3 className="mb-4 text-base font-semibold text-gray-800">
+                    Grunddaten
+                  </h3>
+
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
                     <div className="2xl:col-span-3">
                       <label className="mb-1.5 block text-sm font-medium text-gray-700">
@@ -947,9 +1052,7 @@ export default function ImmobilienPage() {
                         }
                       >
                         {propertyTypes.map((type) => (
-                          <option key={type} value={type}>
-                            {type}
-                          </option>
+                          <option key={type} value={type}>{type}</option>
                         ))}
                       </select>
                     </div>
@@ -968,9 +1071,7 @@ export default function ImmobilienPage() {
                         >
                           <option value="">Bitte auswählen</option>
                           {apartmentSubTypes.map((type) => (
-                            <option key={type} value={type}>
-                              {type}
-                            </option>
+                            <option key={type} value={type}>{type}</option>
                           ))}
                         </select>
                       </div>
@@ -990,9 +1091,7 @@ export default function ImmobilienPage() {
                         >
                           <option value="">Bitte auswählen</option>
                           {houseSubTypes.map((type) => (
-                            <option key={type} value={type}>
-                              {type}
-                            </option>
+                            <option key={type} value={type}>{type}</option>
                           ))}
                         </select>
                       </div>
@@ -1012,9 +1111,7 @@ export default function ImmobilienPage() {
                         >
                           <option value="">Bitte auswählen</option>
                           {mixedUseSubTypes.map((type) => (
-                            <option key={type} value={type}>
-                              {type}
-                            </option>
+                            <option key={type} value={type}>{type}</option>
                           ))}
                         </select>
                       </div>
@@ -1034,9 +1131,7 @@ export default function ImmobilienPage() {
                         >
                           <option value="">Bitte auswählen</option>
                           {commercialSubTypes.map((type) => (
-                            <option key={type} value={type}>
-                              {type}
-                            </option>
+                            <option key={type} value={type}>{type}</option>
                           ))}
                         </select>
                       </div>
@@ -1056,9 +1151,7 @@ export default function ImmobilienPage() {
                         >
                           <option value="">Bitte auswählen</option>
                           {agriculturalSubTypes.map((type) => (
-                            <option key={type} value={type}>
-                              {type}
-                            </option>
+                            <option key={type} value={type}>{type}</option>
                           ))}
                         </select>
                       </div>
@@ -1078,9 +1171,7 @@ export default function ImmobilienPage() {
                         >
                           <option value="">Bitte auswählen</option>
                           {landSubTypes.map((type) => (
-                            <option key={type} value={type}>
-                              {type}
-                            </option>
+                            <option key={type} value={type}>{type}</option>
                           ))}
                         </select>
                       </div>
@@ -1100,9 +1191,7 @@ export default function ImmobilienPage() {
                         >
                           <option value="">Bitte auswählen</option>
                           {developmentStatuses.map((status) => (
-                            <option key={status} value={status}>
-                              {status}
-                            </option>
+                            <option key={status} value={status}>{status}</option>
                           ))}
                         </select>
                       </div>
@@ -1120,9 +1209,7 @@ export default function ImmobilienPage() {
                         }
                       >
                         {statuses.map((status) => (
-                          <option key={status} value={status}>
-                            {status}
-                          </option>
+                          <option key={status} value={status}>{status}</option>
                         ))}
                       </select>
                     </div>
@@ -1130,18 +1217,35 @@ export default function ImmobilienPage() {
                 </section>
 
                 <section className="rounded-xl border border-gray-200 bg-white p-5">
-                  <h3 className="mb-4 text-base font-semibold text-gray-800">Adresse</h3>
+                  <h3 className="mb-4 text-base font-semibold text-gray-800">
+                    Adresse
+                  </h3>
+
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
                     <div className="2xl:col-span-2">
                       <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                        Straße und Hausnummer
+                        Straße
                       </label>
                       <input
                         className={inputClass}
-                        placeholder="Musterstraße 12"
+                        placeholder="Musterstraße"
                         value={form.street}
                         onChange={(e) =>
                           setForm({ ...form, street: e.target.value })
+                        }
+                      />
+                    </div>
+
+                    <div>
+                      <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                        Hausnummer
+                      </label>
+                      <input
+                        className={inputClass}
+                        placeholder="12a"
+                        value={form.houseNumber}
+                        onChange={(e) =>
+                          setForm({ ...form, houseNumber: e.target.value })
                         }
                       />
                     </div>
@@ -1177,7 +1281,10 @@ export default function ImmobilienPage() {
                 </section>
 
                 <section className="rounded-xl border border-gray-200 bg-white p-5">
-                  <h3 className="mb-4 text-base font-semibold text-gray-800">Objektdaten</h3>
+                  <h3 className="mb-4 text-base font-semibold text-gray-800">
+                    Objektdaten
+                  </h3>
+
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
                     <div>
                       <label className="mb-1.5 block text-sm font-medium text-gray-700">
@@ -1262,7 +1369,9 @@ export default function ImmobilienPage() {
                 </section>
 
                 <section className="rounded-xl border border-gray-200 bg-white p-5">
-                  <h3 className="mb-4 text-base font-semibold text-gray-800">Beschreibung</h3>
+                  <h3 className="mb-4 text-base font-semibold text-gray-800">
+                    Beschreibung
+                  </h3>
                   <div>
                     <label className="mb-1.5 block text-sm font-medium text-gray-700">
                       Beschreibung
@@ -1286,21 +1395,27 @@ export default function ImmobilienPage() {
 
                   <div className="space-y-6">
                     {form.owners.map((owner, index) => (
-                      <div key={index} className="border-t border-gray-200 py-5 first:border-t-0 first:pt-0 last:pb-0">
+                      <div
+                        key={index}
+                        className="border-t border-gray-200 py-5 first:border-t-0 first:pt-0 last:pb-0"
+                      >
                         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                          <h4 className="font-semibold text-gray-800 shrink-0">
+                          <h4 className="shrink-0 font-semibold text-gray-800">
                             Eigentümer {index + 1}
                           </h4>
 
                           {index === 0 ? (
                             <div className="flex flex-wrap items-center gap-2">
-                              <label className="text-sm font-medium text-gray-700 whitespace-nowrap">
+                              <label className="whitespace-nowrap text-sm font-medium text-gray-700">
                                 Eigentumsverhältnis
                               </label>
                               <select
                                 value={form.ownershipRelation}
                                 onChange={(e) =>
-                                  setForm({ ...form, ownershipRelation: e.target.value })
+                                  setForm({
+                                    ...form,
+                                    ownershipRelation: e.target.value,
+                                  })
                                 }
                                 className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"
                               >
@@ -1333,36 +1448,52 @@ export default function ImmobilienPage() {
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
                           <div>
                             <label className="mb-1 block text-sm font-medium text-gray-700">
-                              Eigentümer ist
+                              Status
                             </label>
                             <select
                               className={inputClass}
-                              value={owner.kind}
-                              onChange={(e) =>
-                                setForm({
-                                  ...form,
-                                  owners: form.owners.map((item, i) =>
-                                    i === index
-                                      ? {
-                                          ...item,
-                                          kind: e.target.value as "PERSON" | "COMPANY",
-                                          contactId: "",
-                                          salutation: "",
-                                          firstName: "",
-                                          lastName: "",
-                                          companyName: "",
-                                        }
-                                      : item
-                                  ),
-                                })
-                              }
+                              value={owner.status}
+                              onChange={(e) => {
+                                const newStatus = e.target.value as OwnerStatus;
+
+                                updateOwner(index, {
+                                  status: newStatus,
+                                  kind:
+                                    newStatus === "Unternehmen"
+                                      ? "COMPANY"
+                                      : "PERSON",
+                                  contactId: "",
+                                  salutation: "",
+                                  firstName: "",
+                                  lastName: "",
+                                  companyName: "",
+                                });
+                              }}
                             >
-                              <option value="PERSON">Privatperson</option>
-                              <option value="COMPANY">Unternehmen</option>
+                              {ownerStatuses.map((status) => (
+                                <option key={status} value={status}>
+                                  {status}
+                                </option>
+                              ))}
                             </select>
                           </div>
 
-                          {owner.kind === "PERSON" ? (
+                          {owner.status === "Unternehmen" ? (
+                            <div>
+                              <label className="mb-1 block text-sm font-medium text-gray-700">
+                                Firmenname
+                              </label>
+                              <input
+                                className={inputClass}
+                                value={owner.companyName}
+                                onChange={(e) =>
+                                  updateOwner(index, {
+                                    companyName: e.target.value,
+                                  })
+                                }
+                              />
+                            </div>
+                          ) : (
                             <>
                               <div>
                                 <label className="mb-1 block text-sm font-medium text-gray-700">
@@ -1372,13 +1503,8 @@ export default function ImmobilienPage() {
                                   className={inputClass}
                                   value={owner.salutation}
                                   onChange={(e) =>
-                                    setForm({
-                                      ...form,
-                                      owners: form.owners.map((item, i) =>
-                                        i === index
-                                          ? { ...item, salutation: e.target.value }
-                                          : item
-                                      ),
+                                    updateOwner(index, {
+                                      salutation: e.target.value,
                                     })
                                   }
                                 >
@@ -1397,13 +1523,8 @@ export default function ImmobilienPage() {
                                   className={inputClass}
                                   value={owner.firstName}
                                   onChange={(e) =>
-                                    setForm({
-                                      ...form,
-                                      owners: form.owners.map((item, i) =>
-                                        i === index
-                                          ? { ...item, firstName: e.target.value }
-                                          : item
-                                      ),
+                                    updateOwner(index, {
+                                      firstName: e.target.value,
                                     })
                                   }
                                 />
@@ -1417,72 +1538,162 @@ export default function ImmobilienPage() {
                                   className={inputClass}
                                   value={owner.lastName}
                                   onChange={(e) =>
-                                    setForm({
-                                      ...form,
-                                      owners: form.owners.map((item, i) =>
-                                        i === index
-                                          ? { ...item, lastName: e.target.value }
-                                          : item
-                                      ),
+                                    updateOwner(index, {
+                                      lastName: e.target.value,
                                     })
                                   }
                                 />
                               </div>
                             </>
-                          ) : (
-                            <div>
-                              <label className="mb-1 block text-sm font-medium text-gray-700">
-                                Firmenname
-                              </label>
-                              <input
-                                className={inputClass}
-                                value={owner.companyName}
-                                onChange={(e) =>
-                                  setForm({
-                                    ...form,
-                                    owners: form.owners.map((item, i) =>
-                                      i === index
-                                        ? { ...item, companyName: e.target.value }
-                                        : item
-                                    ),
-                                  })
-                                }
-                              />
-                            </div>
                           )}
 
-                          {([
-                            ["Straße und Hausnummer", "street", "text"],
-                            ["PLZ", "postalCode", "text"],
-                            ["Ort", "city", "text"],
-                            ["Telefon privat", "phone", "tel"],
-                            ["Telefon Geschäft", "phoneBusiness", "tel"],
-                            ["Erreichbar von", "availabilityFrom", "time"],
-                            ["Erreichbar bis", "availabilityTo", "time"],
-                            ["Mobil", "mobile", "tel"],
-                            ["E-Mail", "email", "email"],
-                          ] as const).map(([label, field, type]) => (
-                            <div key={field}>
-                              <label className="mb-1 block text-sm font-medium text-gray-700">
-                                {label}
-                              </label>
-                              <input
-                                type={type}
-                                className={inputClass}
-                                value={owner[field]}
-                                onChange={(e) =>
-                                  setForm({
-                                    ...form,
-                                    owners: form.owners.map((item, i) =>
-                                      i === index
-                                        ? { ...item, [field]: e.target.value }
-                                        : item
-                                    ),
-                                  })
-                                }
-                              />
-                            </div>
-                          ))}
+                          <div>
+                            <label className="mb-1 block text-sm font-medium text-gray-700">
+                              Straße
+                            </label>
+                            <input
+                              className={inputClass}
+                              placeholder="Musterstraße"
+                              value={owner.street}
+                              onChange={(e) =>
+                                updateOwner(index, { street: e.target.value })
+                              }
+                            />
+                          </div>
+
+                          <div>
+                            <label className="mb-1 block text-sm font-medium text-gray-700">
+                              Hausnummer
+                            </label>
+                            <input
+                              className={inputClass}
+                              placeholder="12a"
+                              value={owner.houseNumber}
+                              onChange={(e) =>
+                                updateOwner(index, {
+                                  houseNumber: e.target.value,
+                                })
+                              }
+                            />
+                          </div>
+
+                          <div>
+                            <label className="mb-1 block text-sm font-medium text-gray-700">
+                              PLZ
+                            </label>
+                            <input
+                              className={inputClass}
+                              value={owner.postalCode}
+                              onChange={(e) =>
+                                updateOwner(index, {
+                                  postalCode: e.target.value,
+                                })
+                              }
+                            />
+                          </div>
+
+                          <div>
+                            <label className="mb-1 block text-sm font-medium text-gray-700">
+                              Ort
+                            </label>
+                            <input
+                              className={inputClass}
+                              value={owner.city}
+                              onChange={(e) =>
+                                updateOwner(index, { city: e.target.value })
+                              }
+                            />
+                          </div>
+
+                          <div>
+                            <label className="mb-1 block text-sm font-medium text-gray-700">
+                              Telefon privat
+                            </label>
+                            <input
+                              type="tel"
+                              className={inputClass}
+                              value={owner.phone}
+                              onChange={(e) =>
+                                updateOwner(index, { phone: e.target.value })
+                              }
+                            />
+                          </div>
+
+                          <div>
+                            <label className="mb-1 block text-sm font-medium text-gray-700">
+                              Telefon Geschäft
+                            </label>
+                            <input
+                              type="tel"
+                              className={inputClass}
+                              value={owner.phoneBusiness}
+                              onChange={(e) =>
+                                updateOwner(index, {
+                                  phoneBusiness: e.target.value,
+                                })
+                              }
+                            />
+                          </div>
+
+                          <div>
+                            <label className="mb-1 block text-sm font-medium text-gray-700">
+                              Erreichbar von
+                            </label>
+                            <input
+                              type="time"
+                              className={inputClass}
+                              value={owner.availabilityFrom}
+                              onChange={(e) =>
+                                updateOwner(index, {
+                                  availabilityFrom: e.target.value,
+                                })
+                              }
+                            />
+                          </div>
+
+                          <div>
+                            <label className="mb-1 block text-sm font-medium text-gray-700">
+                              Erreichbar bis
+                            </label>
+                            <input
+                              type="time"
+                              className={inputClass}
+                              value={owner.availabilityTo}
+                              onChange={(e) =>
+                                updateOwner(index, {
+                                  availabilityTo: e.target.value,
+                                })
+                              }
+                            />
+                          </div>
+
+                          <div>
+                            <label className="mb-1 block text-sm font-medium text-gray-700">
+                              Mobil
+                            </label>
+                            <input
+                              type="tel"
+                              className={inputClass}
+                              value={owner.mobile}
+                              onChange={(e) =>
+                                updateOwner(index, { mobile: e.target.value })
+                              }
+                            />
+                          </div>
+
+                          <div>
+                            <label className="mb-1 block text-sm font-medium text-gray-700">
+                              E-Mail
+                            </label>
+                            <input
+                              type="email"
+                              className={inputClass}
+                              value={owner.email}
+                              onChange={(e) =>
+                                updateOwner(index, { email: e.target.value })
+                              }
+                            />
+                          </div>
 
                           <div>
                             <label className="mb-1 block text-sm font-medium text-gray-700">
@@ -1494,7 +1705,8 @@ export default function ImmobilienPage() {
                               className={inputClass}
                               placeholder="z. B. 25"
                               value={
-                                owner.sharePercent !== "" && owner.sharePercent != null
+                                owner.sharePercent !== "" &&
+                                owner.sharePercent != null
                                   ? String(owner.sharePercent).replace(".", ",")
                                   : ""
                               }
@@ -1505,13 +1717,8 @@ export default function ImmobilienPage() {
                                   value === "" ||
                                   /^\d{0,3}(\.\d{0,2})?$/.test(value)
                                 ) {
-                                  setForm({
-                                    ...form,
-                                    owners: form.owners.map((item, i) =>
-                                      i === index
-                                        ? { ...item, sharePercent: value }
-                                        : item
-                                    ),
+                                  updateOwner(index, {
+                                    sharePercent: value,
                                   });
                                 }
                               }}
@@ -1527,27 +1734,7 @@ export default function ImmobilienPage() {
                     onClick={() =>
                       setForm({
                         ...form,
-                        owners: [
-                          ...form.owners,
-                          {
-                            kind: "PERSON",
-                            contactId: "",
-                            salutation: "",
-                            firstName: "",
-                            lastName: "",
-                            companyName: "",
-                            phone: "",
-                            phoneBusiness: "",
-                            availabilityFrom: "",
-                            availabilityTo: "",
-                            mobile: "",
-                            email: "",
-                            street: "",
-                            postalCode: "",
-                            city: "",
-                            sharePercent: "",
-                          },
-                        ],
+                        owners: [...form.owners, emptyOwner()],
                       })
                     }
                     className="mt-4 rounded-lg border border-blue-200 px-4 py-2 text-sm font-medium text-blue-700 hover:bg-blue-50"
@@ -1586,11 +1773,14 @@ export default function ImmobilienPage() {
                         {properties
                           .find((property) => property.id === editingId)
                           ?.images?.map((image) => (
-                            <div key={image.id} className="overflow-hidden rounded-lg border">
+                            <div
+                              key={image.id}
+                              className="overflow-hidden rounded-lg border"
+                            >
                               <img
                                 src={`/api/immobilienbilder/${image.id}`}
                                 alt={image.altText || image.fileName}
-                                className="h-32 w-full object-contain bg-gray-50"
+                                className="h-32 w-full bg-gray-50 object-contain"
                               />
                               <p className="truncate px-2 py-1 text-xs text-gray-600">
                                 {image.fileName}
@@ -1613,7 +1803,7 @@ export default function ImmobilienPage() {
                   onClick={() => {
                     setShowForm(false);
                     setEditingId(null);
-                    setForm({ ...emptyForm });
+                    setForm({ ...emptyForm, owners: [emptyOwner()] });
                     setError("");
                   }}
                   className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
@@ -1637,7 +1827,6 @@ export default function ImmobilienPage() {
           </div>
         )}
 
-        {/* Suche und Filter */}
         <div className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm md:flex-row">
           <input
             type="search"
@@ -1654,14 +1843,11 @@ export default function ImmobilienPage() {
           >
             <option value="Alle">Alle Status</option>
             {statuses.map((status) => (
-              <option key={status} value={status}>
-                {status}
-              </option>
+              <option key={status} value={status}>{status}</option>
             ))}
           </select>
         </div>
 
-        {/* Immobilienliste */}
         <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
           <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
             <h2 className="font-semibold text-gray-900">
@@ -1716,20 +1902,26 @@ export default function ImmobilienPage() {
                         {property.propertyType}
                       </td>
                       <td className="px-5 py-4 text-gray-600">
-                        {[property.postalCode, property.city].filter(Boolean).join(" ") || "–"}
+                        {[property.postalCode, property.city]
+                          .filter(Boolean)
+                          .join(" ") || "–"}
                       </td>
                       <td className="px-5 py-4 font-medium text-gray-900">
                         {formatPrice(property.price)}
                       </td>
                       <td className="px-5 py-4 text-gray-600">
-                        {property.livingArea != null ? `${property.livingArea} m²` : "–"}
+                        {property.livingArea != null
+                          ? `${property.livingArea} m²`
+                          : "–"}
                       </td>
                       <td className="px-5 py-4">
                         <select
                           aria-label={`Status von ${property.title} ändern`}
                           className={`rounded-full border-0 px-2.5 py-1 text-xs font-medium outline-none ${statusStyle(property.status)}`}
                           value={property.status}
-                          onChange={(e) => changeStatus(property, e.target.value)}
+                          onChange={(e) =>
+                            changeStatus(property, e.target.value)
+                          }
                         >
                           {statuses.map((status) => (
                             <option key={status} value={status}>
